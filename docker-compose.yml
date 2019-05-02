@@ -1,7 +1,8 @@
 version: '2'
 
 services:
-
-  homeassistant:
-      image: homeassistant/raspberrypi3-homeassistant
-      
+    homeassistant:
+        image: homeassistant/raspberrypi3-homeassistant
+        ports:
+            - "80:8123"
+        restart: always
