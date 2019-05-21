@@ -1,30 +1,38 @@
-FROM homeassistant/raspberrypi3-homeassistant
+# Notice:
+# When updating this file, please also update virtualization/Docker/Dockerfile.dev
+# This way, the development image and the production image are kept in sync.
+
+FROM balenalib/raspberrypi3-debian-python:3.7.2-stretch-run
+RUN [ "cross-build-start" ]
+# Uncomment any of the following lines to disable the installation.
+ENV INSTALL_TELLSTICK no
+ENV INSTALL_OPENALPR no
+ENV INSTALL_FFMPEG no
+ENV INSTALL_LIBCEC no
+ENV INSTALL_SSOCR no
+ENV INSTALL_DLIB no
+ENV INSTALL_IPERF3 no
+
+WORKDIR /usr/src/app
+
+# Copy build scripts
+COPY ./setup_docker_prereqs ./setup_docker_prereqs
+RUN ./setup_docker_prereqs
+
+RUN pip3 install --upgrade pip
+RUN pip3 install --no-cache-dir homeassistant
+RUN pip3 install --no-cache-dir https://github.com/carboncoop/volttron/archive/master.zip
+
+RUN [ "cross-build-end" ]
 
 # Copy the config files that configuration.yaml includes
 COPY ./customize.yaml customize.yaml 
 COPY ./groups.yaml groups.yaml
 COPY ./scripts.yaml scripts.yaml
 COPY ./automations.yaml automations.yaml
-
-
-
-# Copy any components we may make
-# This will break when python version changes
-#COPY ./components /usr/local/lib/python3.7/site-packages/homeassistant/components
-
-
+COPY ./custom_components custom_components
 
 # Enable udevd for hardware support
 ENV UDEV=1
 
-
-
-# Add media settings for an external usb drive - Keep it while workinig in #2
-# Better to use a label than device name. Create the label: `sudo tune2fs -L extdrivebalena /dev/sdb1`
-RUN echo "LABEL=extdrivebalena /mnt/storage ext4 rw,relatime,discard,data=ordered 0 2" >> /etc/fstab
-
-
-
-COPY ./start.sh /
-RUN chmod +x /start.sh
-ENTRYPOINT  /start.sh
+CMD [ "python", "-m", "homeassistant", "--config", "/config" ]
