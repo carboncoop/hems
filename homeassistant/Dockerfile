@@ -3,7 +3,7 @@
 # This way, the development image and the production image are kept in sync.
 
 FROM balenalib/raspberrypi3-debian-python:3.7.2-stretch-run
-RUN [ "cross-build-start" ]
+#RUN [ "cross-build-start" ]
 # Uncomment any of the following lines to disable the installation.
 ENV INSTALL_TELLSTICK no
 ENV INSTALL_OPENALPR no
@@ -23,7 +23,9 @@ RUN pip3 install --upgrade pip
 RUN pip3 install --no-cache-dir homeassistant
 RUN pip3 install --no-cache-dir https://github.com/carboncoop/volttron/archive/master.zip
 
-RUN [ "cross-build-end" ]
+#RUN [ "cross-build-end" ]
+
+WORKDIR /config
 
 # Copy the config files that configuration.yaml includes
 COPY ./customize.yaml customize.yaml 
