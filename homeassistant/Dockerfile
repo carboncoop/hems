@@ -22,27 +22,8 @@ RUN ./setup_docker_prereqs
 RUN pip3 install --upgrade pip
 RUN pip3 install --no-cache-dir homeassistant
 RUN pip3 install --no-cache-dir https://github.com/carboncoop/volttron/archive/master.zip
+RUN pip3 install --no-cache-dir -r requirements_all.txt
 
-# Missing modules generating errors:
-RUN pip3 install --no-cache-dir cffi
-RUN pip3 install --no-cache-dir sqlalchemy
-RUN pip3 install --no-cache-dir aiohttp_cors
-RUN pip3 install --no-cache-dir xmltodict
-RUN pip3 install --no-cache-dir hass-nabucasa
-RUN pip3 install --no-cache-dir zeroconf
-RUN pip3 install --no-cache-dir netdisco
-
-# Missing modules that HA installs itself at start but dont' throw errors, 
-# worth to keep to speed things up
-RUN pip3 install --no-cache-dir pyotp
-RUN pip3 install --no-cache-dir PyQRCode
-RUN pip3 install --no-cache-dir xmltodict
-RUN pip3 install --no-cache-dir hass_nabucasa
-RUN pip3 install --no-cache-dir PyQRCode
-RUN pip3 install --no-cache-dir mutagen
-RUN pip3 install --no-cache-dir distro
-RUN pip3 install --no-cache-dir home-assistant-frontend
-RUN pip3 install --no-cache-dir gTTS-token
 
 # There is no PyNaCl for alpine we need to build it ourselves
 #RUN pip3 install --no-cache-dir PyNaCl
