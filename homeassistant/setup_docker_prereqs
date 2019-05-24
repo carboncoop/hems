@@ -40,7 +40,6 @@ PACKAGES=(
   python3-zmq
   libffi6
   libffi-dev
-  python3-cffi
   python3-gevent
   gcc  
   libssl-dev
