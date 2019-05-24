@@ -27,11 +27,6 @@ RUN pip3 install --no-cache-dir https://github.com/carboncoop/volttron/archive/m
 COPY ./requirements.txt ./requirements.txt
 RUN pip3 install --no-cache-dir -r ./requirements.txt
 
-
-# There is no PyNaCl for alpine we need to build it ourselves
-#RUN pip3 install --no-cache-dir PyNaCl
-#RUN pip3 install --no-cache-dir py-pynacl
-
 #RUN [ "cross-build-end" ]
 
 WORKDIR /config

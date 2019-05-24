@@ -12,8 +12,10 @@ INSTALL_DLIB="${INSTALL_DLIB:-yes}"
 
 # Required debian packages for running hass or components
 PACKAGES=(
+  # build-essential is required for python pillow module on non-x86_64 arch
+  build-essential
   # homeassistant.components.image_processing.openalpr_local
-  libxrandr-dev
+  #libxrandr-dev
   # homeassistant.components.device_tracker.nmap_tracker
   nmap net-tools libcurl3-dev
   # homeassistant.components.device_tracker.bluetooth_tracker
