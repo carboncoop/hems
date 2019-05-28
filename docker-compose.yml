@@ -6,4 +6,4 @@ services:
         ports:
             - "80:8123"
         restart: always
-        privileged: true 
+        privileged: true
