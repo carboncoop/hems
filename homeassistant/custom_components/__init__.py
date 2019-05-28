@@ -1,5 +1,3 @@
-#from volttron.services.core.OpenADRVenAgent.openadrven.agent import *
-
 
 DOMAIN = 'OpenADR_VEN'
 

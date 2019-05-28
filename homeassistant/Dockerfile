@@ -21,7 +21,6 @@ RUN ./setup_docker_prereqs
 
 RUN pip3 install --upgrade pip
 RUN pip3 install --no-cache-dir homeassistant
-RUN pip3 install --no-cache-dir https://github.com/carboncoop/volttron/archive/master.zip
 
 # Install hass component dependencies
 COPY ./requirements.txt ./requirements.txt
