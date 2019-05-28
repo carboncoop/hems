@@ -36,6 +36,7 @@ COPY ./groups.yaml groups.yaml
 COPY ./scripts.yaml scripts.yaml
 COPY ./automations.yaml automations.yaml
 COPY ./custom_components custom_components
+COPY ./configuration.yaml configuration.yaml
 
 # Enable udevd for hardware support
 ENV UDEV=1
