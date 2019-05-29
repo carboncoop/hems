@@ -1,13 +1,15 @@
-import oadr_20b
+from .oadr_20b import *
+import logging
 import requests
 import sched
 import time
-import logging 
+from io import StringIO
+ 
 
 DOMAIN = 'OpenADR_VEN'
 
 POLL_FREQUENCY = 30
-VTN_URL = "vtn.carbon.coop"
+VTN_URL = "127.0.0.1"
 ENDPOINT_BASE = '/OpenADR2/Simple/2.0b/'
 VEN_ID = 1
 CERTIFICATE = "./certificates/certificate.pem"
@@ -19,8 +21,8 @@ def setup(hass, config):
     """
     Start polling the VTN
     """
-    agent = OpenADR_VEN()
-    agent.send_poll()
+    ven = OpenADR_VEN()
+    ven.send_poll()
         
     # Return boolean to indicate that initialization was successful.
     return True
@@ -28,18 +30,22 @@ def setup(hass, config):
 class OpenADR_VEN():    
     
     def send_poll(self):
-        """
-        Send oadrPoll to the VTN.
-        """
-        payload = oadr_20b.oadrPollType("2.0b", VEN_ID).build()
+        """Send oadrPoll to the VTN."""
+        
+        _LOGGER.info("VEN: oadrPoll")
+        
+        buff = StringIO()
+        oadrPollType(schemaVersion="2.0b", venID=VEN_ID).export(outfile=buff, level=1) # level is used for indent the output
+        payload_xml = buff.getvalue()
+        _LOGGER.info("Payload:\n" + payload_xml)
         url = 'https://' + VTN_URL + ENDPOINT_BASE + "OadrPoll"
         headers = {
-            'Content-Length': str(len(payload)),
+            'Content-Length': str(len(payload_xml)),
             'Content-Type': 'application/xml',
             'Host': url
         }
         certificates = (CERTIFICATE, PRIVATE_KEY)
-        r = requests.post(url, data=payload, headers=headers, cert = certificates)
+        r = requests.post(url, data=payload_xml, headers=headers, cert=certificates)
         _LOGGER.info(r.json())
         # Check response status code - OpenADR 2.0B section 9.1.5 p. 52
         #r.status_code
