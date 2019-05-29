@@ -25,6 +25,7 @@ RUN pip3 install --no-cache-dir homeassistant
 # Install hass component dependencies
 COPY ./requirements.txt ./requirements.txt
 RUN pip3 install --no-cache-dir -r ./requirements.txt
+RUN pip3 install --no-cache-dir requests
 
 #RUN [ "cross-build-end" ]
 
