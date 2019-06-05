@@ -1,4 +1,7 @@
 from .oadr_20b import *
+from .oadr_20b import parseString
+#from oadr_20b import *
+#from oadr_20b import parseString
 import logging
 import requests
 import sched
@@ -23,6 +26,11 @@ else:
 VEN_ID = 1
 CERTIFICATE = "custom_components/OpenADR_Ven/certificates/certificate.pem"
 PRIVATE_KEY = "custom_components/OpenADR_Ven/certificates/private_key.pem"
+
+
+VTN_REQUESTS = {
+    'oadrDistributeEvent': 'handle_oadr_distribute_event',
+    'oadrResponse': 'handle_oadr_response'}
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -58,16 +66,19 @@ class OpenADR_VEN():
                 "Host": url
             }
             certificates = (hass.config.path() + "/" + CERTIFICATE, hass.config.path() + "/" + PRIVATE_KEY)        
+            #certificates = ()
             r = requests.post(url, data=oard_payload_xml, headers=headers, cert=certificates)
             
-            #if r.status_code == 200:
-              #  PARSE r.content, I don't know how really
-            #pdb.set_trace()
-            #pprint(r.__dict__)
-            # Check response status code - OpenADR 2.0B section 9.1.5 p. 52
-            #r.status_code
-            #r.headers
-        
+            if r.status_code != 200:
+                raise Exception("HTTP error - " . r.status_code)
+            else:
+                oadr_payload_object = parseString(r.content, silence=True) # silence=True -> returns an object
+                if not isinstance(oadr_payload_object, oadrPayload):
+                    raise Exception("VTN Response is not oadrPayload - %s" %(type(oadr_payload_object)))
+                else:
+                    for request, handler in VTN_REQUESTS.items():
+                        if  getattr(oadr_payload_object.oadrSignedObject, request) != None:
+                            getattr(self, handler)()                            
         except Exception as err:
             _LOGGER.error(err)
     
@@ -76,5 +87,11 @@ class OpenADR_VEN():
         s = sched.scheduler(time.time, time.sleep)
         s.enter(POLL_FREQUENCY, 1, self.send_poll_loop)
         s.run()
+        
+    def handle_oadr_response(self):
+        _LOGGER.info('Handling oadrResponse')
+        print('Handling oadrResponse')
+        
 
-
+#if __name__ == "__main__":
+#    setup(hass=None, config=None)
