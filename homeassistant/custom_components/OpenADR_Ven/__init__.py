@@ -1,7 +1,3 @@
-from .oadr_20b import *
-from .oadr_20b import parseString
-#from oadr_20b import *
-#from oadr_20b import parseString
 import logging
 import requests
 import sched
@@ -9,7 +5,13 @@ import time
 from io import StringIO
 from pprint import pprint
 import pdb
- 
+
+if __name__ != "__main__":
+    from .oadr_20b import *
+    from .oadr_20b import parseString
+else:
+    from oadr_20b import *
+    from oadr_20b import parseString
  
 DOMAIN = 'OpenADR_VEN'
 
@@ -65,8 +67,10 @@ class OpenADR_VEN():
                 "Content-Type": "application/xml",
                 "Host": url
             }
-            certificates = (hass.config.path() + "/" + CERTIFICATE, hass.config.path() + "/" + PRIVATE_KEY)        
-            #certificates = ()
+            if __name__ != "__main__":
+                certificates = (hass.config.path() + "/" + CERTIFICATE, hass.config.path() + "/" + PRIVATE_KEY)        
+            else:
+                certificates = ()
             r = requests.post(url, data=oard_payload_xml, headers=headers, cert=certificates)
             
             if r.status_code != 200:
@@ -93,5 +97,5 @@ class OpenADR_VEN():
         print('Handling oadrResponse')
         
 
-#if __name__ == "__main__":
-#    setup(hass=None, config=None)
+if __name__ == "__main__":
+    setup(hass=None, config=None)
