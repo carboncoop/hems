@@ -17,6 +17,9 @@
 # Current working directory (os.getcwd()):
 #   oadr20b_schema
 #
+# Documentation - How to 
+#   http://www.davekuhlman.org/generateDS.html#how-to-use-the-generated-source-code
+#
 
 import os
 import sys
