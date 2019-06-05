@@ -1,2 +1,3 @@
 __pycache__
 /homeassistant/custom_components/OpenADR_Ven/certificates/*
+*.pyc
