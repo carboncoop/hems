@@ -9,7 +9,7 @@ def main():
             - oadrNotRecognizedResponse
     """
 
-    VTN_mock.send_response("oadrCreateReport_incomplete")
+    VTN_mock.send_response("oadrResponse_OK")
 
 if __name__ == "__main__":
     main()

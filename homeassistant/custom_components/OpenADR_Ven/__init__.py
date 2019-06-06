@@ -109,7 +109,7 @@ class OpenADR_VEN():
                             handler_function = "handle_" + key
                             if hasattr(self, handler_function):
                                 _LOGGER.info("VTN response " + key)
-                                pprint("VTN response " + key)
+                                pprint("VTN response: " + key)
                                 getattr(self, handler_function)()    # call handler method for this specific VTN response                            
                             elif key in VTN_REQUESTS:
                                 _LOGGER.error("460 - " + OPENADR_ERROR_CODES.get("460")); # Signal not supported (recognized, but not supported)
@@ -123,9 +123,8 @@ class OpenADR_VEN():
         s.enter(POLL_FREQUENCY, 1, self.send_oadrPoll_loop)
         s.run()
         
-    def handle_oadr_response(self):
-        _LOGGER.info('Handling oadrResponse')
-        print('Handling oadrResponse')
+    def handle_oadrResponse(self):
+        pass
         
 
 if __name__ == "__main__":
