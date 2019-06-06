@@ -29,10 +29,9 @@ VEN_ID = 1
 CERTIFICATE = "custom_components/OpenADR_Ven/certificates/certificate.pem"
 PRIVATE_KEY = "custom_components/OpenADR_Ven/certificates/private_key.pem"
 
-
 VTN_REQUESTS = {
-    'oadrDistributeEvent': 'handle_oadr_distribute_event',
-    'oadrResponse': 'handle_oadr_response'}
+    'oadrDistributeEvent': 'handle_oadrDistributeEvent',
+    'oadrResponse': 'handle_oadrResponse'}
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -41,14 +40,14 @@ def setup(hass, config):
     Start polling the VTN
     """
     ven = OpenADR_VEN()
-    ven.send_poll(hass)
+    ven.send_oadrPoll(hass)
         
     # Return boolean to indicate that initialization was successful.
     return True
 
 class OpenADR_VEN():    
     
-    def send_poll(self, hass):
+    def send_oadrPoll(self, hass):
         """Send oadrPoll to the VTN."""
         
         _LOGGER.info("VEN: oadrPoll")
@@ -82,17 +81,17 @@ class OpenADR_VEN():
                 else:
                     for request, handler in VTN_REQUESTS.items():
                         if  getattr(oadr_payload_object.oadrSignedObject, request) != None:
-                            getattr(self, handler)()                            
+                            getattr(self, handler)()    # call handler method for this specific VTN response                            
         except Exception as err:
             _LOGGER.error(err)
     
-    def send_poll_loop(self, hass):
-        self.send_poll(hass)
+    def send_oadrPoll_loop(self, hass):
+        self.send_oadrPoll(hass)
         s = sched.scheduler(time.time, time.sleep)
-        s.enter(POLL_FREQUENCY, 1, self.send_poll_loop)
+        s.enter(POLL_FREQUENCY, 1, self.send_oadrPoll_loop)
         s.run()
         
-    def handle_oadr_response(self):
+    def handle_oadrResponse(self):
         _LOGGER.info('Handling oadrResponse')
         print('Handling oadrResponse')
         
