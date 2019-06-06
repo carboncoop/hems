@@ -30,8 +30,33 @@ CERTIFICATE = "custom_components/OpenADR_Ven/certificates/certificate.pem"
 PRIVATE_KEY = "custom_components/OpenADR_Ven/certificates/private_key.pem"
 
 VTN_REQUESTS = {
-    'oadrDistributeEvent': 'handle_oadrDistributeEvent',
-    'oadrResponse': 'handle_oadrResponse'}
+    'oadrResponse',
+    'oadrDistributeEvent',
+    'oadrCreateReport',
+    'oadrRegisterReport',
+    'oadrCancelReport',
+    'oadrUpdateReport',
+    'oadrCancelPartyRegistration',
+    'oadrRequestReregistration'
+}
+
+OPENADR_ERROR_CODES = {
+    #Compliance Error Codes
+    "450": "Out of sequence (event ordering, uid ordering, modification number sequencing)",
+    "451": "Not Allowed (changing an event in the past)",
+    "452": "Invalid ID (eventID, optID, requestID, registrationID, etc.)",
+    "453": "Not recognized (reportName, signalName, etc.)",
+    "454": "Invalid Data (out of range signal or report data)",
+    "455": "Open", "456": "Open", "457": "Open", "458": "Open",
+    "459": "Compliance Error - Other",
+    #Deployment Errors
+    "460": "Signal not supported (recognized, but not supported)",
+    "461": "Report not supported (recognized, but not supported)",
+    "462": "Target mismatch (cannot resolve target/market context to VEN or its resources)",
+    "463": "Not Registered/Authorized",
+    "464": "Open", "465": "Open", "466": "Open", "467": "Open", "468": "Open",
+    "469": "Deployment Error - Other"
+}
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -79,9 +104,16 @@ class OpenADR_VEN():
                 if not isinstance(oadr_payload_object, oadrPayload):
                     raise Exception("VTN Response is not oadrPayload - %s" %(type(oadr_payload_object)))
                 else:
-                    for request, handler in VTN_REQUESTS.items():
-                        if  getattr(oadr_payload_object.oadrSignedObject, request) != None:
-                            getattr(self, handler)()    # call handler method for this specific VTN response                            
+                    for key in oadr_payload_object.oadrSignedObject.__dict__:
+                        if  key in VTN_REQUESTS and getattr(oadr_payload_object.oadrSignedObject, key) != None:
+                            handler_function = "handle_" + key
+                            if hasattr(self, handler_function):
+                                _LOGGER.info("VTN response " + key)
+                                pprint("VTN response " + key)
+                                getattr(self, handler_function)()    # call handler method for this specific VTN response                            
+                            elif key in VTN_REQUESTS:
+                                _LOGGER.error("460 - " + OPENADR_ERROR_CODES.get("460")); # Signal not supported (recognized, but not supported)
+                            
         except Exception as err:
             _LOGGER.error(err)
     
@@ -91,7 +123,7 @@ class OpenADR_VEN():
         s.enter(POLL_FREQUENCY, 1, self.send_oadrPoll_loop)
         s.run()
         
-    def handle_oadrResponse(self):
+    def handle_oadr_response(self):
         _LOGGER.info('Handling oadrResponse')
         print('Handling oadrResponse')
         

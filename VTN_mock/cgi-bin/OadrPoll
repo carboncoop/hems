@@ -5,9 +5,11 @@ import VTN_mock
 def main():
     """ Reponse choices
             - oadrResponse_OK
+            - oadrCreateReport_incomplete
+            - oadrNotRecognizedResponse
     """
 
-    VTN_mock.send_response("oadrResponse_OK")
+    VTN_mock.send_response("oadrCreateReport_incomplete")
 
 if __name__ == "__main__":
     main()
