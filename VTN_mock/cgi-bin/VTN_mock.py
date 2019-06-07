@@ -38,6 +38,11 @@ def send_response(response):
         print '         <oadr:oadrNotRecognizedResponse></oadr:oadrNotRecognizedResponse>'
         print '    </oadr:oadrSignedObject>'
         print '</oadr:oadrPayload>'
+        
+    elif response == "oadrDistributeEvent":
+        with open("cgi-bin/xml/oadrDistributeEvent.xml", 'rb') as xml_file:
+            xml_string = xml_file.read()
+            print xml_string
 
 if __name__ == "__main__":
     reply()
