@@ -24,7 +24,7 @@ if MOCK_VTN:
 else:
     VTN_URL = "https://127.0.0.1/"
     ENDPOINT_BASE = 'OpenADR2/Simple/2.0b/'
-        
+
 VEN_ID = 1
 CERTIFICATE = "custom_components/OpenADR_Ven/certificates/certificate.pem"
 PRIVATE_KEY = "custom_components/OpenADR_Ven/certificates/private_key.pem"
@@ -70,50 +70,29 @@ def setup(hass, config):
     # Return boolean to indicate that initialization was successful.
     return True
 
-class OpenADR_VEN():    
+class OpenADR_VEN(): 
+    
+    def __init__(self):
+        # State variables for VTN request/response processing
+        self.oadr_current_service = None
+        self.oadr_current_request_id = None
     
     def send_oadrPoll(self, hass):
         """Send oadrPoll to the VTN."""
         
-        _LOGGER.info("VEN: oadrPoll")
+        _LOGGER.info("OpenADR_Ven - oadrPoll")
+        self.oadr_current_service = POLL
         try:
-            buff = StringIO()
             oadr_poll_object = oadrPollType(schemaVersion="2.0b", venID=VEN_ID)
-            oadr_signed_object = oadrSignedObject(oadrPoll= oadr_poll_object)
-            oard_payload_object = oadrPayload(Signature=None, oadrSignedObject=oadr_signed_object)
-            oard_payload_object.export(outfile=buff, level=0, pretty_print=True)
-            oard_payload_xml = buff.getvalue()            
-            _LOGGER.info("Payload:\n" + oard_payload_xml)
-            
-            url = VTN_URL + ENDPOINT_BASE + "OadrPoll"
-            headers = {
-                "Content-Length": str(len(oard_payload_xml)),
-                "Content-Type": "application/xml",
-                "Host": url
-            }
-            if __name__ != "__main__":
-                certificates = (hass.config.path() + "/" + CERTIFICATE, hass.config.path() + "/" + PRIVATE_KEY)        
-            else:
-                certificates = ()
-            r = requests.post(url, data=oard_payload_xml, headers=headers, cert=certificates)
+            oadr_payload_xml = self.generate_oadr_payload_xml("oadrPoll", oadr_poll_object)
+            _LOGGER.info("Payload:\n" + oadr_payload_xml)
+            r = self.send_vtn_request(oadr_payload_xml)            
             
             if r.status_code != 200:
                 raise Exception("HTTP error - " . r.status_code)
             else:
-                oadr_payload_object = parseString(r.content, silence=True) # silence=True -> returns an object
-                if not isinstance(oadr_payload_object, oadrPayload):
-                    raise Exception("VTN Response is not oadrPayload - %s" %(type(oadr_payload_object)))
-                else:
-                    for key in oadr_payload_object.oadrSignedObject.__dict__:
-                        if  key in VTN_REQUESTS and getattr(oadr_payload_object.oadrSignedObject, key) != None:
-                            handler_function = "handle_" + key
-                            if hasattr(self, handler_function):
-                                _LOGGER.info("VTN response " + key)
-                                pprint("VTN response: " + key)
-                                getattr(self, handler_function)()    # call handler method for this specific VTN response                            
-                            elif key in VTN_REQUESTS:
-                                _LOGGER.error("460 - " + OPENADR_ERROR_CODES.get("460")); # Signal not supported (recognized, but not supported)
-                            
+                self.process_vtn_response(r.content)
+                
         except Exception as err:
             _LOGGER.error(err)
     
@@ -123,8 +102,43 @@ class OpenADR_VEN():
         s.enter(POLL_FREQUENCY, 1, self.send_oadrPoll_loop)
         s.run()
         
+    def generate_oadr_payload_xml(self, name, object):
+        buff = StringIO()
+        oadr_signed_object = oadrSignedObject(name=object)
+        oadr_payload_object = oadrPayload(Signature=None, oadrSignedObject=oadr_signed_object)
+        oadr_payload_object.export(outfile=buff, level=0, pretty_print=True)
+        return buff.getvalue()     
+    
+    def send_vtn_request(self, oadr_payload_xml):
+        url = VTN_URL + (self.oadr_current_service or POLL)
+        headers = {
+            "Content-Length": str(len(oadr_payload_xml)),
+            "Content-Type": "application/xml",
+            "Host": url
+        }
+        if __name__ != "__main__":
+            certificates = (hass.config.path() + "/" + CERTIFICATE, hass.config.path() + "/" + PRIVATE_KEY)        
+        else:
+            certificates = ()
+        return requests.post(url, data=oadr_payload_xml, headers=headers, cert=certificates)
+    
+    def process_vtn_response(self, xml):
+        oadr_payload_object = parseString(xml, silence=True) # silence=True -> returns an object
+        if not isinstance(oadr_payload_object, oadrPayload):
+            raise Exception("VTN Response is not oadrPayload - %s" %(type(oadr_payload_object)))
+        else:
+            for key in oadr_payload_object.oadrSignedObject.__dict__:
+                if  key in VTN_REQUESTS and getattr(oadr_payload_object.oadrSignedObject, key) != None:
+                    handler_function = "handle_" + key
+                    if hasattr(self, handler_function):
+                        _LOGGER.info("OpenADR_Ven - VTN response: " + key)
+                        getattr(self, handler_function)(getattr(oadr_payload_object.oadrSignedObject, key))    # call handler method for this specific VTN response                            
+                    elif key in VTN_REQUESTS:
+                        _LOGGER.error("460 - " + OPENADR_ERROR_CODES.get("460") + " - " + key); # Signal not supported (recognized, but not supported)
+        
     def handle_oadrResponse(self):
         pass
+                   
         
 
 if __name__ == "__main__":
