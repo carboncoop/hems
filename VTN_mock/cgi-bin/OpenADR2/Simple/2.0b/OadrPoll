@@ -10,7 +10,7 @@ def main():
             - oadrDistributeEvent
     """
 
-    VTN_mock.send_response("oadrDistributeEvent")
+    VTN_mock.send_response("oadrResponse_OK")
 
 if __name__ == "__main__":
     main()
