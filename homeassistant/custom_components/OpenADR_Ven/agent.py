@@ -231,7 +231,7 @@ class OpenADRVenAgent():
                  poll_interval_secs, log_xml, opt_in_timeout_secs, opt_in_default_decision,
                  request_events_on_startup, report_parameters,
                  **kwargs):
-        super(OpenADRVenAgent, self).__init__(enable_web=True, **kwargs)
+        #super(OpenADRVenAgent, self).__init__(enable_web=True, **kwargs)
 
         self.db_path = None
         self.ven_id = None
@@ -1239,7 +1239,7 @@ class OpenADRVenAgent():
         signed_object = oadrSignedObject(**{request_name: request_object})
         try:
             # Export the SignedObject as an XML string.
-            buff = StringIO.StringIO()
+            buff = StringIO()
             signed_object.export(buff, 1, pretty_print=True)
             signed_object_xml = buff.getvalue()
         except Exception as err:
