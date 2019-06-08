@@ -41,7 +41,24 @@ def setup(hass, config):
     """
     Start polling the VTN
     """
-    _LOGGER.debug("setting upppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp")
+    _LOGGER.debug("setting up")
+    ven_agent = OpenADRVenAgent(
+        ven_id= "0",
+        ven_name= "ven01",
+        vtn_id= "vtn01",
+        vtn_address= "http://127.0.0.1:8080/cgi-bin/",
+        db_path= "./openadr.sqlite",
+        send_registration= "False",
+        security_level= "standard",
+        poll_interval_secs= 15,
+        log_xml= "False",
+        opt_in_timeout_secs= 3,
+        opt_in_default_decision= "optIn",
+        request_events_on_startup= "False",
+        report_parameters= None
+        )
+    
+    
         
     # Return boolean to indicate that initialization was successful.
     return True
