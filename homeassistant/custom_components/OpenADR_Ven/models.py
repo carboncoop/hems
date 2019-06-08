@@ -44,7 +44,8 @@ import json
 from sqlalchemy import Column, String, Integer, DateTime, Float
 from sqlalchemy.ext.declarative import declarative_base
 
-from volttron.platform.agent import utils
+#from volttron.platform.agent import utils  # **HA**
+from volttron import utils
 
 ORMBase = declarative_base()
 

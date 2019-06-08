@@ -43,7 +43,8 @@ import json
 import logging
 import uuid
 
-from volttron.platform.agent import utils
+#from volttron.platform.agent import utils  # **HA**
+from volttron import utils
 
 import oadr_20b
 from oadr_common import *

@@ -43,7 +43,8 @@ import logging
 import random
 import time
 
-from volttron.platform.agent import utils
+#from volttron.platform.agent import utils  # **HA**
+from volttron import utils
 
 from oadr_common import *
 

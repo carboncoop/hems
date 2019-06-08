@@ -36,6 +36,12 @@
 # under Contract DE-AC05-76RL01830
 # }}}
 
+###################################################
+#
+# Changes for HomeAssistant are marked with **HA**
+#
+###################################################
+
 from __future__ import print_function
 
 from collections import namedtuple
@@ -52,17 +58,18 @@ import random
 import requests
 from requests.exceptions import ConnectionError
 import signxml
-import StringIO
+from io import StringIO
 import sys
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from volttron.platform.agent import utils
+import volttron.utils
 # OpenADR rule 1: use ISO8601 timestamp
-from volttron.platform.agent.utils import format_timestamp
-from volttron.platform.messaging import topics, headers
-from volttron.platform.vip.agent import Agent, Core, RPC
+from volttron.utils import format_timestamp
+#from volttron import topics, headers   # **HA**
+from volttron import headers   
+#from volttron.platform.vip.agent import Agent, Core, RPC   # **HA** RPC functionality commented
 
 from oadr_builder import *
 from oadr_extractor import *
@@ -146,7 +153,8 @@ def ven_agent(config_path, **kwargs):
                            request_events_on_startup, report_parameters, **kwargs)
 
 
-class OpenADRVenAgent(Agent):
+#class OpenADRVenAgent(Agent):  # **HA**
+class OpenADRVenAgent():
     """
         OpenADR (Automated Demand Response) is a standard for alerting and responding
         to the need to adjust electric power consumption in response to fluctuations
@@ -181,11 +189,11 @@ class OpenADRVenAgent(Agent):
             Other VOLTTRON agents can receive notification of changes in telemetry reporting requirements
             by subscribing to publication of telemetry parameters.
 
-        Pub/Sub (see method documentation):
-            publish_event()
+        Pub/Sub (see method documentation): notify Volttron bus
+            publish_event() **HA** does nothing for now
             publish_telemetry_parameters_for_report()
 
-        RPC calls (see method documentation):
+        RPC calls (see method documentation): **HA** commented as not needed for now
             respond_to_event(event_id, opt_in=True):
             get_events(in_progress_only=True, started_after=None, end_time_before=None)
             get_telemetry_parameters()
@@ -251,8 +259,8 @@ class OpenADRVenAgent(Agent):
                                "opt_in_default_decision": opt_in_default_decision,
                                "request_events_on_startup": request_events_on_startup,
                                "report_parameters": report_parameters}
-        self.vip.config.set_default("config", self.default_config)
-        self.vip.config.subscribe(self._configure, actions=["NEW", "UPDATE"], pattern="config")
+        # self.vip.config.set_default("config", self.default_config)    # **HA**
+        # self.vip.config.subscribe(self._configure, actions=["NEW", "UPDATE"], pattern="config")   # **HA**
         self.initialize_config(self.default_config)
         # State variables for VTN request/response processing
         self.oadr_current_service = None
@@ -339,41 +347,41 @@ class OpenADRVenAgent(Agent):
         _log.info('\tRequest events on startup = {}'.format(self.request_events_on_startup))
         _log.info("\treport parameters = {}".format(self.report_parameters))
 
-    @Core.receiver('onstart')
-    def onstart_method(self, sender):
-        """The agent has started. Perform initialization and spawn the main process loop."""
-        _log.debug('Starting agent')
-
-        self.register_endpoints()
-
-        if self.send_registration:
-            # VEN registration with the VTN server.
-            # Register the VEN, obtaining the VEN ID. This is a one-time action.
-            self.send_oadr_create_party_registration()
-        else:
-            # Schedule an hourly database-cleanup task.
-            self.core.periodic(60 * 60, self.telemetry_cleanup)
-
-            # Populate the caches with all of the database's events and reports that are active.
-            for event in self._get_events():
-                _log.debug('Re-caching event with ID {}'.format(event.event_id))
-                self._active_events[event.event_id] = event
-            for report in self._get_reports():
-                _log.debug('Re-caching report with ID {}'.format(report.report_request_id))
-                self._active_reports[report.report_request_id] = report
-
-            try:
-                if self.request_events_on_startup:
-                    # After a restart, the VEN asks the VTN for the status of all current events.
-                    # When this is sent to the EPRI VTN server, it returns a 500 and logs a "method missing" traceback.
-                    self.send_oadr_request_event()
-
-                if USE_REPORTS:
-                    # Send an initial report-registration request to the VTN.
-                    self.send_oadr_register_report()
-            except Exception as err:
-                _log.error('Error in agent startup: {}'.format(err), exc_info=True)
-            self.core.periodic(PROCESS_LOOP_FREQUENCY_SECS, self.main_process_loop)
+#    @Core.receiver('onstart')  # **HA** We should do something similar on start
+#    def onstart_method(self, sender):
+#        """The agent has started. Perform initialization and spawn the main process loop."""
+#        _log.debug('Starting agent')
+#
+#        self.register_endpoints()
+#
+#        if self.send_registration:
+#            # VEN registration with the VTN server.
+#            # Register the VEN, obtaining the VEN ID. This is a one-time action.
+#            self.send_oadr_create_party_registration()
+#        else:
+#            # Schedule an hourly database-cleanup task.
+#            self.core.periodic(60 * 60, self.telemetry_cleanup)
+#
+#            # Populate the caches with all of the database's events and reports that are active.
+#            for event in self._get_events():
+#                _log.debug('Re-caching event with ID {}'.format(event.event_id))
+#                self._active_events[event.event_id] = event
+#            for report in self._get_reports():
+#                _log.debug('Re-caching report with ID {}'.format(report.report_request_id))
+#                self._active_reports[report.report_request_id] = report
+#
+#            try:
+#                if self.request_events_on_startup:
+#                    # After a restart, the VEN asks the VTN for the status of all current events.
+#                    # When this is sent to the EPRI VTN server, it returns a 500 and logs a "method missing" traceback.
+#                    self.send_oadr_request_event()
+#
+#                if USE_REPORTS:
+#                    # Send an initial report-registration request to the VTN.
+#                    self.send_oadr_register_report()
+#            except Exception as err:
+#                _log.error('Error in agent startup: {}'.format(err), exc_info=True)
+#            self.core.periodic(PROCESS_LOOP_FREQUENCY_SECS, self.main_process_loop)
 
     def main_process_loop(self):
         """
@@ -502,7 +510,7 @@ class OpenADRVenAgent(Agent):
     def push_request(self, env, request):
         """Callback. The VTN pushed an http request. Service it."""
         _log.debug('Servicing a VTN push request')
-        self.core.spawn(self.service_vtn_request, request)
+        # self.core.spawn(self.service_vtn_request, request)    # **HA**    
         # Return an empty response.
         return [HTTP_STATUS_CODES[204], '', [("Content-Length", "0")]]
 
@@ -804,8 +812,10 @@ class OpenADRVenAgent(Agent):
                 pass
             else:
                 opt_deadline = utils.get_aware_utc_now() + timedelta(seconds=self.opt_in_timeout_secs)
-                self.core.schedule(opt_deadline, self.force_opt_type_decision, event.event_id)
-                _log.debug('Scheduled a default optIn/optOut decision for {}'.format(opt_deadline))
+                # self.core.schedule(opt_deadline, self.force_opt_type_decision, event.event_id)    # **HA**
+                #_log.debug('Scheduled a default optIn/optOut decision for {}'.format(opt_deadline))    # **HA**
+                _log.debug("Event created, Wht shall we do with it OpenDSR??? We should automatically opt-in")
+                # **HA** ToDo: Opt in
                 self.publish_event(event)  # Tell the VOLTTRON world about the event creation.
 
         # Create a temporary EiEvent, constructed from the OadrDistributeEventType.
@@ -1285,123 +1295,126 @@ class OpenADRVenAgent(Agent):
 
     # ***************** VOLTTRON RPCs ********************
 
-    @RPC.export
-    def respond_to_event(self, event_id, opt_in_choice=None):
-        """
-            Respond to an event, opting in or opting out.
-
-            If an event's status=unresponded, it is awaiting this call.
-            When this RPC is received, the VENAgent sends an eventResponse to
-            the VTN, indicating whether optIn or optOut has been chosen.
-            If an event remains unresponded for a set period of time,
-            it times out and automatically optsIn to the event.
-
-            Since this call causes a change in the event's status, it triggers
-            a PubSub call for the event update, as described above.
-
-        @param event_id: (String) ID of an event.
-        @param opt_in_choice: (String) 'OptIn' to opt into the event, anything else is treated as 'OptOut'.
-        """
-        event = self.get_event_for_id(event_id)
-        if event:
-            if opt_in_choice == event.OPT_TYPE_OPT_IN:
-                event.opt_type = opt_in_choice
-            else:
-                event.opt_type = event.OPT_TYPE_OPT_OUT
-            self.commit()
-            _log.debug('RPC respond_to_event: Sending {} for event ID {}'.format(event.opt_type, event_id))
-            self.send_oadr_created_event(event)
-        else:
-            raise OpenADRInterfaceException('No event found for event_id {}'.format(event_id), None)
-
-    @RPC.export
-    def add_event_for_test(self, event_id, request_id, start_time):
-        """Add an event to the database and cache. Used during regression testing only."""
-        _log.debug('RPC add_event_for_test: Creating event with ID {}'.format(event_id))
-        event = EiEvent(event_id, request_id)
-        event.start_time = parser.parse(start_time)
-        self.add_event(event)
-
-    @RPC.export
-    def get_events(self, **kwargs):
-        """
-            Return a list of events as a JSON string.
-
-            See _get_eievents() for a list of parameters and a description of method behavior.
-
-            Sample request:
-                self.get_events(started_after=utils.get_aware_utc_now() - timedelta(hours=1),
-                                end_time_before=utils.get_aware_utc_now())
-
-        @return: (JSON) A list of EiEvents -- see 'PubSub: event update'.
-        """
-        _log.debug('RPC get_events')
-        events = self._get_events(**kwargs)
-        return None if events is None else self.json_object([e.as_json_compatible_object() for e in events])
-
-    @RPC.export
-    def get_telemetry_parameters(self):
-        """
-            Return the VENAgent's current set of telemetry parameters.
-
-        @return: (JSON) Current telemetry parameters -- see 'PubSub: telemetry parameters update'.
-        """
-        _log.debug('RPC get_telemetry_parameters')
-        # If there is an active report, return its telemetry parameters.
-        # Otherwise return the telemetry report parameters in agent config.
-        rpts = self.active_reports()
-        report = rpts[0] if len(rpts) > 0 else self.metadata_report('telemetry')
-        # Extend what's reported to include parameters other than just telemetry parameters.
-        return {'online': self.ven_online,
-                'manual_override': self.ven_manual_override,
-                'telemetry': report.telemetry_parameters,
-                'report parameters': self.json_object(report.as_json_compatible_object())}
-
-    @RPC.export
-    def set_telemetry_status(self, online, manual_override):
-        """
-            Update the VENAgent's reporting status.
-
-            To be compliant with the OADR profile spec, set these properties to either 'TRUE' or 'FALSE'.
-
-        @param online: (Boolean) Whether the VENAgent's resource is online.
-        @param manual_override: (Boolean) Whether resource control has been overridden.
-        """
-        _log.debug('RPC set_telemetry_status: online={}, manual_override={}'.format(online, manual_override))
-        # OADR rule 510: Provide a TELEMETRY_STATUS report that includes oadrOnline and oadrManualOverride values.
-        self.ven_online = online
-        self.ven_manual_override = manual_override
-
-    @RPC.export
-    def report_telemetry(self, telemetry):
-        """
-            Receive an update of the VENAgent's report metrics, and store them in the agent's database.
-
-            Examples of telemetry are:
-            {
-                'baseline_power_kw': '15.2',
-                'current_power_kw': '371.1',
-                'start_time': '2017-11-21T23:41:46.051405',
-                'end_time': '2017-11-21T23:42:45.951405'
-            }
-
-        @param telemetry: (JSON) Current value of each report metric, with reporting-interval start/end timestamps.
-        """
-        _log.debug('RPC report_telemetry: {}'.format(telemetry))
-        baseline_power_kw = telemetry.get('baseline_power_kw')
-        current_power_kw = telemetry.get('current_power_kw')
-        start_time = utils.parse_timestamp_string(telemetry.get('start_time'))
-        end_time = utils.parse_timestamp_string(telemetry.get('end_time'))
-        for report in self.active_reports():
-            self.add_telemetry(EiTelemetryValues(report_request_id=report.report_request_id,
-                                                 baseline_power_kw=baseline_power_kw,
-                                                 current_power_kw=current_power_kw,
-                                                 start_time=start_time,
-                                                 end_time=end_time))
+#    @RPC.export
+#    def respond_to_event(self, event_id, opt_in_choice=None):
+#        """
+#            Respond to an event, opting in or opting out.
+#
+#            If an event's status=unresponded, it is awaiting this call.
+#            When this RPC is received, the VENAgent sends an eventResponse to
+#            the VTN, indicating whether optIn or optOut has been chosen.
+#            If an event remains unresponded for a set period of time,
+#            it times out and automatically optsIn to the event.
+#
+#            Since this call causes a change in the event's status, it triggers
+#            a PubSub call for the event update, as described above.
+#
+#        @param event_id: (String) ID of an event.
+#        @param opt_in_choice: (String) 'OptIn' to opt into the event, anything else is treated as 'OptOut'.
+        #"""
+#        event = self.get_event_for_id(event_id)
+#        if event:
+#            if opt_in_choice == event.OPT_TYPE_OPT_IN:
+#                event.opt_type = opt_in_choice
+#            else:
+#                event.opt_type = event.OPT_TYPE_OPT_OUT
+#            self.commit()
+#            _log.debug('RPC respond_to_event: Sending {} for event ID {}'.format(event.opt_type, event_id))
+#            self.send_oadr_created_event(event)
+#        else:
+#            raise OpenADRInterfaceException('No event found for event_id {}'.format(event_id), None)
+#
+#    @RPC.export
+#    def add_event_for_test(self, event_id, request_id, start_time):
+#        """Add an event to the database and cache. Used during regression testing only."""
+#        _log.debug('RPC add_event_for_test: Creating event with ID {}'.format(event_id))
+#        event = EiEvent(event_id, request_id)
+#        event.start_time = parser.parse(start_time)
+#        self.add_event(event)
+#
+#    @RPC.export
+#    def get_events(self, **kwargs):
+#        """
+#            Return a list of events as a JSON string.
+#
+#            See _get_eievents() for a list of parameters and a description of method behavior.
+#
+#            Sample request:
+#                self.get_events(started_after=utils.get_aware_utc_now() - timedelta(hours=1),
+#                                end_time_before=utils.get_aware_utc_now())
+#
+#        @return: (JSON) A list of EiEvents -- see 'PubSub: event update'.
+        #"""
+#        _log.debug('RPC get_events')
+#        events = self._get_events(**kwargs)
+#        return None if events is None else self.json_object([e.as_json_compatible_object() for e in events])
+#
+#    @RPC.export
+#    def get_telemetry_parameters(self):
+#        """
+#            Return the VENAgent's current set of telemetry parameters.
+#
+#        @return: (JSON) Current telemetry parameters -- see 'PubSub: telemetry parameters update'.
+        #"""
+#        _log.debug('RPC get_telemetry_parameters')
+#        # If there is an active report, return its telemetry parameters.
+#        # Otherwise return the telemetry report parameters in agent config.
+#        rpts = self.active_reports()
+#        report = rpts[0] if len(rpts) > 0 else self.metadata_report('telemetry')
+#        # Extend what's reported to include parameters other than just telemetry parameters.
+#        return {'online': self.ven_online,
+#                'manual_override': self.ven_manual_override,
+#                'telemetry': report.telemetry_parameters,
+#                'report parameters': self.json_object(report.as_json_compatible_object())}
+#
+#    @RPC.export
+#    def set_telemetry_status(self, online, manual_override):
+#        """
+#            Update the VENAgent's reporting status.
+#
+#            To be compliant with the OADR profile spec, set these properties to either 'TRUE' or 'FALSE'.
+#
+#        @param online: (Boolean) Whether the VENAgent's resource is online.
+#        @param manual_override: (Boolean) Whether resource control has been overridden.
+        #"""
+#        _log.debug('RPC set_telemetry_status: online={}, manual_override={}'.format(online, manual_override))
+#        # OADR rule 510: Provide a TELEMETRY_STATUS report that includes oadrOnline and oadrManualOverride values.
+#        self.ven_online = online
+#        self.ven_manual_override = manual_override
+#
+#    @RPC.export
+#    def report_telemetry(self, telemetry):
+#        """
+#            Receive an update of the VENAgent's report metrics, and store them in the agent's database.
+#
+#            Examples of telemetry are:
+#            {
+#                'baseline_power_kw': '15.2',
+#                'current_power_kw': '371.1',
+#                'start_time': '2017-11-21T23:41:46.051405',
+#                'end_time': '2017-11-21T23:42:45.951405'
+#            }
+#
+#        @param telemetry: (JSON) Current value of each report metric, with reporting-interval start/end timestamps.
+        #"""
+#        _log.debug('RPC report_telemetry: {}'.format(telemetry))
+#        baseline_power_kw = telemetry.get('baseline_power_kw')
+#        current_power_kw = telemetry.get('current_power_kw')
+#        start_time = utils.parse_timestamp_string(telemetry.get('start_time'))
+#        end_time = utils.parse_timestamp_string(telemetry.get('end_time'))
+#        for report in self.active_reports():
+#            self.add_telemetry(EiTelemetryValues(report_request_id=report.report_request_id,
+#                                                 baseline_power_kw=baseline_power_kw,
+#                                                 current_power_kw=current_power_kw,
+#                                                 start_time=start_time,
+#                                                 end_time=end_time))
 
     # ***************** VOLTTRON Pub/Sub Requests ********************
 
     def publish_event(self, an_event):
+        ##########################
+        # **HA** does nothing for now
+        ##########################
         """
             Publish an event.
 
@@ -1428,16 +1441,18 @@ class OpenADRVenAgent(Agent):
 
         @param an_event: an EiEvent.
         """
-        if an_event.test_event != 'false':
-            # OADR rule 6: If testEvent is present and != "false", handle the event as a test event.
-            _log.debug('Suppressing publication of test event {}'.format(an_event))
-        else:
-            _log.debug('Publishing event {}'.format(an_event))
-            request_headers = {headers.TIMESTAMP: format_timestamp(utils.get_aware_utc_now())}
-            self.vip.pubsub.publish(peer='pubsub',
-                                    topic=topics.OPENADR_EVENT+'/'+self.ven_id,
-                                    headers=request_headers,
-                                    message=self.json_object(an_event.as_json_compatible_object()))
+#        if an_event.test_event != 'false':
+#            # OADR rule 6: If testEvent is present and != "false", handle the event as a test event.
+#            _log.debug('Suppressing publication of test event {}'.format(an_event))
+#        else:
+#            _log.debug('Publishing event {}'.format(an_event))
+#            request_headers = {headers.TIMESTAMP: format_timestamp(utils.get_aware_utc_now())}
+#            self.vip.pubsub.publish(peer='pubsub',
+#                                    #topic=topics.OPENADR_EVENT+'/'+self.ven_id,    # **HA**
+#                                    topic='openadr/event/'+self.ven_id,
+#                                    headers=request_headers,
+#                                    message=self.json_object(an_event.as_json_compatible_object()))
+        pass
 
     def publish_telemetry_parameters_for_report(self, report):
         """
@@ -1486,7 +1501,8 @@ class OpenADRVenAgent(Agent):
         _log.debug('Publishing telemetry parameters')
         request_headers = {headers.TIMESTAMP: format_timestamp(utils.get_aware_utc_now())}
         self.vip.pubsub.publish(peer='pubsub',
-                                topic=topics.OPENADR_STATUS+'/'+self.ven_id,
+        #                        topic=topics.OPENADR_STATUS+'/'+self.ven_id,    # **HA**
+                                topic='openadr/status/'+self.ven_id,
                                 headers=request_headers,
                                 message=report.telemetry_parameters)
 
