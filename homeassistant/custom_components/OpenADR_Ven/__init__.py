@@ -46,7 +46,7 @@ def setup(hass, config):
         ven_id= "0",
         ven_name= "ven01",
         vtn_id= "vtn01",
-        vtn_address= "http://127.0.0.1:8080/cgi-bin/",
+        vtn_address= "http://127.0.0.1:8080/cgi-bin",
         db_path= "./openadr.sqlite",
         send_registration= "False",
         security_level= "standard",
@@ -57,6 +57,7 @@ def setup(hass, config):
         request_events_on_startup= "False",
         report_parameters= None
         )
+    ven_agent.send_oadr_poll()  
     
     
         

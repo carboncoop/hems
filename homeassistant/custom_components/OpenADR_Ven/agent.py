@@ -511,6 +511,7 @@ class OpenADRVenAgent():
         """Callback. The VTN pushed an http request. Service it."""
         _log.debug('Servicing a VTN push request')
         # self.core.spawn(self.service_vtn_request, request)    # **HA**    
+        self.service_vtn_request(request)
         # Return an empty response.
         return [HTTP_STATUS_CODES[204], '', [("Content-Length", "0")]]
 
@@ -814,7 +815,7 @@ class OpenADRVenAgent():
                 opt_deadline = utils.get_aware_utc_now() + timedelta(seconds=self.opt_in_timeout_secs)
                 # self.core.schedule(opt_deadline, self.force_opt_type_decision, event.event_id)    # **HA**
                 #_log.debug('Scheduled a default optIn/optOut decision for {}'.format(opt_deadline))    # **HA**
-                _log.debug("Event created, Wht shall we do with it OpenDSR??? We should automatically opt-in")
+                _log.debug("Event arrived from VTN, What shall we do with it OpenDSR??? We should automatically opt-in. Be aware 'self.core.schedule()' commented")
                 # **HA** ToDo: Opt in
                 self.publish_event(event)  # Tell the VOLTTRON world about the event creation.
 
@@ -1278,7 +1279,8 @@ class OpenADRVenAgent():
             http_code = response.status_code
             if http_code == 200:
                 if len(response.content) > 0:
-                    self.core.spawn(self.service_vtn_request, response.content)
+                    #self.core.spawn(self.service_vtn_request, response.content)    # **HA**
+                    self.service_vtn_request(response.content)
                 else:
                     _log.warning('Received zero-length request from VTN')
             elif http_code == 204:
