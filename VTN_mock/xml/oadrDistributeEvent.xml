@@ -8,7 +8,7 @@
                 <pyld:requestID>300</pyld:requestID>
             </ei:eiResponse>
             <pyld:requestID>300</pyld:requestID>
-            <ei:vtnID>1</ei:vtnID>
+            <ei:vtnID>vtn01</ei:vtnID>
             <oadr:oadrEvent xmlns:oadr="http://openadr.org/oadr-2.0b/2012/07" xmlns:ei="http://docs.oasis-open.org/ns/energyinterop/201110">
                 <ei:eiEvent xmlns:oadr="http://openadr.org/oadr-2.0b/2012/07" xmlns:ei="http://docs.oasis-open.org/ns/energyinterop/201110">
                     <ei:eventDescriptor xmlns:oadr="http://openadr.org/oadr-2.0b/2012/07" xmlns:ei="http://docs.oasis-open.org/ns/energyinterop/201110" xmlns:xcal="urn:ietf:params:xml:ns:icalendar-2.0">
@@ -54,7 +54,7 @@
             <oadr:oadrEvent xmlns:oadr="http://openadr.org/oadr-2.0b/2012/07" xmlns:ei="http://docs.oasis-open.org/ns/energyinterop/201110">
                 <ei:eiEvent xmlns:oadr="http://openadr.org/oadr-2.0b/2012/07" xmlns:ei="http://docs.oasis-open.org/ns/energyinterop/201110">
                     <ei:eventDescriptor xmlns:oadr="http://openadr.org/oadr-2.0b/2012/07" xmlns:ei="http://docs.oasis-open.org/ns/energyinterop/201110" xmlns:xcal="urn:ietf:params:xml:ns:icalendar-2.0">
-                        <ei:eventID>4</ei:eventID>
+                        <ei:eventID>5</ei:eventID>
                         <oadr:modificationNumber>0</oadr:modificationNumber>
                         <oadr:priority>1</oadr:priority>
                         <oadr:createdDateTime>2017-12-01T10:40:12</oadr:createdDateTime>

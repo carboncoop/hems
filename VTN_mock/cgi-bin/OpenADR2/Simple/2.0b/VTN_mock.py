@@ -40,7 +40,7 @@ def send_response(response):
         print '</oadr:oadrPayload>'
         
     elif response == "oadrDistributeEvent":
-        with open("cgi-bin/xml/oadrDistributeEvent.xml", 'rb') as xml_file:
+        with open("xml/oadrDistributeEvent.xml", 'rb') as xml_file:
             xml_string = xml_file.read()
             print xml_string
 
