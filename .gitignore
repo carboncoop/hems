@@ -2,3 +2,4 @@ __pycache__
 /homeassistant/custom_components/OpenADR_Ven/certificates/*
 *.pyc
 /nbproject
+/homeassistant/custom_components/OpenADR_Ven/openadr.sqlite
