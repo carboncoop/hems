@@ -39,4 +39,13 @@ group: !include groups.yaml
 automation: !include automations.yaml
 script: !include scripts.yaml
 
+logger:
+    default: error
+    logs:
+        custom_components.OpenADR_Ven: info
+        agent: info
+        oadr_builder: info
+        oadr_common: info
+        oadr_extractor: info
+        
 OpenADR_Ven:
