@@ -3,3 +3,4 @@ __pycache__
 *.pyc
 /nbproject
 /homeassistant/custom_components/OpenADR_Ven/openadr.sqlite
+/homeassistant/known_devices.yaml
