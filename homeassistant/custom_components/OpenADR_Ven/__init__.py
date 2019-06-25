@@ -1,18 +1,9 @@
-import os
-import sys
-#if __name__ == "custom_components.OpenADR_Ven":  # if running from a HA
-#    sys.path = [os.path.dirname(os.path.realpath(__file__))] + sys.path # otherwise agent's absolute imports break
 import logging
-import requests
-import sched
-import time
 from pprint import pprint
 import pdb
 from .volttron_VenAgent.agent import OpenADRVenAgent
 
 DOMAIN = 'OpenADR_VEN'
-
-MOCK_VTN = True
 
 logging.basicConfig(level=logging.DEBUG)
 _LOGGER = logging.getLogger(__name__)
@@ -51,9 +42,7 @@ def setup(hass, config):
         
     # Return boolean to indicate that initialization was successful.
     return True
-
-
-        
+       
 
 if __name__ == "__main__":
     config = {
