@@ -44,9 +44,9 @@ import random
 import time
 
 #from volttron.platform.agent import utils  # **HA**
-from volttron import utils
+from .volttron import utils
 
-from oadr_common import *
+from .oadr_common import *
 
 utils.setup_logging()
 _log = logging.getLogger(__name__)

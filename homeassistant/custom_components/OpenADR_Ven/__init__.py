@@ -1,14 +1,14 @@
 import os
 import sys
-if __name__ == "custom_components.OpenADR_Ven":  # if running from a HA
-    sys.path = [os.path.dirname(os.path.realpath(__file__))] + sys.path # otherwise agent's absolute imports break
+#if __name__ == "custom_components.OpenADR_Ven":  # if running from a HA
+#    sys.path = [os.path.dirname(os.path.realpath(__file__))] + sys.path # otherwise agent's absolute imports break
 import logging
 import requests
 import sched
 import time
 from pprint import pprint
 import pdb
-from agent import OpenADRVenAgent
+from .volttron_VenAgent.agent import OpenADRVenAgent
 
 DOMAIN = 'OpenADR_VEN'
 
