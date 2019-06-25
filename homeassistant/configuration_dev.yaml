@@ -1,0 +1,64 @@
+homeassistant:
+  # Name of the location where Home Assistant is running
+  name: Home
+  # Location required to calculate the time the sun rises and sets
+  latitude: 52.5575
+  longitude: -3.8393
+  # Impacts weather/sunrise data (altitude above sea level in meters)
+  elevation: 0
+  # metric for Metric, imperial for Imperial
+  unit_system: metric
+  # Pick yours from here: http://en.wikipedia.org/wiki/List_of_tz_database_time_zones
+  time_zone: Europe/London
+  # Customization file
+  customize: !include customize.yaml
+
+# Configure a default setup of Home Assistant (frontend, api, etc)
+default_config:
+
+# Show the introduction message on startup.
+#introduction:
+
+# Uncomment this if you are using SSL/TLS, running in Docker container, etc.
+# http:
+#   base_url: example.duckdns.org:8123
+
+# Discover some devices automatically
+#discovery:
+
+# Sensors
+sensor:
+  # Weather prediction
+  - platform: yr
+
+# Text to speech
+#tts:
+#  - platform: google_translate
+
+group: !include groups.yaml
+automation: !include automations.yaml
+script: !include scripts.yaml
+
+logger:
+    default: error
+    logs:
+        custom_components.OpenADR_Ven: info
+        agent: info
+        oadr_builder: info
+        oadr_common: info
+        oadr_extractor: info
+        
+OpenADR_Ven:
+    ven_id: "0"
+    ven_name: "ven01"
+    #vtn_id: "ccoopvtn01"
+    vtn_id: "vtn01"
+    vtn_address: "https://vtn.org"
+    send_registration: "False"
+    security_level: "standard"
+    poll_interval_secs: 15
+    log_xml: "True"
+    opt_in_timeout_secs: 3
+    opt_in_default_decision: "optIn"
+    request_events_on_startup: "False"
+    report_parameters: None

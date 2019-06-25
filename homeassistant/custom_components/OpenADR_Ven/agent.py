@@ -770,7 +770,6 @@ class OpenADRVenAgent():
 
         def create_temp_event(received_ei_event):
             """Create a temporary EiEvent in preparation for an event creation or update."""
-            pdb.set_trace()
             event_descriptor = received_ei_event.eventDescriptor
             if event_descriptor is None:
                 raise OpenADRInterfaceException('Missing eiEvent.eventDescriptor', OADR_BAD_DATA)
@@ -783,7 +782,6 @@ class OpenADRVenAgent():
             extractor.extract_event_descriptor()
             extractor.extract_active_period()
             extractor.extract_signals()
-            pdb.set_trace()
             return tmp_event
 
         def update_event(temp_event, event):

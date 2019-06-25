@@ -49,3 +49,15 @@ logger:
         oadr_extractor: info
         
 OpenADR_Ven:
+    ven_id: "0"
+    ven_name: "ven01"
+    vtn_id: "vtn_id"
+    vtn_address: "https://vtn.org"
+    send_registration: "False"
+    security_level: "standard"
+    poll_interval_secs: 15
+    log_xml: "False"
+    opt_in_timeout_secs: 3
+    opt_in_default_decision: "optIn"
+    request_events_on_startup: "False"
+    report_parameters: None
