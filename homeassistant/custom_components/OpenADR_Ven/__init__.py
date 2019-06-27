@@ -16,10 +16,7 @@ def setup(hass, config):
     Send a Poll to VTN
     """  
     ven_config = config.get('OpenADR_Ven')
-    if MOCK_VTN:
-        vtn_address = "http://127.0.0.1:8080/cgi-bin"
-    else:
-        vtn_address = ven_config.get('vtn_address')
+    vtn_address = ven_config.get('vtn_address')
     db_path = "./openadr.sqlite"
     ven_id = ven_config.get('ven_id')
     ven_name = ven_config.get('ven_name')
@@ -37,7 +34,6 @@ def setup(hass, config):
     ven_agent = OpenADRVenAgent(db_path, ven_id, ven_name, vtn_id, vtn_address, send_registration, security_level,
                                 poll_interval_secs, log_xml, opt_in_timeout_secs, opt_in_default_decision,
                                 request_events_on_startup, report_parameters)
-
     ven_agent.send_oadr_poll()  
         
     # Return boolean to indicate that initialization was successful.
@@ -45,20 +41,4 @@ def setup(hass, config):
        
 
 if __name__ == "__main__":
-    config = {
-        'OpenADR_Ven':{
-            'ven_id':"0",
-            'ven_name':"ven01",
-            'vtn_id': "vtn01",
-            'vtn_address': "https://vtn.org",
-            'send_registration':"False",
-            'security_level':"standard",
-            'poll_interval_secs':15,
-            'log_xml':"True",
-            'opt_in_timeout_secs':3,
-            'opt_in_default_decision':"optIn",
-            'request_events_on_startup':"False",
-            'report_parameters':None
-        }
-    }
-    setup(hass=None, config=config)
+    pass
