@@ -52,7 +52,7 @@ OpenADR_Ven:
     ven_id: "0"
     ven_name: "ven01"
     vtn_id: "vtn01"
-    vtn_address: "https://vtn.org"
+    vtn_address: "https://openadr-staging.carbon.coop"
     send_registration: "False"
     security_level: "standard"
     poll_interval_secs: 15
