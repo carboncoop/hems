@@ -25,7 +25,6 @@ RUN pip3 install --no-cache-dir homeassistant
 # Install hass component dependencies
 COPY ./requirements.txt ./requirements.txt
 RUN pip3 install --no-cache-dir -r ./requirements.txt
-RUN pip3 install --no-cache-dir requests
 
 #RUN [ "cross-build-end" ]
 
@@ -38,6 +37,12 @@ COPY ./scripts.yaml scripts.yaml
 COPY ./automations.yaml automations.yaml
 COPY ./custom_components custom_components
 COPY ./configuration.yaml configuration.yaml
+COPY ./known_devices.yaml known_devices.yaml
+
+# Install OpenADR_Ven dependencies
+COPY ./custom_components/OpenADR_Ven/requirements.txt custom_components/OpenADR_Ven/requirements.txt
+RUN pip3 install --ignore-installed --no-cache-dir -r ./custom_components/OpenADR_Ven/requirements.txt
+
 
 # Enable udevd for hardware support
 ENV UDEV=1

@@ -7,6 +7,7 @@ netdisco==2.6.0
 sqlalchemy==1.3.3
 xmltodict==0.12.0
 zeroconf==0.22.0
+requests==2.22.0
 
 # Missing modules that HA installs itself at start but don't throw errors, 
 # worth install to them now to speed things up
