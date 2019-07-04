@@ -2,6 +2,7 @@ This is the main repository for the HEMS software deployment. This currently
 consists of 
 
 * A Home Assistant build with custom components:
+  * Base configuration.  
   * VEN client (for connecting to DRMS/VTN).
   * DR scheduler component.
   * EV controller interfacer component .
@@ -11,6 +12,7 @@ consists of
   * Immersion heater without diverter.
   * Immersion heater with diverter.
   * Storage heaters.
+* Docker files used by balena Including configuraiton of MQTT broker.
 * Gitlab CI/CD files.
 
 The dev branch pushes to test installations.
