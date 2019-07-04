@@ -1,0 +1,25 @@
+stages:
+    - build
+
+variables:
+    AWSREGION: eu-west-2
+
+#
+# The tasks.
+#
+
+build container:
+    stage: build
+    image: docker:18
+    only:
+        - cicd
+    services:
+        - docker:dind
+    before_script:
+        - apk add --update wget
+        - apk add --update zip
+        - wget https://github.com/balena-io/balena-cli/releases/download/v11.4.4/balena-cli-v11.4.4-linux-x64-standalone.zip
+        - unzip balena-cli-v11.4.4-linux-x64-standalone.zip
+        - export PATH=$PATH:balena-cli
+    script:
+        - balena
