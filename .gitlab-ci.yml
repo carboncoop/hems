@@ -19,7 +19,7 @@ deploy staging:
         - apk add --update zip
         - wget https://github.com/balena-io/balena-cli/releases/download/v11.4.4/balena-cli-v11.4.4-linux-x64-standalone.zip
         - unzip balena-cli-v11.4.4-linux-x64-standalone.zip
-        - export PATH=$PATH:balena-cli
+        - export PATH=$PATH:$PWD/balena-cli
         - balena login --token $BALENA_DEPLOY_API_KEY
     script:
         - balena push carboncoop-hems-staging
