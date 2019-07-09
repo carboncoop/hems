@@ -1,6 +1,5 @@
 stages:
-    - build
-
+    - deploy
 variables:
     AWSREGION: eu-west-2
 
@@ -8,8 +7,8 @@ variables:
 # The tasks.
 #
 
-build container:
-    stage: build
+deploy staging:
+    stage: deploy
     image: docker:18
     only:
         - cicd
@@ -21,5 +20,9 @@ build container:
         - wget https://github.com/balena-io/balena-cli/releases/download/v11.4.4/balena-cli-v11.4.4-linux-x64-standalone.zip
         - unzip balena-cli-v11.4.4-linux-x64-standalone.zip
         - export PATH=$PATH:balena-cli
+        - balena login --token $BALENA_DEPLOY_API_KEY
     script:
-        - balena
+        - balena push carboncoop-hems-staging
+        - balena os download raspberrypi3 -o raspberrypi3.img --version recommended
+        - balena preload raspberrypi3.img --app carboncoop-hems-staging
+        - ls -lah carboncoop-hems-staging
