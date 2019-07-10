@@ -1,5 +1,6 @@
 stages:
     - deploy
+    - build
 variables:
     AWSREGION: eu-west-2
 
@@ -9,11 +10,12 @@ variables:
 
 deploy staging:
     stage: deploy
-    image: docker:18
+    image: node:10-slim
     only:
         - cicd
-    services:
-        - docker:dind
+    artifacts:
+        paths:
+            - balena-cli
     before_script:
         - apk add --update wget
         - apk add --update zip
@@ -24,6 +26,18 @@ deploy staging:
         - ./balena-cli/balena login --token $BALENA_DEPLOY_API_KEY
     script:
         - ./balena-cli/balena push carboncoop-hems-staging
+
+build image:
+    stage: build
+    image: docker:stable
+    only:
+        - cicd
+    services:
+        - docker:dind
+    cache:
+        paths:
+            - balena-cli
+    script:
         - ./balena-cli/balena os download raspberrypi3 -o raspberrypi3.img --version recommended
         - ./balena-cli/balena preload raspberrypi3.img --app carboncoop-hems-staging
-        - ls -lah carboncoop-hems-staging
+        - ls -lah raspberrypi3.img
