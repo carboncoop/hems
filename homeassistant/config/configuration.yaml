@@ -42,18 +42,14 @@ script: !include scripts.yaml
 logger:
     default: error
     logs:
-        custom_components.OpenADR_Ven: debug
-        custom_components.OpenADR_Ven.volttron_VenAgent.agent: debug
-        custom_components.OpenADR_Ven.volttron_VenAgent.oadr_builder: debug
-        custom_components.OpenADR_Ven.volttron_VenAgent.oadr_common: debug
-        custom_components.OpenADR_Ven.volttron_VenAgent.oadr_extractor: debug
+        custom_components.openadr_ven: debug
         
-OpenADR_Ven:
+openadr_ven:
     ven_id: "ven01"
     ven_name: "ven01"
     vtn_id: "ccoopvtn01"
-    #vtn_address: "https://openadr-staging.carbon.coop"
-    vtn_address: "http://localhost:3000"
+    vtn_address: "https://openadr-staging.carbon.coop"
+    #vtn_address: "http://localhost:3000"
     send_registration: "False"
     security_level: "standard"
     poll_interval_secs: 15

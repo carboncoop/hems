@@ -5,10 +5,10 @@ from io import StringIO
 import requests
 import lxml.etree as etree_
 
-from volttron_VenAgent.oadr_builder import *
-from volttron_VenAgent.oadr_extractor import *
-from volttron_VenAgent.oadr_20b import parseString, oadrSignedObject
-from volttron_VenAgent.oadr_common import *
+from oadr_builder import *
+from oadr_extractor import *
+from oadr_20b import parseString, oadrSignedObject
+from oadr_common import *
 
 logging.basicConfig()
 logging.getLogger().setLevel(logging.DEBUG)
@@ -106,7 +106,7 @@ def vtn_request_element_name(signed_object):
             error_msg = 'Bad request {}, too many signedObject elements'.format(signed_object)
         raise OpenADRInterfaceException(error_msg, None)
 
-def send_vtn_request(request_name, request_object):
+def send_vtn_request(request_name, request_object,vtn_address):
         """
             Send a request to the VTN. If the VTN returns a non-empty response, service that request.
 
@@ -145,7 +145,7 @@ def send_vtn_request(request_name, request_object):
             _log.debug('\n{}'.format(etree_.tostring(payload_lxml, pretty_print=True)))
 
         # Post payload XML to the VTN as an HTTP request. Return the VTN's response, if any.
-        endpoint = _vtn_address + (_oadr_current_service or POLL)
+        endpoint = vtn_address + (_oadr_current_service or POLL)
         try:
             payload_xml = etree_.tostring(payload_lxml)
             # OADR rule 53: If simple HTTP mode is used, send the following headers: Host, Content-Length, Content-Type.
@@ -313,14 +313,14 @@ def service_vtn_request(self, request):
         _log.error("Error handling VTN request: {}".format(err), exc_info=True)
         send_oadr_response(err.message, OADR_BAD_DATA)
 
-def send_oadr_poll(ven_id):
+def send_oadr_poll(ven_id,vtn_address):
     """Send oadrPoll to the VTN."""
     _log.debug('VEN: oadrPoll')
     _oadr_current_service = POLL
     _last_poll = utils.get_aware_utc_now()
-    send_vtn_request('oadrPoll', OadrPollBuilder(ven_id=ven_id).build())
+    send_vtn_request('oadrPoll', OadrPollBuilder(ven_id=ven_id).build(),vtn_address)
     
-def send_oadr_response(self, response_description, response_code):
+def send_oadr_response(self, response_description, response_code,vtn_address):
     """
         Send an oadrResponse to the VTN.
 
@@ -332,7 +332,7 @@ def send_oadr_response(self, response_description, response_code):
                                   response_description=response_description,
                                   request_id=self.oadr_current_request_id or '0',
                                   ven_id=self.ven_id)
-    send_vtn_request('oadrResponse', builder.build())
+    send_vtn_request('oadrResponse', builder.build(),vtn_address)
 
 if __name__ == "__main__":
-    send_oadr_poll("ven01")
+    send_oadr_poll("ven01",_vtn_address)
