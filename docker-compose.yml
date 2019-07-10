@@ -1,5 +1,6 @@
 version: '2'
-
+volumes:
+    config:
 services:
     homeassistant:
         build: ./homeassistant
@@ -8,7 +9,9 @@ services:
         restart: always
         privileged: true
     mosquitto:
-        image: mosquitto
+        image: eclipse-mosquitto
         ports:
             - "1883:1883"
         restart: always
+        volumes:
+            - 'config:/mosquitto/config'

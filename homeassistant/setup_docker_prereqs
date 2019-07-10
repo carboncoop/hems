@@ -45,6 +45,8 @@ PACKAGES=(
   python3-gevent
   gcc  
   libssl-dev
+  libxml2-dev 
+  libxslt1-dev
 )
 
 # Required debian packages for building dependencies
