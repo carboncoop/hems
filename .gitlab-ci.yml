@@ -17,9 +17,7 @@ deploy staging:
         paths:
             - balena-cli
     before_script:
-        - apk add --update wget
-        - apk add --update zip
-        - apk add --update bash
+        - apt-get install -y wget zip
         - wget https://github.com/balena-io/balena-cli/releases/download/v11.4.4/balena-cli-v11.4.4-linux-x64-standalone.zip
         - unzip balena-cli-v11.4.4-linux-x64-standalone.zip
         - chmod +x ./balena-cli/balena
