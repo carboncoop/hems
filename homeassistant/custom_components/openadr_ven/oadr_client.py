@@ -5,10 +5,10 @@ from io import StringIO
 import requests
 import lxml.etree as etree_
 
-from oadr_builder import *
-from oadr_extractor import *
-from oadr_20b import parseString, oadrSignedObject
-from oadr_common import *
+from .oadr_builder import *
+from .oadr_extractor import *
+from .oadr_20b import parseString, oadrSignedObject
+from .oadr_common import *
 
 logging.basicConfig()
 logging.getLogger().setLevel(logging.DEBUG)

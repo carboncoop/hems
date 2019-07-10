@@ -53,7 +53,6 @@ import syslog
 import traceback
 from datetime import datetime, tzinfo, timedelta
 
-import gevent
 import os
 import pytz
 import re

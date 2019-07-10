@@ -1,6 +1,6 @@
 {
-  "domain": "openADR_Ven",
-  "name": "openADR VEN",
+  "domain": "openadr_ven",
+  "name": "openadr_ven",
   "documentation": "",
   "dependencies": [],
   "codeowners": [],

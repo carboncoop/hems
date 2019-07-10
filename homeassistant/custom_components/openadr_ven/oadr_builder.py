@@ -43,13 +43,12 @@ import json
 import logging
 import uuid
 
-#from volttron.platform.agent import utils  # **HA**
-from .volttron import utils
+from .utils import get_aware_utc_now,setup_logging
 
 from . import oadr_20b
 from .oadr_common import *
 
-utils.setup_logging()
+setup_logging()
 _log = logging.getLogger(__name__)
 
 
@@ -196,7 +195,7 @@ class OadrRegisterReportBuilder(OadrReportBuilder):
                                        reportRequestID=None,
                                        reportSpecifierID=report.report_specifier_id,
                                        reportName=report.name,
-                                       createdDateTime=utils.get_aware_utc_now())
+                                       createdDateTime=get_aware_utc_now())
 
     @staticmethod
     def build_sampling_rate(min_freq, max_freq):
@@ -278,7 +277,7 @@ class OadrUpdateReportBuilder(OadrReportBuilder):
                                               reportSpecifierID=self.report.report_specifier_id,
                                               reportName=self.report.name,
                                               intervals=self.build_intervals(),
-                                              createdDateTime=utils.get_aware_utc_now())
+                                              createdDateTime=get_aware_utc_now())
         return oadr_20b.oadrUpdateReportType(schemaVersion=SCHEMA_VERSION,
                                              requestID=self.create_request_id(),
                                              oadrReport=[oadr_report],

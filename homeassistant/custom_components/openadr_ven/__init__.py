@@ -1,23 +1,20 @@
 import logging
-from pprint import pprint
-import pdb
-from .volttron_VenAgent.agent import OpenADRVenAgent
+from .oadr_client import send_oadr_poll
 
-DOMAIN = 'OpenADR_VEN'
+DOMAIN = 'openadr_ven'
 
 logging.basicConfig(level=logging.DEBUG)
 _LOGGER = logging.getLogger(__name__)
 
 
-def setup(hass, config):
+def setup(hass, ven_config):
     """
     Load configuration
     Create the VEN client
     Send a Poll to VTN
     """  
-    ven_config = config.get('OpenADR_Ven')
+    ven_config = ven_config.get('OpenADR_Ven')
     vtn_address = ven_config.get('vtn_address')
-    db_path = "./openadr.sqlite"
     ven_id = ven_config.get('ven_id')
     ven_name = ven_config.get('ven_name')
     vtn_id = ven_config.get('vtn_id')
@@ -31,11 +28,7 @@ def setup(hass, config):
     report_parameters = ven_config.get('report_parameters')
 
     _LOGGER.debug("setting up")
-    ven_agent = OpenADRVenAgent(db_path, ven_id, ven_name, vtn_id, vtn_address, send_registration, security_level,
-                                poll_interval_secs, log_xml, opt_in_timeout_secs, opt_in_default_decision,
-                                request_events_on_startup, report_parameters)
-    ven_agent.send_oadr_poll()  
-        
+    send_oadr_poll(ven_id,vtn_address)
     # Return boolean to indicate that initialization was successful.
     return True
        
