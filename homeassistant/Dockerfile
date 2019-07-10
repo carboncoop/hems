@@ -12,7 +12,7 @@ RUN ./setup_docker_prereqs
 RUN pip3 install --upgrade pip
 
 # Copy the config files that configuration.yaml includes
-COPY ./config ./config
+COPY ./config /config
 
 # Install hass and ven custom component dependencies
 COPY ./requirements/requirements.txt ./requirements.txt
@@ -20,5 +20,7 @@ RUN pip3 install --no-cache-dir -r ./requirements.txt
 
 # Enable udevd for hardware support
 ENV UDEV=1
+
+
 
 CMD [ "python", "-m", "homeassistant", "--config", "/config" ]

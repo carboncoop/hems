@@ -1,6 +1,6 @@
 version: '2'
 volumes:
-    config:
+    hems-shared-data:
 services:
     homeassistant:
         build: ./homeassistant
@@ -8,10 +8,12 @@ services:
             - "80:8123"
         restart: always
         privileged: true
+        volumes:
+            - hems-shared-data:/hems-shared-data
     mosquitto:
         image: eclipse-mosquitto
         ports:
             - "1883:1883"
         restart: always
         volumes:
-            - 'config:/mosquitto/config'
+            - hems-shared-data:/hems-shared-data
