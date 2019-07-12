@@ -7,13 +7,13 @@ logging.basicConfig(level=logging.DEBUG)
 _LOGGER = logging.getLogger(__name__)
 
 
-def setup(hass, ven_config):
+def setup(hass, config):
     """
     Load configuration
     Create the VEN client
     Send a Poll to VTN
-    """  
-    ven_config = ven_config.get('OpenADR_Ven')
+    """
+    ven_config = config.get('openadr_ven')
     vtn_address = ven_config.get('vtn_address')
     ven_id = ven_config.get('ven_id')
     ven_name = ven_config.get('ven_name')
@@ -27,11 +27,10 @@ def setup(hass, ven_config):
     request_events_on_startup = ven_config.get('request_events_on_startup')
     report_parameters = ven_config.get('report_parameters')
 
-    _LOGGER.debug("setting up")
-    send_oadr_poll(ven_id,vtn_address)
-    # Return boolean to indicate that initialization was successful.
+    send_oadr_poll(ven_id, vtn_address)
+    # # Return boolean to indicate that initialization was successful.
     return True
-       
+
 
 if __name__ == "__main__":
     pass

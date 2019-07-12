@@ -9,7 +9,7 @@ from .oadr_builder import *
 from .oadr_extractor import *
 from .oadr_20b import parseString, oadrSignedObject
 from .oadr_common import *
-
+from .utils import get_aware_utc_now
 logging.basicConfig()
 logging.getLogger().setLevel(logging.DEBUG)
 
@@ -52,7 +52,7 @@ _security_level="standard"
 _last_poll=None
 _oadr_current_service=POLL
 _vtn_address="https://openadr-staging.carbon.coop"
-_log_xml=True 
+_log_xml=True
 
 def payload_element(signature_lxml, signed_object_lxml):
     """
@@ -106,7 +106,7 @@ def vtn_request_element_name(signed_object):
             error_msg = 'Bad request {}, too many signedObject elements'.format(signed_object)
         raise OpenADRInterfaceException(error_msg, None)
 
-def send_vtn_request(request_name, request_object,vtn_address):
+def send_vtn_request(request_name, request_object, vtn_address):
         """
             Send a request to the VTN. If the VTN returns a non-empty response, service that request.
 
@@ -317,9 +317,9 @@ def send_oadr_poll(ven_id,vtn_address):
     """Send oadrPoll to the VTN."""
     _log.debug('VEN: oadrPoll')
     _oadr_current_service = POLL
-    _last_poll = utils.get_aware_utc_now()
+    _last_poll = get_aware_utc_now()
     send_vtn_request('oadrPoll', OadrPollBuilder(ven_id=ven_id).build(),vtn_address)
-    
+
 def send_oadr_response(self, response_description, response_code,vtn_address):
     """
         Send an oadrResponse to the VTN.

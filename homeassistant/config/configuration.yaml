@@ -44,10 +44,10 @@ logger:
     logs:
         custom_components.openadr_ven: debug
         custom_components.openadr_ven.oadr_client: debug
-        
+
 openadr_ven:
-    ven_id: "ven01"
-    ven_name: "ven01"
+    ven_id: "joeshouse"
+    ven_name: "joeshouse"
     vtn_id: "ccoopvtn01"
     vtn_address: "https://openadr-staging.carbon.coop"
     #vtn_address: "http://localhost:3000"
