@@ -12,7 +12,7 @@ deploy staging:
     stage: deploy
     image: node:10-slim
     only:
-        - cicd
+        - dev
     artifacts:
         paths:
             - balena-cli
@@ -37,6 +37,8 @@ build image:
         paths:
             - balena-cli
     script:
-        - ./balena-cli/balena os download raspberrypi3 -o raspberrypi3.img --version recommended
-        - ./balena-cli/balena preload raspberrypi3.img --app carboncoop-hems-staging
-        - ls -lah raspberrypi3.img
+        - ./balena-cli/balena os download raspberrypi3 -o raspberrypi3.img --version recommended #dl the latest balenaOS for rpi3
+        - ./balena-cli/balena preload raspberrypi3.img --app carboncoop-hems-staging #preload application
+        - ls -lah raspberrypi3.img #print some info about img to log
+        # provision img with config.json containing e.g. network config
+        # upload finished image to s3 for use in provisioning
