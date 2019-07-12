@@ -2,11 +2,11 @@ This is the main repository for the HEMS software deployment. This currently
 consists of 
 
 * A Home Assistant build with custom components:
-  * Base configuration.  
-  * VEN client (for connecting to DRMS/VTN).
-  * DR scheduler component.
-  * EV controller interfacer component .
-  * Shelly controller interfacer component
+  * Base configuration (homeassisstant/config/).  
+  * VEN client (for connecting to DRMS/VTN) (homeassisstant/custom_components/openadr_ven).
+  * DR scheduler component homeassisstant/custom_components/scheduler).
+  * EV controller interfacer component (homeassisstant/custom_components/emonevse).
+  * Shelly controller interfacer component (homeassisstant/custom_components/shelly).
 * Deployment configurations for:
   * emonEVSE.
   * Immersion heater without diverter.
