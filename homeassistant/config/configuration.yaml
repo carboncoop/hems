@@ -43,6 +43,7 @@ logger:
     default: error
     logs:
         custom_components.openadr_ven: debug
+        custom_components.openadr_ven.oadr_client: debug
         
 openadr_ven:
     ven_id: "ven01"

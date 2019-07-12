@@ -1,4 +1,4 @@
-FROM balenalib/raspberrypi3-debian-python:3.7.2-stretch-run
+FROM balenalib/raspberrypi3-debian-python:3.7.2-stretch-build
 
 # Disable optional features of HA
 ENV INSTALL_TELLSTICK=no INSTALL_OPENALPR=no INSTALL_FFMPEG=no INSTALL_LIBCEC=no INSTALL_SSOCR=no INSTALL_DLIB=no INSTALL_IPERF3=no
