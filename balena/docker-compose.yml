@@ -1,0 +1,23 @@
+version: '2'
+volumes:
+    carboncoop-hems-shared-data:
+    carboncoop-hems-homeassistant-data:
+    carboncoop-hems-mosquitto-data:
+services:
+    homeassistant:
+        build: ./homeassistant
+        ports:
+            - "80:8123"
+        restart: always
+        privileged: true
+        volumes:
+            - carboncoop-hems-shared-data:/carboncoop-hems-shared-data
+            - carboncoop-hems-homeassistant-data:/carboncoop-hems-homeassistant-data
+    mosquitto:
+        image: eclipse-mosquitto
+        ports:
+            - "1883:1883"
+        restart: always
+        volumes:
+            - carboncoop-hems-shared-data:/carboncoop-hems-shared-data
+            - carboncoop-hems-mosquitto-data:/carboncoop-hems-mosquitto-data

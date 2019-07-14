@@ -181,3 +181,5 @@ dmypy.json
 .history
 
 # End of https://www.gitignore.io/api/python,homeassistant,visualstudiocode
+
+docker/data
