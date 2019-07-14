@@ -10,8 +10,6 @@ _LOGGER = logging.getLogger(__name__)
 def setup(hass, config):
     """
     Load configuration
-    Create the VEN client
-    Send a Poll to VTN
     """
     ven_config = config.get('openadr_ven')
     vtn_address = ven_config.get('vtn_address')
@@ -26,6 +24,8 @@ def setup(hass, config):
     opt_in_default_decision = ven_config.get('opt_in_default_decision')
     request_events_on_startup = ven_config.get('request_events_on_startup')
     report_parameters = ven_config.get('report_parameters')
+    client_cert=ven_config.get('client_cert')
+
 
     agent=OpenADRVenAgent(
         '/config/.homeassistant/home-assistant_v2.db',
@@ -41,6 +41,7 @@ def setup(hass, config):
         opt_in_default_decision,
         request_events_on_startup, 
         report_parameters,
+        client_cert
     )
     agent.main_process_loop()
     # # Return boolean to indicate that initialization was successful.

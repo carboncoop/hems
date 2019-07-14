@@ -57,3 +57,4 @@ openadr_ven:
     opt_in_default_decision: "optIn"
     request_events_on_startup: "False"
     report_parameters: None
+    client_cert: "/config/cert.pem"
