@@ -5,7 +5,11 @@ volumes:
     carboncoop-hems-mosquitto-data:
 services:
     homeassistant:
-        build: ./homeassistant
+        build:
+            dockerfile: ./Dockerfile
+            context: ./homeassistant
+            args:
+                balena_machine_name: raspberrypi3
         ports:
             - "80:8123"
         restart: always
