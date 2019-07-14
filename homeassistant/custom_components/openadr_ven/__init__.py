@@ -1,5 +1,5 @@
 import logging
-from .oadr_client import send_oadr_poll
+from .oadr_agent import OpenADRVenAgent
 
 DOMAIN = 'openadr_ven'
 
@@ -27,7 +27,22 @@ def setup(hass, config):
     request_events_on_startup = ven_config.get('request_events_on_startup')
     report_parameters = ven_config.get('report_parameters')
 
-    send_oadr_poll(ven_id, vtn_address)
+    agent=OpenADRVenAgent(
+        '/config/.homeassistant/home-assistant_v2.db',
+        ven_id, 
+        ven_name, 
+        vtn_id, 
+        vtn_address, 
+        send_registration, 
+        security_level,
+        poll_interval_secs, 
+        log_xml, 
+        opt_in_timeout_secs, 
+        opt_in_default_decision,
+        request_events_on_startup, 
+        report_parameters,
+    )
+    agent.main_process_loop()
     # # Return boolean to indicate that initialization was successful.
     return True
 
