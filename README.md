@@ -33,9 +33,9 @@ Local dev (Run on a laptop - discouraged except for rapid HA UI work)
 
 Balena local (Run on a RPI3 on your desk - recommended)
 -------------------------------------------------------
-`balena push -s ./balena $RPI_IP_ADDRESS`
+`balena push $RPI_IP_ADDRESS`
 
 Balena deploy (Deploy to staging)
 ---------------------------------
 `balena login`
-`balena push -s ./balena carboncoop-hems-staging`
+`balena push carboncoop-hems-staging`
