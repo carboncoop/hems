@@ -22,8 +22,8 @@ RUN pip3 install --no-cache-dir -r ./requirements.txt
 ENV UDEV=${udev}
 
 # Copy the config files that configuration.yaml includes
-COPY ./config /config
-COPY ./custom_components /config/custom_components
+COPY config /config
+COPY custom_components /config/custom_components
 
 # Copy 
 CMD [ "python", "-m", "homeassistant", "--config", "/config" ]
