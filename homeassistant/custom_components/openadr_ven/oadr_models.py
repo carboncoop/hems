@@ -39,7 +39,8 @@
 from datetime import datetime as dt
 from datetime import timedelta
 from dateutil import parser
- 
+from typing import Type
+
 from .oadr_utils import format_timestamp,get_aware_utc_now
 
 class EiEvent:
@@ -70,8 +71,22 @@ class EiEvent:
     OPT_TYPE_OPT_OUT = u'optOut'
     OPT_TYPE_NONE = u'none'
 
-    __slots__ = ('event_id', 'creation_time', 'priority',
-                       'signals', 'status', 'opt_type')
+    __slots__ = (
+        'iso_start_time',
+        'iso_end_time',
+        'iso_dtstart',
+        'duration',
+        'start_after',
+        'request_id',
+        'creation_time',
+        'event_id', 
+        'signals', 
+        'status', 
+        'opt_type',
+        'priority',
+        'modification_number',
+        'test_event'
+    )
 
     def __init__(self, request_id:str, event_id:str):
         
@@ -82,7 +97,7 @@ class EiEvent:
         self.start_after:str = ''
             
         self.request_id:str = request_id
-        self.creation_time:type(dt) = get_aware_utc_now()
+        self.creation_time:Type(dt) = get_aware_utc_now()
         self.event_id:str = event_id
         self.signals:str = ''
         self.status:str = self.STATUS_UNRESPONDED
@@ -172,9 +187,21 @@ class EiReport:
     STATUS_COMPLETED = u'completed'
     STATUS_CANCELED = u'cancelled'
 
-    __slots__ = ("status", "report_specifier_id", "report_request_id", "request_id",
-                       "interval_secs", "granularity_secs",
-                       "created_on")
+    __slots__ = (
+        'iso_start_time',
+        'iso_end_time',
+        'duration',
+        'iso_last_report',
+        'name',
+        'interval_secs',
+        'granularity_secs',
+        'telemetry_parameters',
+        'created_on',
+        'request_id',
+        'report_request_id',
+        'report_specifier_id',
+        'status'
+    )
 
     def __init__(self, request_id, report_request_id, report_specifier_id):
         
@@ -186,13 +213,12 @@ class EiReport:
         self.interval_secs:int = 0
         self.granularity_secs:str = ''
         self.telemetry_parameters:str = ''
-            
-        self.created_on:type(dt) = get_aware_utc_now()
+        self.created_on:Type(dt) = get_aware_utc_now()
         self.request_id:str = request_id
         self.report_request_id:str = report_request_id
         self.report_specifier_id:str = report_specifier_id
         self.status:str = 'inactive'
-        self.last_report:type(dt) = get_aware_utc_now()
+        self.last_report:Type(dt) = get_aware_utc_now()
 
     def __str__(self):
         """Format the instance as a string suitable for trace display."""
@@ -257,13 +283,18 @@ class EiTelemetryValues:
 
     __tablename__ = 'EiTelemetryValues'
 
-    __slots__ = ('created_on', 'report_request_id', 'baseline_power_kw', 'current_power_kw')
+    __slots__ = (
+        'created_on', 
+        'report_request_id', 
+        'baseline_power_kw', 
+        'current_power_kw'
+    )
 
     def __init__(self, report_request_id=None,
                  baseline_power_kw=None, current_power_kw=None,
                  start_time=None, end_time=None):
                              
-        self.created_on:type(dt) = get_aware_utc_now()
+        self.created_on:Type(dt) = get_aware_utc_now()
         self.report_request_id:str = report_request_id
         self.baseline_power_kw:float = baseline_power_kw
         self.current_power_kw:float = current_power_kw

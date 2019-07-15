@@ -623,7 +623,7 @@ class OpenADRVenAgent:
         except Exception as err:
             _log.error("Error handling VTN request: {}".format(
                 err), exc_info=True)
-            self.send_oadr_response(err.message, OADR_BAD_DATA)
+            self.send_oadr_response(err, OADR_BAD_DATA)
 
     @staticmethod
     def vtn_request_element_name(signed_object):
@@ -726,7 +726,7 @@ class OpenADRVenAgent:
             except Exception as err:
                 _log.warning('Unanticipated error during event processing: {}'.format(
                     err), exc_info=True)
-                self.send_oadr_response(err.message, OADR_BAD_DATA)
+                self.send_oadr_response(err, OADR_BAD_DATA)
 
         for agent_event in self._get_events():
             if agent_event.event_id not in oadr_event_ids:
@@ -1428,8 +1428,7 @@ class OpenADRVenAgent:
 
     def get_event_for_id(self, event_id):
         """Return the event with ID event_id, or None if not found."""
-        event_list = self._get_events(
-            event_id=event_id, in_progress_only=False)
+        event_list = self._get_events(event_id=event_id, in_progress_only=False)
         return event_list[0] if len(event_list) == 1 else None
 
     def _get_events(self, event_id=None, in_progress_only=True, started_after=None, end_time_before=None):
@@ -1462,8 +1461,8 @@ class OpenADRVenAgent:
         if end_time_before:
             # An event's end_time can be None, indicating that it doesn't expire until Canceled.
             # If the event's end_time is None, don't apply this filter to it.
-            events=filter(lambda x: x.end_time < end_time_before if x.end_time else True,events)
-        return events
+            events = filter(lambda x: x.end_time < end_time_before if x.end_time else True,events)
+        return list(events)
 
     def add_event(self, event):
         """A new event has been created. Add it to the event cache, and also to the database."""
@@ -1549,7 +1548,7 @@ class OpenADRVenAgent:
             # A report's end_time can be None, indicating that it doesn't expire until Canceled.
             # If the report's end_time is None, don't apply this filter to it.
             reports = filter(lambda x: x.end_time < end_time_before if x.end_time else True,reports)
-        return reports
+        return list(reports)
 
     def metadata_reports(self):
         """Return an EiReport instance containing telemetry metadata for each report definition in agent config."""
@@ -1580,7 +1579,7 @@ class OpenADRVenAgent:
         telemetry = self.EiTelemetryValuess
         telemetry=filter(lambda x:x.report_request_id==report.report_request_id,telemetry)
         telemetry=filter(lambda x:x.created_on > report.last_report,telemetry)
-        return telemetry
+        return list(telemetry)
 
     def add_telemetry(self, telemetry):
         """New telemetry has been received. Add it to the database."""
@@ -1591,7 +1590,7 @@ class OpenADRVenAgent:
         """gevent thread for periodically deleting week-old telemetry from the database."""
         telemetry = self.EiTelemetryValuess
         total_rows = len(telemetry)
-        self.EiTelemetryValuess=filter(lambda x:x.created_on > get_aware_utc_now() - timedelta(days=7), telemetry)
+        self.EiTelemetryValuess=list(filter(lambda x:x.created_on > get_aware_utc_now() - timedelta(days=7), telemetry))
         deleted_row_count = total_rows - len(self.EiTelemetryValuess)
         if deleted_row_count:
             _log.debug('Deleting {} outdated of {} total telemetry rows in db'.format(
