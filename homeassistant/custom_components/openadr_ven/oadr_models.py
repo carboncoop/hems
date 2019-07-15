@@ -70,7 +70,7 @@ class EiEvent:
     OPT_TYPE_OPT_OUT = u'optOut'
     OPT_TYPE_NONE = u'none'
 
-    __slots__ = ('event_id', 'creation_time', 'start_time', 'end_time', 'priority',
+    __slots__ = ('event_id', 'creation_time', 'priority',
                        'signals', 'status', 'opt_type')
 
     def __init__(self, request_id:str, event_id:str):
@@ -174,7 +174,7 @@ class EiReport:
 
     __slots__ = ("status", "report_specifier_id", "report_request_id", "request_id",
                        "interval_secs", "granularity_secs",
-                       "start_time", "end_time", "last_report", "created_on")
+                       "created_on")
 
     def __init__(self, request_id, report_request_id, report_specifier_id):
         
@@ -257,7 +257,7 @@ class EiTelemetryValues:
 
     __tablename__ = 'EiTelemetryValues'
 
-    __slots__ = ('created_on', 'report_request_id', 'baseline_power_kw', 'current_power_kw','start_time', 'end_time')
+    __slots__ = ('created_on', 'report_request_id', 'baseline_power_kw', 'current_power_kw')
 
     def __init__(self, report_request_id=None,
                  baseline_power_kw=None, current_power_kw=None,
