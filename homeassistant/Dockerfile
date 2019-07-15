@@ -1,4 +1,5 @@
 ARG balena_machine_name=raspberrypi3
+ARG udev=1
 
 FROM balenalib/${balena_machine_name}-debian-python:3.7.2-stretch-build
 
@@ -13,15 +14,12 @@ RUN ./setup_docker_prereqs
 
 RUN pip3 install --upgrade pip
 
-# Enable udevd for hardware support
-ENV UDEV=1
-
 # Install hass and ven custom component dependencies
 COPY ./requirements/requirements.txt ./requirements.txt
 RUN pip3 install --no-cache-dir -r ./requirements.txt
 
 # Enable udevd for hardware support
-ENV UDEV=1
+ENV UDEV=${udev}
 
 # Copy the config files that configuration.yaml includes
 COPY ./config /config
