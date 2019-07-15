@@ -27,8 +27,7 @@ def setup(hass, config):
     client_cert=ven_config.get('client_cert')
 
 
-    agent=OpenADRVenAgent(
-        '/config/.homeassistant/home-assistant_v2.db',
+    client=OpenADRVenAgent(
         ven_id, 
         ven_name, 
         vtn_id, 
@@ -43,7 +42,7 @@ def setup(hass, config):
         report_parameters,
         client_cert
     )
-    agent.main_process_loop()
+    client.main_process_loop()
     # # Return boolean to indicate that initialization was successful.
     return True
 

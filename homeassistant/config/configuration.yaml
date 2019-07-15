@@ -48,7 +48,6 @@ openadr_ven:
     ven_name: "joeshouse"
     vtn_id: "ccoopvtn01"
     vtn_address: "https://openadr-staging.carbon.coop"
-    #vtn_address: "http://localhost:3000"
     send_registration: "False"
     security_level: "standard"
     poll_interval_secs: 15

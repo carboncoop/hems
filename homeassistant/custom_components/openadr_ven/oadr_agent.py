@@ -182,12 +182,12 @@ class OpenADRVenAgent:
     _active_events = {}
     _active_reports = {}
 
-    def __init__(self, db_path, ven_id, ven_name, vtn_id, vtn_address, send_registration, security_level,
+    def __init__(self, ven_id, ven_name, vtn_id, vtn_address, send_registration, security_level,
                  poll_interval_secs, log_xml, opt_in_timeout_secs, opt_in_default_decision,
                  request_events_on_startup, report_parameters,client_cert,
                  **kwargs):
 
-        self.db_path = None
+        
         self.ven_id = None
         self.ven_name = None
         self.vtn_id = None
@@ -200,7 +200,7 @@ class OpenADRVenAgent:
         self.opt_in_default_decision = 'optIn'
         self.request_events_on_startup = None
         self.report_parameters = {}
-        self.default_config = {"db_path": db_path,
+        self.default_config = {
                                "ven_id": ven_id,
                                "ven_name": ven_name,
                                "vtn_id": vtn_id,
@@ -232,8 +232,6 @@ class OpenADRVenAgent:
 
             Configuration parameters (see openadrven.config for a sample config file):
 
-                db_path:                Pathname of the agent's sqlite database.
-                                        ~ and shell variables will be expanded if present.
                 ven_id:                 (string) OpenADR ID of this virtual end node. Identifies this VEN to the VTN.
                 ven_name:               Name of this virtual end node. Identifies this VEN during registration,
                                         before its ID is known.
@@ -253,7 +251,6 @@ class OpenADRVenAgent:
                 report_parameters:      A dictionary of definitions of reporting/telemetry parameters.
         """
         _log.debug("Configuring agent")
-        self.db_path = config.get('db_path')
         self.ven_id = config.get('ven_id')
         self.ven_name = config.get('ven_name')
         self.vtn_id = config.get('vtn_id')
@@ -272,10 +269,6 @@ class OpenADRVenAgent:
             config.get('request_events_on_startup') == 'True')
         self.report_parameters = config.get('report_parameters')
 
-        # Validate and adjust the configuration parameters.
-        if type(self.db_path) == str:
-            self.db_path = os.path.expanduser(self.db_path)
-            self.db_path = os.path.expandvars(self.db_path)
         try:
             self.opt_in_timeout_secs = int(self.opt_in_timeout_secs)
         except ValueError:
@@ -288,7 +281,6 @@ class OpenADRVenAgent:
             self.poll_interval_secs = PROCESS_LOOP_FREQUENCY_SECS
 
         _log.info('Configuration parameters:')
-        _log.info('\tDatabase = {}'.format(self.db_path))
         _log.info('\tVEN ID = {}'.format(self.ven_id))
         _log.info('\tVEN name = {}'.format(self.ven_name))
         _log.info('\tVTN ID = {}'.format(self.vtn_id))

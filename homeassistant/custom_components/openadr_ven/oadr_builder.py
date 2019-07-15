@@ -43,14 +43,12 @@ import json
 import logging
 import uuid
 
-from .utils import get_aware_utc_now,setup_logging
+from .oadr_utils import get_aware_utc_now
 
 from . import oadr_20b
 from .oadr_common import *
 
-setup_logging()
 _log = logging.getLogger(__name__)
-
 
 class OadrBuilder(object):
     """Abstract superclass. Build oadr model objects to send to the VTN."""

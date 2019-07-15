@@ -44,11 +44,9 @@
 
 """VOLTTRON platform™ agent helper classes/functions."""
 
-import argparse
 import calendar
 import errno
 import logging
-import sys
 import syslog
 import traceback
 from datetime import datetime, tzinfo, timedelta
@@ -56,17 +54,11 @@ from datetime import datetime, tzinfo, timedelta
 import os
 import pytz
 import re
-import stat
-import time
 import yaml
-#from volttron.platform import get_home, get_address #  **HA** only used by vip_main which is called when starting the agent
 from dateutil.parser import parse
 from dateutil.tz import tzutc, tzoffset
 from tzlocal import get_localzone
 import json as jsonapi
-
-__all__ = ['load_config', 'run_agent', 'start_agent_thread',
-           'is_valid_identity']
 
 __author__ = 'Brandon Carpenter <brandon.carpenter@pnnl.gov>'
 __copyright__ = 'Copyright (c) 2016, Battelle Memorial Institute'
@@ -196,131 +188,6 @@ def parse_json_config(config_str):
     """Parse a JSON-encoded configuration file."""
     return jsonapi.loads(strip_comments(config_str))
 
-
-def run_agent(cls, subscribe_address=None, publish_address=None,
-              config_path=None, **kwargs):
-    """Instantiate an agent and run it in the current thread.
-
-    Attempts to get keyword parameters from the environment if they
-    are not set.
-    """
-    if not subscribe_address:
-        subscribe_address = os.environ.get('AGENT_SUB_ADDR')
-    if subscribe_address:
-        kwargs['subscribe_address'] = subscribe_address
-    if not publish_address:
-        publish_address = os.environ.get('AGENT_PUB_ADDR')
-    if publish_address:
-        kwargs['publish_address'] = publish_address
-    if not config_path:
-        config_path = os.environ.get('AGENT_CONFIG')
-    if config_path:
-        kwargs['config_path'] = config_path
-    agent = cls(**kwargs)
-    agent.run()
-
-
-def start_agent_thread(cls, **kwargs):
-    """Instantiate an agent class and run it in a new daemon thread.
-
-    Returns the thread object.
-    """
-    import threading
-    agent = cls(**kwargs)
-    thread = threading.Thread(target=agent.run)
-    thread.daemon = True
-    thread.start()
-    return thread
-
-
-def isapipe(fd):
-    fd = getattr(fd, 'fileno', lambda: fd)()
-    return stat.S_ISFIFO(os.fstat(fd).st_mode)
-
-
-def default_main(agent_class, description=None, argv=sys.argv,
-                 parser_class=argparse.ArgumentParser, **kwargs):
-    """Default main entry point implementation for legacy agents.
-
-    description and parser_class are depricated. Please avoid using them.
-    """
-    try:
-        # If stdout is a pipe, re-open it line buffered
-        if isapipe(sys.stdout):
-            # Hold a reference to the previous file object so it doesn't
-            # get garbage collected and close the underlying descriptor.
-            stdout = sys.stdout
-            sys.stdout = os.fdopen(stdout.fileno(), 'w', 1)
-
-        try:
-            sub_addr = os.environ['AGENT_SUB_ADDR']
-            pub_addr = os.environ['AGENT_PUB_ADDR']
-        except KeyError as exc:
-            sys.stderr.write(
-                'missing environment variable: {}\n'.format(exc.args[0]))
-            sys.exit(1)
-        if sub_addr.startswith('ipc://') and sub_addr[6:7] != '@':
-            if not os.path.exists(sub_addr[6:]):
-                sys.stderr.write('warning: subscription socket does not '
-                                 'exist: {}\n'.format(sub_addr[6:]))
-        if pub_addr.startswith('ipc://') and pub_addr[6:7] != '@':
-            if not os.path.exists(pub_addr[6:]):
-                sys.stderr.write('warning: publish socket does not '
-                                 'exist: {}\n'.format(pub_addr[6:]))
-        config = os.environ.get('AGENT_CONFIG')
-        agent = agent_class(subscribe_address=sub_addr,
-                            publish_address=pub_addr,
-                            config_path=config, **kwargs)
-        agent.run()
-    except KeyboardInterrupt:
-        pass
-
-
-def vip_main(agent_class, identity=None, version='0.1', **kwargs):
-    """Default main entry point implementation for VIP agents."""
-    try:
-        # If stdout is a pipe, re-open it line buffered
-        if isapipe(sys.stdout):
-            # Hold a reference to the previous file object so it doesn't
-            # get garbage collected and close the underlying descriptor.
-            stdout = sys.stdout
-            sys.stdout = os.fdopen(stdout.fileno(), 'w', 1)
-
-        # Quiet printing of KeyboardInterrupt by greenlets
-        Hub = gevent.hub.Hub
-        Hub.NOT_ERROR = Hub.NOT_ERROR + (KeyboardInterrupt,)
-
-        config = os.environ.get('AGENT_CONFIG')
-        identity = os.environ.get('AGENT_VIP_IDENTITY', identity)
-        if identity is not None:
-            if not is_valid_identity(identity):
-                _log.warn('Deprecation warining')
-                _log.warn(
-                    'All characters in {identity} are not in the valid set.'
-                    .format(idenity=identity))
-
-        address = get_address()
-        agent_uuid = os.environ.get('AGENT_UUID')
-        volttron_home = get_home()
-
-        agent = agent_class(config_path=config, identity=identity,
-                            address=address, agent_uuid=agent_uuid,
-                            volttron_home=volttron_home,
-                            version=version, **kwargs)
-        
-        try:
-            run = agent.run
-        except AttributeError:
-            run = agent.core.run
-        task = gevent.spawn(run)
-        try:
-            task.join()
-        finally:
-            task.kill()
-    except KeyboardInterrupt:
-        pass
-
-
 class SyslogFormatter(logging.Formatter):
     _level_map = {logging.DEBUG: syslog.LOG_DEBUG,
                   logging.INFO: syslog.LOG_INFO,
@@ -343,47 +210,6 @@ class JsonFormatter(logging.Formatter):
         if exc_info:
             dct['exc_text'] = ''.join(traceback.format_exception(*exc_info))
         return jsonapi.dumps(dct)
-
-
-class AgentFormatter(logging.Formatter):
-    def __init__(self, fmt=None, datefmt=None):
-        if fmt is None:
-            fmt = '%(asctime)s %(composite_name)s %(levelname)s: %(message)s'
-        super(AgentFormatter, self).__init__(fmt=fmt, datefmt=datefmt)
-
-    def composite_name(self, record):
-        if record.name == 'agents.log':
-            cname = '(%(processName)s %(process)d) %(remote_name)s'
-        elif record.name.startswith('agents.std'):
-            cname = '(%(processName)s %(process)d) <{}>'.format(
-                record.name.split('.', 2)[1])
-        else:
-            cname = '() %(name)s'
-        return cname % record.__dict__
-
-    def format(self, record):
-        if 'composite_name' not in record.__dict__:
-            record.__dict__['composite_name'] = self.composite_name(record)
-        if len(record.args) > 0 \
-                and 'tornado.access' in record.__dict__['composite_name']:
-            record.__dict__['msg'] = ','.join([str(b) for b in record.args])
-            record.__dict__['args'] = []
-        return super(AgentFormatter, self).format(record)
-
-
-def setup_logging(level=logging.DEBUG):
-    root = logging.getLogger()
-    if not root.handlers:
-        handler = logging.StreamHandler()
-        if isapipe(sys.stderr) and '_LAUNCHED_BY_PLATFORM' in os.environ:
-            handler.setFormatter(JsonFormatter())
-        else:
-            fmt = '%(asctime)s %(name)s %(levelname)s: %(message)s'
-            handler.setFormatter(logging.Formatter(fmt))
-
-        root.addHandler(handler)
-    root.setLevel(level)
-
 
 def format_timestamp(time_stamp):
     """Create a consistent datetime string representation based on
@@ -524,39 +350,6 @@ def process_timestamp(timestamp_string, topic=''):
         timestamp = timestamp.astimezone(pytz.UTC)
     return timestamp, original_tz
 
-
-def watch_file(fullpath, callback):
-    """Run callback method whenever the file changes
-
-        Not available on OS X/MacOS.
-    """
-    dirname, filename = os.path.split(fullpath)
-    if inotify is None:
-        _log.warning("Runtime changes to: %s not supported on this platform.", fullpath)
-    else:
-        with inotify() as inot:
-            inot.add_watch(dirname, IN_MODIFY)
-            for event in inot:
-                if event.name == filename and event.mask & IN_MODIFY:
-                    callback()
-
-
-def watch_file_with_fullpath(fullpath, callback):
-    """Run callback method whenever the file changes
-
-        Not available on OS X/MacOS.
-    """
-    dirname, filename = os.path.split(fullpath)
-    if inotify is None:
-        _log.warning("Runtime changes to: %s not supported on this platform.", fullpath)
-    else:
-        with inotify() as inot:
-            inot.add_watch(dirname, IN_MODIFY)
-            for event in inot:
-                if event.name == filename and event.mask & IN_MODIFY:
-                    callback(fullpath)
-
-
 def create_file_if_missing(path, permission=0o660, contents=None):
     dirname = os.path.dirname(path)
     if dirname and not os.path.exists(dirname):
@@ -578,20 +371,3 @@ def create_file_if_missing(path, permission=0o660, contents=None):
                 os.write(fd, contents)
         finally:
             os.close(fd)
-
-
-def fix_sqlite3_datetime(sql=None):
-    """Primarily for fixing the base historian cache on certain versions
-    of python.
-    
-    Registers a new datetime converter to that uses dateutil parse. This
-    should
-    better resolve #216, #174, and #91 without the goofy workarounds that
-    change data.
-    
-    Optional sql argument is for testing only.
-    """
-    if sql is None:
-        import sqlite3 as sql
-    sql.register_adapter(datetime, format_timestamp)
-    sql.register_converter("timestamp", parse_timestamp_string)
