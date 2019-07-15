@@ -1,7 +1,3 @@
-__pycache__
-*.pyc
-/nbproject
-
 # Created by https://www.gitignore.io/api/python,homeassistant,visualstudiocode
 # Edit at https://www.gitignore.io/?templates=python,homeassistant,visualstudiocode
 
@@ -40,9 +36,6 @@ www
 # Log files
 home-assistant.log
 ozw_log.txt
-
-# Development files
-# custom_components/
 
 ### Python ###
 # Byte-compiled / optimized / DLL files
