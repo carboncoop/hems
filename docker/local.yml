@@ -12,13 +12,13 @@ services:
             - "80:8123"
         restart: always
         volumes:
-            - ./data/carboncoop-hems-shared-data:/hems-shared-data
-            - ./data/carboncoop-hems-homeassistant-data:/hems-homeassistant
+            - ./data/carboncoop-hems-shared-data:/carboncoop-hems-shared-data
+            - ./data/carboncoop-hems-homeassistant-data:/carboncoop-hems-homeassistant
     mosquitto:
         image: eclipse-mosquitto
         ports:
             - "1883:1883"
         restart: always
         volumes:
-            - ./data/carboncoop-hems-shared-data:/hems-shared-data
-            - ./data/carboncoop-hems-mosquitto-data:/hems-mosquitto
+            - ./data/carboncoop-hems-shared-data:/carboncoop-hems-shared-data
+            - ./data/carboncoop-hems-mosquitto-data:/carboncoop-hems-mosquitto
