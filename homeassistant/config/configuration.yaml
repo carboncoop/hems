@@ -37,6 +37,13 @@ group: !include groups.yaml
 automation: !include automations.yaml
 script: !include scripts.yaml
 
+recorder:
+  purge_keep_days: 5
+  db_url: sqlite:////carboncoop-hems-homeassistant-data/ha.db
+  exclude:
+    domains:
+    entities:
+      - sun.sun
 logger:
     default: debug
     logs:

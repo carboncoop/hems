@@ -13,7 +13,7 @@ services:
         restart: always
         volumes:
             - ./data/carboncoop-hems-shared-data:/carboncoop-hems-shared-data
-            - ./data/carboncoop-hems-homeassistant-data:/carboncoop-hems-homeassistant
+            - ./data/carboncoop-hems-homeassistant-data:/carboncoop-hems-homeassistant-data
     mosquitto:
         image: eclipse-mosquitto
         ports:
@@ -21,4 +21,4 @@ services:
         restart: always
         volumes:
             - ./data/carboncoop-hems-shared-data:/carboncoop-hems-shared-data
-            - ./data/carboncoop-hems-mosquitto-data:/carboncoop-hems-mosquitto
+            - ./data/carboncoop-hems-mosquitto-data:/carboncoop-hems-mosquitto-data

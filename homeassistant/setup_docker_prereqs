@@ -9,11 +9,12 @@ INSTALL_OPENALPR="${INSTALL_OPENALPR:-yes}"
 INSTALL_LIBCEC="${INSTALL_LIBCEC:-yes}"
 INSTALL_SSOCR="${INSTALL_SSOCR:-yes}"
 INSTALL_DLIB="${INSTALL_DLIB:-yes}"
+INSTALL_DEV="${INSTALL_DEV:-yes}"
 
 # Required debian packages for running hass or components
 PACKAGES=(
   # build-essential is required for python pillow module on non-x86_64 arch
-  build-essential
+  #?
   # homeassistant.components.image_processing.openalpr_local
   #libxrandr-dev
   # homeassistant.components.device_tracker.nmap_tracker
@@ -33,20 +34,11 @@ PACKAGES=(
   libavutil-dev libswscale-dev libswresample-dev libavfilter-dev
   # homeassistant.components.sensor.iperf3
   iperf3
-  libjpeg-dev
-  zlib1g-dev
-  libfreetype6-dev
-  liblcms2-dev
   libopenjp2-7
   libtiff5
   python3-zmq
   libffi6
-  libffi-dev
   python3-gevent
-  gcc  
-  libssl-dev
-  libxml2-dev 
-  libxslt1-dev
 )
 
 # Required debian packages for building dependencies
@@ -54,11 +46,25 @@ PACKAGES_DEV=(
   cmake
   git
   swig
+  build-essential
+  libjpeg-dev
+  zlib1g-dev
+  libfreetype6-dev
+  liblcms2-dev
+  gcc
+  libssl-dev
+  libxml2-dev 
+  libxslt1-dev
+  libffi-dev
 )
 
 # Install packages
 apt-get update
-apt-get install -y --no-install-recommends ${PACKAGES[@]} ${PACKAGES_DEV[@]}
+apt-get install -y --no-install-recommends ${PACKAGES[@]}
+
+if [ "$INSTALL_DEV" == "yes" ]; then
+  apt-get install -y --no-install-recommends ${PACKAGES_DEV[@]}
+fi
 
 # This is a list of scripts that install additional dependencies. If you only
 # need to install a package from the official debian repository, just add it
@@ -84,10 +90,11 @@ if [ "$INSTALL_DLIB" == "yes" ]; then
   pip3 install --no-cache-dir "dlib>=19.5"
 fi
 
+if [ "$INSTALL_DEV" == "no" ]; then
 # Remove packages
 apt-get remove -y --purge ${PACKAGES_DEV[@]}
 apt-get -y --purge autoremove
-
 # Cleanup
 apt-get clean
 rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* /usr/src/app/build/
+fi
