@@ -38,7 +38,7 @@ automation: !include automations.yaml
 script: !include scripts.yaml
 
 logger:
-    default: error
+    default: debug
     logs:
         custom_components.openadr_ven: debug
         custom_components.openadr_ven.oadr_agent: debug
@@ -57,3 +57,5 @@ openadr_ven:
     request_events_on_startup: "False"
     report_parameters: None
     client_cert: "/config/cert.pem"
+    vtn_ca_cert: "/config/ca.crt"
+    app_key: "asldkjaosidj"
