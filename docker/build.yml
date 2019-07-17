@@ -1,0 +1,10 @@
+version: '2'
+services:
+    homeassistant:
+        build:
+            dockerfile: ./Dockerfile.raspberrypi3
+            context: ../homeassistant
+            args:
+                balena_machine_name: raspberrypi3
+                udev: 1
+        image: carboncoop-hems-ha-build:rpi3-latest
