@@ -1,12 +1,29 @@
 stages:
+    - buildbase
     - deploy
-    - build
+    - buildimg
 variables:
     AWSREGION: eu-west-2
 
 #
 # The tasks.
 #
+
+build base:
+    stage:buildbase
+    image: docker:git
+    service:
+        - docker:dind
+    only:
+        - dev
+        - master
+        changes:
+            - "./homeassistant/requirements/requirements.txt"
+            - "./homeassistant/setup_docker_prereqs"
+            - "./homeassistant/baseDockerfile"
+        script:
+            - docker build -f homeassistant/baseDockerfile --nocache --force-rm --tag registry.gitlab.com/carboncoop/carboncoop-hems-ha-base:rpi3-latest  
+            - docker push registry.gitlab.com/carboncoop/carboncoop-hems-ha-base:rpi3-latest
 
 deploy staging:
     stage: deploy
@@ -26,11 +43,12 @@ deploy staging:
     script:
         - ./balena-cli/balena push carboncoop-hems-staging
 
-build image:
-    stage: build
+build img:
+    stage: buildimg
     image: docker:stable
     only:
-        - cicd
+        - dev
+        - master
     services:
         - docker:dind
     cache:
