@@ -44,7 +44,8 @@ PLATFORM_SCHEMA = PLATFORM_SCHEMA.extend({
 })
 
 
-def setup_platform(hass, config, add_devices_callback, discovery_info=None):
+async def async_setup_platform(hass, config, async_add_entities,
+                               discovery_info=None):
     """Set up Shelly Wifi switches."""
     switches = config.get('switches', {})
     devices = []
@@ -59,7 +60,7 @@ def setup_platform(hass, config, add_devices_callback, discovery_info=None):
                 properties.get(CONF_USERNAME, None),
                 properties.get(CONF_PASSWORD)))
 
-    add_devices_callback(devices)
+    async_add_entities(devices)
 
 
 class ShellySwitch(SwitchDevice):
@@ -102,6 +103,17 @@ class ShellySwitch(SwitchDevice):
         except requests.RequestException as error:
             _LOGGER.error(f"State query failed: {error}")
 
+    async def _async_query_state(self):
+        """Query switch state."""
+        _LOGGER.info("Querying state from: %s", self._url)
+
+        try:
+            req = requests.get('{}'.format(self._url),
+                               auth=self._auth, timeout=5)
+            return req.json()['ison'] == True
+        except requests.RequestException as error:
+            _LOGGER.error(f"State query failed: {error}")
+
     @property
     def should_poll(self):
         """Return the polling state."""
@@ -117,9 +129,9 @@ class ShellySwitch(SwitchDevice):
         """Return true if device is on."""
         return self._state
 
-    def update(self):
+    async def async_update(self):
         """Update device state."""
-        self._state = self._query_state()
+        self._state = await self._async_query_state()
 
     def turn_on(self, **kwargs):
         """Turn the device on."""
