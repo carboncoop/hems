@@ -66,3 +66,12 @@ openadr_ven:
     client_cert: "/config/cert.pem"
     vtn_ca_cert: "/config/ca.crt"
     app_key: "asldkjaosidj"
+
+
+
+switch:
+  - platform: shelly
+    switches:
+      immersion_heater:
+        name: "Immersion Heater"
+        host: 192.168.1.13

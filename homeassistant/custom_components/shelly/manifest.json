@@ -1,0 +1,10 @@
+{
+    "domain": "shelly",
+    "name": "Shelly",
+    "documentation": "https://gist.github.com/ispiropoulos/90a5f215e71f4dde635e3e3407fb5804",
+    "dependencies": [],
+    "codeowners": [
+        "@carboncoop"
+    ],
+    "requirements": []
+}
