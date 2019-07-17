@@ -6,7 +6,7 @@ volumes:
 services:
     homeassistant:
         build:
-            dockerfile: ./Dockerfile
+            dockerfile: ./runDockerfile
             context: ./homeassistant
             args:
                 balena_machine_name: raspberrypi3
