@@ -1,25 +1,21 @@
 # Note that this is typically built on gitlab CI/CD runners
 ARG build_machine_arch=amd64
-ARG balena_machine_name=raspberrypi3
+ARG balena_machine_name=intel-nuc
 ARG udev=0
 
-FROM balenalib/${balena_machine_name}-debian-python:3.7-stretch-build
+FROM balenalib/${balena_machine_name}-alpine-python:3.7-latest-build
 
 WORKDIR /wheels
-
-# Disable optional features of HA
-ENV INSTALL_TELLSTICK=no INSTALL_OPENALPR=no INSTALL_FFMPEG=no INSTALL_LIBCEC=no INSTALL_SSOCR=no INSTALL_DLIB=no INSTALL_IPERF3=no INSTALL_DEV=yes
-
-# Copy build scripts
-COPY ./setup_docker_prereqs ./setup_docker_prereqs
 
 # If building on amd64 for rpi3 start a qemu build. Otherwise run a non-emulated build.
 RUN if [ "$build_machine_arch" = "amd64"  ] && ["$balena_machine_name" = "raspberrypi3"]; then cross-build-start;fi
 
-RUN ./setup_docker_prereqs
+RUN apk add --no-cache git ca-certificates libffi-dev openssl-dev nmap iputils && apk add --no-cache --virtual=build-dependencies build-base linux-headers tzdata
 
 # Install hass and ven custom component dependencies
 COPY ./requirements/requirements.txt ./requirements.txt
-RUN pip3 install --upgrade pip wheel && pip3 wheel -r ./requirements.txt
+RUN pip3 install --no-cache-dir --upgrade pip wheel && pip3 wheel -r ./requirements.txt
+
+RUN apk del build-dependencies && rm -rf /tmp/* /var/tmp/* /var/cache/apk/*
 
 RUN if [ "$build_host_machine" = "amd64"  ] && ["$balena_machine_name" = "raspberrypi3"]; then cross-build-end;fi
