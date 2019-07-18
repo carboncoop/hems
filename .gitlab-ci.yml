@@ -22,8 +22,10 @@ build base:
             - "./homeassistant/setup_docker_prereqs"
             - "./homeassistant/baseDockerfile"
         script:
-            - docker build -f homeassistant/baseDockerfile --nocache --force-rm --tag registry.gitlab.com/carboncoop/carboncoop-hems-ha-base:rpi3-latest  
-            - docker push registry.gitlab.com/carboncoop/carboncoop-hems-ha-base:rpi3-latest
+            - docker build -f homeassistant/baseDockerfile --tag carboncoop/carboncoop-hems-ha-build:raspberrypi3-latest --args 
+            - docker build -f homeassistant/baseDockerfile --tag carboncoop/carboncoop-hems-ha-build:intel-nuc-latest --args 
+            - docker push carboncoop/carboncoop-hems-ha-build:raspberrypi3-latest
+            - docker push carboncoop/carboncoop-hems-ha-build:intel-nuc-latest
 
 deploy staging:
     stage: deploy

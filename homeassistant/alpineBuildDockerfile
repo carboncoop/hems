@@ -1,9 +1,10 @@
+# Note that this is typically built on gitlab CI/CD runners
+ARG build_machine_arch=amd64
 ARG balena_machine_name=raspberrypi3
-ARG udev=1
+ARG udev=0
 
-FROM balenalib/${balena_machine_name}-debian-python:3.7.2-stretch-build
+FROM balenalib/${balena_machine_name}-debian-python:3.7-stretch-build
 
-RUN [ "cross-build-start" ]
 WORKDIR /wheels
 
 # Disable optional features of HA
@@ -11,9 +12,14 @@ ENV INSTALL_TELLSTICK=no INSTALL_OPENALPR=no INSTALL_FFMPEG=no INSTALL_LIBCEC=no
 
 # Copy build scripts
 COPY ./setup_docker_prereqs ./setup_docker_prereqs
+
+# If building on amd64 for rpi3 start a qemu build. Otherwise run a non-emulated build.
+RUN if [ "$build_machine_arch" = "amd64"  ] && ["$balena_machine_name" = "raspberrypi3"]; then cross-build-start;fi
+
 RUN ./setup_docker_prereqs
 
 # Install hass and ven custom component dependencies
 COPY ./requirements/requirements.txt ./requirements.txt
 RUN pip3 install --upgrade pip wheel && pip3 wheel -r ./requirements.txt
-RUN [ "cross-build-end" ]
+
+RUN if [ "$build_host_machine" = "amd64"  ] && ["$balena_machine_name" = "raspberrypi3"]; then cross-build-end;fi

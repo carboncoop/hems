@@ -1,7 +1,9 @@
+# Note that this is typically built on balenaOS build servers
+ARG build_machine_arch=armv7hf
 ARG balena_machine_name=raspberrypi3
 ARG udev=1
 
-FROM carboncoop-hems-ha-build:rpi3-latest as builder
+FROM carboncoop/${balena_machine_name}-hems-ha-build:latest as builder
 FROM balenalib/${balena_machine_name}-debian-python:3.7.2-stretch-run
 
 WORKDIR /usr/src/app
@@ -10,9 +12,14 @@ ENV INSTALL_TELLSTICK=no INSTALL_OPENALPR=no INSTALL_FFMPEG=no INSTALL_LIBCEC=no
 
 COPY --from=builder /wheels /wheels
 
+# If building on amd64 for rpi3 start a qemu build. Otherwise run a non-emulated build.
+RUN if [ "$build_machine_arch" = "amd64"  ] && ["$balena_machine_name" = "raspberrypi3"]; then cross-build-start;fi
+
 RUN /wheels/setup_docker_prereqs
 
 RUN pip3 install --upgrade pip && pip3 install --no-cache-dir -r /wheels/requirements.txt -f /wheels && rm -rf /wheels
+
+RUN if [ "$build_host_machine" = "amd64"  ] && ["$balena_machine_name" = "raspberrypi3"]; then cross-build-end;fi
 
 # Copy the config files that configuration.yaml includes
 COPY config /config
