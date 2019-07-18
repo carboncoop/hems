@@ -3,27 +3,40 @@ import os
 
 import voluptuous as vol
 
+from .const import ATTR_LAST_DATA
+from .const import CLIENT_CERT
+from .const import CONF_APP_KEY
+from .const import DATA_CLIENT
+from .const import DOMAIN
+from .const import LOG_XML
+from .const import OPT_IN_DEFAULT_DECISION
+from .const import OPT_IN_TIMEOUT_SECS
+from .const import POLL_INTERVAL_SECS
+from .const import REPORT_PARAMETERS
+from .const import REQUEST_EVENTS_ON_STARTUP
+from .const import SECURITY_LEVEL
+from .const import SEND_REG
+from .const import TOPIC_UPDATE
+from .const import VEN_ID
+from .const import VEN_NAME
+from .const import VTN_ADDRESS
+from .const import VTN_CA_CERT
+from .const import VTN_ID
+from .oadr_agent import OpenADRVenAgent
 from homeassistant.config_entries import SOURCE_IMPORT
-from homeassistant.const import (ATTR_LOCATION, ATTR_NAME, CONF_API_KEY,
-                                 CONF_MONITORED_CONDITIONS,
-                                 EVENT_HOMEASSISTANT_STOP)
+from homeassistant.const import ATTR_LOCATION
+from homeassistant.const import ATTR_NAME
+from homeassistant.const import CONF_API_KEY
+from homeassistant.const import CONF_MONITORED_CONDITIONS
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.core import callback
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import aiohttp_client
 from homeassistant.helpers import config_validation as cv
-from homeassistant.helpers.dispatcher import (async_dispatcher_connect,
-                                              async_dispatcher_send)
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.event import async_call_later
-
-from .const import (ATTR_LAST_DATA, CLIENT_CERT,  # OpenADR VEN Specific
-                    CONF_APP_KEY, DATA_CLIENT, DOMAIN, LOG_XML,
-                    OPT_IN_DEFAULT_DECISION, OPT_IN_TIMEOUT_SECS,
-                    POLL_INTERVAL_SECS, REPORT_PARAMETERS,
-                    REQUEST_EVENTS_ON_STARTUP, SECURITY_LEVEL, SEND_REG,
-                    TOPIC_UPDATE, VEN_ID, VEN_NAME, VTN_ADDRESS, VTN_CA_CERT,
-                    VTN_ID)
-from .oadr_agent import OpenADRVenAgent
 
 DATA_CONFIG = 'config'
 
