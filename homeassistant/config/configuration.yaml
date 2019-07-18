@@ -51,8 +51,7 @@ logger:
         custom_components.openadr_ven.oadr_agent: debug
 
 openadr_ven:
-    ven_id: "joeshouse"
-    ven_name: "joeshouse"
+    ven_name: "bold-meadow"
     vtn_id: "ccoopvtn01"
     vtn_address: "https://openadr-staging.carbon.coop"
     send_registration: "False"
