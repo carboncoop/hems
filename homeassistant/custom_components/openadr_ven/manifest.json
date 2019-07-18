@@ -3,6 +3,8 @@
   "name": "OpenADR VEN",
   "documentation": "https://carbon.coop",
   "dependencies": [],
-  "codeowners": ["@carboncoop"],
+  "codeowners": [
+    "@carboncoop"
+  ],
   "requirements": []
 }

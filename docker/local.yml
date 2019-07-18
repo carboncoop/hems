@@ -14,8 +14,9 @@ services:
         volumes:
             - ./data/carboncoop-hems-shared-data:/carboncoop-hems-shared-data
             - ./data/carboncoop-hems-homeassistant-data:/carboncoop-hems-homeassistant-data
-
-        command: BALENA_DEVICE_UUID=`python -c "import uuid;print(uuid.uuid4())" && [ "python", "-m", "homeassistant", "--config", "/config" ]`
+        environment:
+            - BALENA_DEVICE_UUID # these variables should be exported before running
+            - BALENA_DEVICE_NAME_AT_INIT
 
     mosquitto:
         image: eclipse-mosquitto

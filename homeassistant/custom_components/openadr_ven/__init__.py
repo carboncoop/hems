@@ -2,6 +2,7 @@ import logging
 import os
 
 import voluptuous as vol
+from homeassistant.helpers import config_validation as cv
 
 from .const import ATTR_LAST_DATA
 from .const import CLIENT_CERT
@@ -23,20 +24,6 @@ from .const import VTN_ADDRESS
 from .const import VTN_CA_CERT
 from .const import VTN_ID
 from .oadr_agent import OpenADRVenAgent
-from homeassistant.config_entries import SOURCE_IMPORT
-from homeassistant.const import ATTR_LOCATION
-from homeassistant.const import ATTR_NAME
-from homeassistant.const import CONF_API_KEY
-from homeassistant.const import CONF_MONITORED_CONDITIONS
-from homeassistant.const import EVENT_HOMEASSISTANT_STOP
-from homeassistant.core import callback
-from homeassistant.exceptions import ConfigEntryNotReady
-from homeassistant.helpers import aiohttp_client
-from homeassistant.helpers import config_validation as cv
-from homeassistant.helpers.dispatcher import async_dispatcher_connect
-from homeassistant.helpers.dispatcher import async_dispatcher_send
-from homeassistant.helpers.entity import Entity
-from homeassistant.helpers.event import async_call_later
 
 DATA_CONFIG = 'config'
 
@@ -48,8 +35,6 @@ _LOGGER = logging.getLogger(__name__)
 CONFIG_SCHEMA = vol.Schema({
     DOMAIN:
         vol.Schema({
-            vol.Required(VEN_ID): cv.string,
-            vol.Required(VEN_NAME): cv.string,
             vol.Required(VTN_ID): cv.string,
             vol.Required(VTN_ADDRESS): cv.string,
             vol.Required(SEND_REG): cv.string,
@@ -70,10 +55,19 @@ CONFIG_SCHEMA = vol.Schema({
 def get_ven_id():
     """
     Returns the balena uuid of the device,
-    if running a local docker build, this environment variable should
-    be generated in the docker compose script.
+    if running a local docker build,
+    see https://gitlab.com/carboncoop/hems/issues/21
     """
-    return os.getenv('BALENA_DEVICE_UUID')
+    return os.environ['BALENA_DEVICE_UUID']
+
+
+def get_ven_name():
+    """
+    Returns the balena name of the device,
+    if running a local docker build,
+    see https://gitlab.com/carboncoop/hems/issues/21
+    """
+    return os.environ['BALENA_DEVICE_NAME_AT_INIT']
 
 
 async def async_setup(hass, config):
@@ -93,7 +87,7 @@ async def async_setup(hass, config):
     ven_config = config.get(DOMAIN)
     vtn_address = ven_config.get(VTN_ADDRESS)
     ven_id = get_ven_id()
-    ven_name = ven_config.get(VEN_NAME)
+    ven_name = get_ven_name()
     vtn_id = ven_config.get(VTN_ID)
     send_registration = ven_config.get(SEND_REG)
     security_level = ven_config.get(SECURITY_LEVEL)
@@ -123,7 +117,7 @@ async def async_setup(hass, config):
         vtn_ca_cert
     )
 
-    # # Return boolean to indicate that initialization was successful.
+    # Return boolean to indicate that initialization was successful.
     return True
 
 
