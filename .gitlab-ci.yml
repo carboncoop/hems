@@ -17,15 +17,22 @@ build base:
     only:
         - dev
         - master
-        changes:
-            - "./homeassistant/requirements/requirements.txt"
-            - "./homeassistant/setup_docker_prereqs"
-            - "./homeassistant/baseDockerfile"
-        script:
-            - docker build -f homeassistant/baseDockerfile --tag carboncoop/carboncoop-hems-ha-build:raspberrypi3-latest --args 
-            - docker build -f homeassistant/baseDockerfile --tag carboncoop/carboncoop-hems-ha-build:intel-nuc-latest --args 
-            - docker push carboncoop/carboncoop-hems-ha-build:raspberrypi3-latest
-            - docker push carboncoop/carboncoop-hems-ha-build:intel-nuc-latest
+        - cicd
+    artifacts:
+        paths:
+        - ./wheels
+    changes:
+        - "./homeassistant/requirements/requirements.txt"
+        - "./homeassistant/docker/alpineBuildDockerfile.raspberrypi3"
+    script:
+        - docker login -u ${DOCKER_HUB_USER} -p {DOCKER_HUB_PASS}
+        - docker build -f homeassistant/docker/alpineBaseDockerfile.raspberrypi3 --tag carboncoop/raspberrypi3-hems-ha-build:latest 
+        - docker build -f homeassistant/docker/alpineBaseDockerfile.intel-nuc --tag carboncoop/intel-nuc-hems-ha-build:latest
+        - docker push carboncoop/carboncoop-hems-ha-build:raspberrypi3-latest
+        - docker push carboncoop/carboncoop-hems-ha-build:intel-nuc-latest
+        - CID=$(docker create carboncoop/carboncoop-hems-ha-build:raspberrypi3-latest)
+        - docker cp ${CID}:/wheels ./
+        - docker rm ${CID}
 
 deploy staging:
     stage: deploy

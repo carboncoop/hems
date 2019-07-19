@@ -1,0 +1,12 @@
+# Make the base build image for raspberry pi 3 using qemu cross-build
+version: '2'
+services:
+    homeassistant:
+        build:
+            dockerfile: ./alpineBuildDockerfile
+            context: ../homeassistant
+            args:
+                build_machine_arch: amd64
+                balena_machine_name: raspberrypi3
+                udev: 0
+        image: carboncoop/raspberrypi3-alpine-hems-ha-build:latest

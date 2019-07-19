@@ -10,13 +10,8 @@ WORKDIR /usr/src/app
 
 COPY --from=builder /wheels /wheels
 
-# If building on amd64 for rpi3 start a qemu build. Otherwise run a non-emulated build.
-RUN if [ "$build_machine_arch" = "amd64"  ] && ["$balena_machine_name" = "raspberrypi3"]; then cross-build-start;fi
-
 RUN apk add --no-cache git ca-certificates libffi-dev openssl-dev nmap iputils libxslt
 RUN pip3 install --upgrade pip && pip3 install --no-cache-dir -r /wheels/requirements.txt -f /wheels && rm -rf /wheels
-
-RUN if [ "$build_host_machine" = "amd64"  ] && ["$balena_machine_name" = "raspberrypi3"]; then cross-build-end;fi
 
 # Copy the config files that configuration.yaml includes
 COPY config /config

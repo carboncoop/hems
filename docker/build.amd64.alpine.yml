@@ -3,7 +3,7 @@ version: '2'
 services:
     homeassistant:
         build:
-            dockerfile: ./alpineBuildDockerfile
+            dockerfile: ./docker/alpineBuildDockerfile.intel-nuc
             context: ../homeassistant
             args:
                 balena_machine_name: intel-nuc

@@ -6,12 +6,13 @@ volumes:
 services:
     homeassistant:
         build:
-            dockerfile: ./runDockerfile
+            dockerfile: ./alpineRunDockerfile
             context: ./homeassistant
             args:
+                build_machine_arch: armv7hf
                 balena_machine_name: raspberrypi3
                 udev: 1
-        image: carboncoop/raspberrypi3-hems-ha:latest
+        image: carboncoop/raspberrypi3-alpine-hems-ha:latest
         ports:
             - "80:8123"
         restart: always
