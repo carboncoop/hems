@@ -27,15 +27,28 @@ Note:
 Build and Deploy
 ================
 
-Local dev (Run on a laptop - discouraged except for rapid HA UI work)
----------------------------------------------------------------------
-`docker-compose -f ./docker/local.yml up`
+Creating the build/base images (must be done if deps/requirements updated)
+--------------------------------------------------------------------------
+```
+docker-compose -f ./docker/build.amd64.alpine.yml
+docker-compose -f ./docker/build.raspberrypi3.alpine.yml
+docker login
+docker push carboncoop/intel-nuc-alpine-hems-ha-build
+docker push carboncoop/raspberrypi3-alpine-hems-ha-build
+```
 
-Balena local (Run on a RPI3 on your desk - recommended)
--------------------------------------------------------
-`balena push $RPI_IP_ADDRESS`
+Local development on laptop (Run on a laptop - discouraged except for rapid HA UI work)
+---------------------------------------------------------------------------------------
+`docker-compose -f ./docker/local.yml up --build`
 
-Balena deploy (Deploy to staging)
----------------------------------
-`balena login`
-`balena push carboncoop-hems-staging`
+Balena local build & deploy to a single device (e.g. RPI3 on your desk)
+----------------------------------------------------------------------
+```
+balena push $RPI_IP_ADDRESS`
+```
+Balena remote build & deploy  (e.g. all staging devices)
+--------------------------------------------------------
+```
+balena login
+balena push carboncoop-hems-staging
+```
