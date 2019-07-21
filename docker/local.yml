@@ -17,7 +17,8 @@ services:
         environment:
             - BALENA_DEVICE_UUID # these variables should be exported before running
             - BALENA_DEVICE_NAME_AT_INIT
-
+        depends_on:
+            - mosquitto
     mosquitto:
         image: eclipse-mosquitto
         ports:

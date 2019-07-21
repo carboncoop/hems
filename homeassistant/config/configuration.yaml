@@ -73,3 +73,8 @@ switch:
       immersion_heater:
         name: "Immersion Heater"
         host: 192.168.1.13
+
+mqtt:
+    broker: mosquitto
+    discovery: true
+    discovery_prefix: homeassistant
