@@ -10,29 +10,30 @@ variables:
 #
 
 build base:
-    stage:buildbase
-    image: docker:git
-    service:
+    stage: buildbase
+    image: docker:latest
+    services:
         - docker:dind
     only:
-        - dev
-        - master
-        - cicd
+        refs:
+            - cicd
+        changes:
+            - "./homeassistant/requirements/requirements.txt"
+            - "./homeassistant/docker/alpineBuildDockerfile.raspberrypi3"
+            - "./homeassistant/docker/alpineBuildDockerfile.intel-nuc"
     artifacts:
         paths:
-        - ./wheels
-    changes:
-        - "./homeassistant/requirements/requirements.txt"
-        - "./homeassistant/docker/alpineBuildDockerfile.raspberrypi3"
+            - ./wheels
+    
     script:
-        - docker login -u ${DOCKER_HUB_USER} -p {DOCKER_HUB_PASS}
-        - docker build -f homeassistant/docker/alpineBaseDockerfile.raspberrypi3 --tag carboncoop/raspberrypi3-hems-ha-build:latest 
-        - docker build -f homeassistant/docker/alpineBaseDockerfile.intel-nuc --tag carboncoop/intel-nuc-hems-ha-build:latest
-        - docker push carboncoop/carboncoop-hems-ha-build:raspberrypi3-latest
-        - docker push carboncoop/carboncoop-hems-ha-build:intel-nuc-latest
-        - CID=$(docker create carboncoop/carboncoop-hems-ha-build:raspberrypi3-latest)
-        - docker cp ${CID}:/wheels ./
-        - docker rm ${CID}
+        - echo "$DOCKER_HUB_PASS" | docker login -u "$DOCKER_HUB_USER" --password-stdin
+        #- docker build -f homeassistant/docker/alpineBuildDockerfile.raspberrypi3 --tag carboncoop/raspberrypi3-hems-ha-build:latest ./homeassistant
+        - docker build -f homeassistant/docker/alpineBuildDockerfile.intel-nuc --tag carboncoop/intel-nuc-hems-ha-build:latest ./homeassistant
+        #- docker push carboncoop/raspberrypi3-hems-ha-build:latest
+        - docker push carboncoop/intel-nuc-hems-ha-build:latest
+        #- CID=$(docker create carboncoop/raspberrypi3-hems-ha-build:latest)
+        #- docker cp ${CID}:/wheels ./
+        #- docker rm ${CID}
 
 deploy staging:
     stage: deploy
@@ -54,7 +55,7 @@ deploy staging:
 
 build img:
     stage: buildimg
-    image: docker:stable
+    image: docker:latest
     only:
         - dev
         - master

@@ -3,7 +3,7 @@ version: '2'
 services:
     homeassistant:
         build:
-            dockerfile: ./alpineBuildDockerfile
+            dockerfile: ./docker/alpineBuildDockerfile.raspberrypi3
             context: ../homeassistant
             args:
                 build_machine_arch: amd64

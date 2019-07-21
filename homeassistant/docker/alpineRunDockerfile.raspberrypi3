@@ -10,13 +10,8 @@ WORKDIR /usr/src/app
 
 COPY --from=builder /wheels /wheels
 
-# If building on amd64 for rpi3 start a qemu build. Otherwise run a non-emulated build.
-RUN ["cross-build-start"]
-
 RUN apk add --no-cache git ca-certificates libffi-dev openssl-dev nmap iputils libxslt
 RUN pip3 install --upgrade pip && pip3 install --no-cache-dir -r /wheels/requirements.txt -f /wheels && rm -rf /wheels
-
-RUN ["cross-build-end"]
 
 # Copy the config files that configuration.yaml includes
 COPY config /config

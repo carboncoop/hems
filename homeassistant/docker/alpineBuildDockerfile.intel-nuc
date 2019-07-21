@@ -5,8 +5,6 @@ ARG udev=0
 
 FROM balenalib/${balena_machine_name}-alpine-python:3.7-latest-build
 
-ENV QEMU_EXECVE=1
-
 WORKDIR /wheels
 
 RUN apk add --no-cache git ca-certificates libffi-dev openssl-dev nmap iputils && apk add --no-cache --virtual=build-dependencies build-base linux-headers tzdata
