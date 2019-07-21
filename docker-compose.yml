@@ -6,7 +6,7 @@ volumes:
 services:
     homeassistant:
         build:
-            dockerfile: ./docker/alpineRunDockerfile.raspberrypi3
+            dockerfile: ./docker/alpineRunDockerfile
             context: ./homeassistant
             args:
                 build_machine_arch: armv7hf

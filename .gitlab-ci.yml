@@ -1,5 +1,5 @@
 stages:
-    - buildbase
+    - build
     - deploy
     - buildimg
 variables:
@@ -9,8 +9,8 @@ variables:
 # The tasks.
 #
 
-build base:
-    stage: buildbase
+build base amd64:
+    stage: build
     image: docker:latest
     services:
         - docker:dind
@@ -19,28 +19,44 @@ build base:
             - dev
         changes:
             - "./homeassistant/requirements/requirements.txt"
-            - "./homeassistant/docker/alpineBuildDockerfile.raspberrypi3"
-            - "./homeassistant/docker/alpineBuildDockerfile.intel-nuc"
+            - "./homeassistant/docker/alpineBuildDockerfile"
+    
+    script:
+        - echo "$DOCKER_HUB_PASS" | docker login -u "$DOCKER_HUB_USER" --password-stdin
+        - docker build -f homeassistant/docker/alpineBuildDockerfile --tag carboncoop/intel-nuc-alpine-hems-ha-build:latest ./homeassistant
+        - docker push carboncoop/intel-nuc-alpine-hems-ha-build:latest
+
+build base arm:
+    stage: build
+    image: docker:latest
+    tags:
+        - arm
+    services:
+        - docker:dind
+    only:
+        refs:
+            - dev
+        changes:
+            - "./homeassistant/requirements/requirements.txt"
+            - "./homeassistant/docker/alpineBuildDockerfile"
     artifacts:
         paths:
             - ./wheels
     
     script:
         - echo "$DOCKER_HUB_PASS" | docker login -u "$DOCKER_HUB_USER" --password-stdin
-        #- docker build -f homeassistant/docker/alpineBuildDockerfile.raspberrypi3 --tag carboncoop/raspberrypi3-hems-ha-build:latest ./homeassistant
-        - docker build -f homeassistant/docker/alpineBuildDockerfile.intel-nuc --tag carboncoop/intel-nuc-hems-ha-build:latest ./homeassistant
-        #- docker push carboncoop/raspberrypi3-hems-ha-build:latest
-        - docker push carboncoop/intel-nuc-hems-ha-build:latest
-        - echo "Warning! Raspberry Pi base image will need to be rebuilt and pushed!"
-        #- CID=$(docker create carboncoop/raspberrypi3-hems-ha-build:latest)
-        #- docker cp ${CID}:/wheels ./
-        #- docker rm ${CID}
+        - docker build -f homeassistant/docker/alpineBuildDockerfile --tag carboncoop/raspberrypi3-alpine-hems-ha-build:latest ./homeassistant --build-arg balena_machine_name=raspberrypi3 --build-arg build_machine_arch=armv7hf 
+        - docker push carboncoop/raspberrypi3-alpine-hems-ha-build:latest
+        - CID=$(docker create carboncoop/raspberrypi3-alpine-hems-ha-build:latest)
+        - docker cp ${CID}:/wheels ./
+        - docker rm ${CID}
 
 deploy staging:
     stage: deploy
     image: node:10-slim
     only:
         - dev
+        - armbuild
     artifacts:
         paths:
             - ./balena-cli
@@ -52,7 +68,7 @@ deploy staging:
         - chmod +x ./balena-cli/balena
         - ./balena-cli/balena login --token ${BALENA_DEPLOY_API_KEY}
     script:
-        - ./balena-cli/balena push carboncoop-hems-staging
+        - ./balena-cli/balena push carboncoop-hems-staging -c
 
 build img:
     stage: buildimg
@@ -62,8 +78,11 @@ build img:
     only:
         - dev
         - master
+        - armbuild
     script:
         - apk add --update nodejs bash
+        - ls -lah
+        - chmod +x ./balena-cli/balena
         - ./balena-cli/balena os download raspberrypi3 -o raspberrypi3.img --version recommended #dl the latest balenaOS for rpi3
         - ./balena-cli/balena preload raspberrypi3.img --app carboncoop-hems-staging #preload application
         - ls -lah raspberrypi3.img #print some info about img to log
