@@ -45,10 +45,13 @@ recorder:
     entities:
       - sun.sun
 logger:
-    default: debug
+    default: warning
     logs:
         custom_components.openadr_ven: debug
         custom_components.openadr_ven.oadr_agent: debug
+        custom_components.shelly: warning
+
+balena:
 
 openadr_ven:
     vtn_id: "ccoopvtn01"
@@ -65,11 +68,10 @@ openadr_ven:
     vtn_ca_cert: "/config/ca.crt"
     app_key: "asldkjaosidj"
 
-
-
 switch:
   - platform: shelly
     switches:
       immersion_heater:
         name: "Immersion Heater"
         host: 192.168.1.13
+

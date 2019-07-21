@@ -1,10 +1,8 @@
 import logging
-import os
 
 import voluptuous as vol
-from homeassistant.helpers import config_validation as cv
+from custom_components import balena
 
-from .const import ATTR_LAST_DATA
 from .const import CLIENT_CERT
 from .const import CONF_APP_KEY
 from .const import DATA_CLIENT
@@ -17,20 +15,14 @@ from .const import REPORT_PARAMETERS
 from .const import REQUEST_EVENTS_ON_STARTUP
 from .const import SECURITY_LEVEL
 from .const import SEND_REG
-from .const import TOPIC_UPDATE
-from .const import VEN_ID
-from .const import VEN_NAME
 from .const import VTN_ADDRESS
 from .const import VTN_CA_CERT
 from .const import VTN_ID
 from .oadr_agent import OpenADRVenAgent
+from homeassistant.helpers import config_validation as cv
 
 DATA_CONFIG = 'config'
-
-
-logging.basicConfig(level=logging.DEBUG)
 _LOGGER = logging.getLogger(__name__)
-
 
 CONFIG_SCHEMA = vol.Schema({
     DOMAIN:
@@ -52,24 +44,6 @@ CONFIG_SCHEMA = vol.Schema({
 }, extra=vol.ALLOW_EXTRA)
 
 
-def get_ven_id():
-    """
-    Returns the balena uuid of the device,
-    if running a local docker build,
-    see https://gitlab.com/carboncoop/hems/issues/21
-    """
-    return os.environ['BALENA_DEVICE_UUID']
-
-
-def get_ven_name():
-    """
-    Returns the balena name of the device,
-    if running a local docker build,
-    see https://gitlab.com/carboncoop/hems/issues/21
-    """
-    return os.environ['BALENA_DEVICE_NAME_AT_INIT']
-
-
 async def async_setup(hass, config):
     """
     Load configuration
@@ -86,8 +60,8 @@ async def async_setup(hass, config):
 
     ven_config = config.get(DOMAIN)
     vtn_address = ven_config.get(VTN_ADDRESS)
-    ven_id = get_ven_id()
-    ven_name = get_ven_name()
+    ven_id = balena.get_device_uuid()
+    ven_name = balena.get_device_name()
     vtn_id = ven_config.get(VTN_ID)
     send_registration = ven_config.get(SEND_REG)
     security_level = ven_config.get(SECURITY_LEVEL)
@@ -116,10 +90,9 @@ async def async_setup(hass, config):
         client_cert,
         vtn_ca_cert
     )
+    hass.data[DOMAIN][DATA_CLIENT] = client
 
+    # hass.states.set('openadr_ven', 'Works')
     # Return boolean to indicate that initialization was successful.
+    _LOGGER.info("OpenADR VEN setup complete")
     return True
-
-
-if __name__ == "__main__":
-    pass
