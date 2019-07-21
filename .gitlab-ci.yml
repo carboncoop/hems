@@ -1,12 +1,40 @@
 stages:
+    - buildbase
     - deploy
-    - build
+    - buildimg
 variables:
     AWSREGION: eu-west-2
 
 #
 # The tasks.
 #
+
+build base:
+    stage: buildbase
+    image: docker:latest
+    services:
+        - docker:dind
+    only:
+        refs:
+            - dev
+        changes:
+            - "./homeassistant/requirements/requirements.txt"
+            - "./homeassistant/docker/alpineBuildDockerfile.raspberrypi3"
+            - "./homeassistant/docker/alpineBuildDockerfile.intel-nuc"
+    artifacts:
+        paths:
+            - ./wheels
+    
+    script:
+        - echo "$DOCKER_HUB_PASS" | docker login -u "$DOCKER_HUB_USER" --password-stdin
+        #- docker build -f homeassistant/docker/alpineBuildDockerfile.raspberrypi3 --tag carboncoop/raspberrypi3-hems-ha-build:latest ./homeassistant
+        - docker build -f homeassistant/docker/alpineBuildDockerfile.intel-nuc --tag carboncoop/intel-nuc-hems-ha-build:latest ./homeassistant
+        #- docker push carboncoop/raspberrypi3-hems-ha-build:latest
+        - docker push carboncoop/intel-nuc-hems-ha-build:latest
+        - echo "Warning! Raspberry Pi base image will need to be rebuilt and pushed!"
+        #- CID=$(docker create carboncoop/raspberrypi3-hems-ha-build:latest)
+        #- docker cp ${CID}:/wheels ./
+        #- docker rm ${CID}
 
 deploy staging:
     stage: deploy
@@ -15,30 +43,29 @@ deploy staging:
         - dev
     artifacts:
         paths:
-            - balena-cli
+            - ./balena-cli
     before_script:
         - apt-get update
         - apt-get install -y wget unzip
-        - wget https://github.com/balena-io/balena-cli/releases/download/v11.4.4/balena-cli-v11.4.4-linux-x64-standalone.zip
-        - unzip balena-cli-v11.4.4-linux-x64-standalone.zip
+        - wget https://github.com/balena-io/balena-cli/releases/download/v11.7.2/balena-cli-v11.7.2-linux-x64-standalone.zip
+        - unzip balena-cli-v11.7.2-linux-x64-standalone.zip
         - chmod +x ./balena-cli/balena
         - ./balena-cli/balena login --token ${BALENA_DEPLOY_API_KEY}
     script:
         - ./balena-cli/balena push carboncoop-hems-staging
 
-build image:
-    stage: build
-    image: docker:stable
+build img:
+    stage: buildimg
+    image: docker:latest
     only:
-        - cicd
+        - dev
+        - master
     services:
         - docker:dind
-    cache:
-        paths:
-            - balena-cli
     script:
+        - apk add --update nodejs
         - ./balena-cli/balena os download raspberrypi3 -o raspberrypi3.img --version recommended #dl the latest balenaOS for rpi3
         - ./balena-cli/balena preload raspberrypi3.img --app carboncoop-hems-staging #preload application
         - ls -lah raspberrypi3.img #print some info about img to log
-        # provision img with config.json containing e.g. network config
+        # provision img with config.json and network config
         # upload finished image to s3 for use in provisioning

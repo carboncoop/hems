@@ -1,0 +1,21 @@
+# Note that this is typically built on balenaOS build servers
+ARG build_machine_arch=amd64
+ARG balena_machine_name=intel-nuc
+ARG udev=1
+
+FROM carboncoop/${balena_machine_name}-alpine-hems-ha-build:latest as builder
+FROM balenalib/${balena_machine_name}-alpine-python:3.7-latest-run
+
+WORKDIR /usr/src/app
+
+COPY --from=builder /wheels /wheels
+
+RUN apk add --no-cache git ca-certificates libffi-dev openssl-dev nmap iputils libxslt
+RUN pip3 install --upgrade pip && pip3 install --no-cache-dir -r /wheels/requirements.txt -f /wheels && rm -rf /wheels
+
+# Copy the config files that configuration.yaml includes
+COPY config /config
+COPY custom_components /config/custom_components
+
+# Copy 
+CMD [ "python3", "-m", "homeassistant", "--config", "/config" ]
