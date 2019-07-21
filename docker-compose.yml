@@ -21,7 +21,7 @@ services:
             - carboncoop-hems-shared-data:/carboncoop-hems-shared-data
             - carboncoop-hems-homeassistant-data:/carboncoop-hems-homeassistant-data
     mosquitto:
-        image: arm32v6/eclipse-mosquitto
+        image: arm32v6/eclipse-mosquitto:latest
         ports:
             - "1883:1883"
         restart: always
