@@ -16,7 +16,7 @@ build base:
         - docker:dind
     only:
         refs:
-            - cicd
+            - dev
         changes:
             - "./homeassistant/requirements/requirements.txt"
             - "./homeassistant/docker/alpineBuildDockerfile.raspberrypi3"
@@ -31,6 +31,7 @@ build base:
         - docker build -f homeassistant/docker/alpineBuildDockerfile.intel-nuc --tag carboncoop/intel-nuc-hems-ha-build:latest ./homeassistant
         #- docker push carboncoop/raspberrypi3-hems-ha-build:latest
         - docker push carboncoop/intel-nuc-hems-ha-build:latest
+        - echo "Warning! Raspberry Pi base image will need to be rebuilt and pushed!"
         #- CID=$(docker create carboncoop/raspberrypi3-hems-ha-build:latest)
         #- docker cp ${CID}:/wheels ./
         #- docker rm ${CID}
