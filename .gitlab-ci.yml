@@ -56,7 +56,6 @@ deploy staging:
     image: node:10-slim
     only:
         - dev
-        - armbuild
     artifacts:
         paths:
             - ./balena-cli
@@ -77,8 +76,6 @@ build img:
         - docker:dind
     only:
         - dev
-        - master
-        - armbuild
     script:
         - apk add --update nodejs bash
         - ls -lah
