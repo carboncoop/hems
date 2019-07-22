@@ -11,9 +11,8 @@ variables:
 
 build base amd64:
     stage: build
-    image: docker:latest
-    services:
-        - docker:dind
+    tags:
+        - aws
     only:
         refs:
             - dev
@@ -23,8 +22,9 @@ build base amd64:
     
     script:
         - echo "$DOCKER_HUB_PASS" | docker login -u "$DOCKER_HUB_USER" --password-stdin
-        - docker build -f homeassistant/docker/alpineBuildDockerfile --tag carboncoop/intel-nuc-alpine-hems-ha-build:latest ./homeassistant
+        - docker build -f homeassistant/docker/alpineBuildDockerfile --tag carboncoop/intel-nuc-alpine-hems-ha-build:latest --tag carboncoop/intel-nuc-alpine-hems-ha-build:${CI_COMMIT_SHORT_SHA} ./homeassistant
         - docker push carboncoop/intel-nuc-alpine-hems-ha-build:latest
+        - docker push carboncoop/intel-nuc-alpine-hems-ha-build:${CI_COMMIT_SHORT_SHA}
 
 build base arm:
     stage: build
@@ -39,49 +39,57 @@ build base arm:
         changes:
             - "./homeassistant/requirements/requirements.txt"
             - "./homeassistant/docker/alpineBuildDockerfile"
-    artifacts:
-        paths:
-            - ./wheels
-    
     script:
         - echo "$DOCKER_HUB_PASS" | docker login -u "$DOCKER_HUB_USER" --password-stdin
-        - docker build -f homeassistant/docker/alpineBuildDockerfile --tag carboncoop/raspberrypi3-alpine-hems-ha-build:latest ./homeassistant --build-arg balena_machine_name=raspberrypi3 --build-arg build_machine_arch=armv7hf 
+        - docker build -f homeassistant/docker/alpineBuildDockerfile --tag carboncoop/raspberrypi3-alpine-hems-ha-build:latest --tag carboncoop/raspberrypi3-alpine-hems-ha-build:${CI_COMMIT_SHORT_SHA} ./homeassistant --build-arg balena_machine_name=raspberrypi3 --build-arg build_machine_arch=armv7hf
         - docker push carboncoop/raspberrypi3-alpine-hems-ha-build:latest
-        - CID=$(docker create carboncoop/raspberrypi3-alpine-hems-ha-build:latest)
-        - docker cp ${CID}:/wheels ./
-        - docker rm ${CID}
+        - docker push carboncoop/raspberrypi3-alpine-hems-ha-build:${CI_COMMIT_SHORT_SHA}
 
-deploy staging:
-    stage: deploy
-    image: node:10-slim
-    only:
-        - dev
-    artifacts:
-        paths:
-            - ./balena-cli
-    before_script:
-        - apt-get update
-        - apt-get install -y wget unzip
-        - wget https://github.com/balena-io/balena-cli/releases/download/v11.7.2/balena-cli-v11.7.2-linux-x64-standalone.zip
-        - unzip balena-cli-v11.7.2-linux-x64-standalone.zip
-        - chmod +x ./balena-cli/balena
-        - ./balena-cli/balena login --token ${BALENA_DEPLOY_API_KEY}
-    script:
-        - ./balena-cli/balena push carboncoop-hems-staging -c
-
-build img:
-    stage: buildimg
+build balena-cli arm:
+    stage: build
     image: docker:latest
+    tags:
+        - arm
     services:
         - docker:dind
     only:
         - dev
+        - deploy
+    artifacts:
+        paths:
+            - node_modules
     script:
-        - apk add --update nodejs bash
-        - ls -lah
-        - chmod +x ./balena-cli/balena
-        - ./balena-cli/balena os download raspberrypi3 -o raspberrypi3.img --version recommended #dl the latest balenaOS for rpi3
-        - ./balena-cli/balena preload raspberrypi3.img --app carboncoop-hems-staging #preload application
-        - ls -lah raspberrypi3.img #print some info about img to log
-        # provision img with config.json and network config
-        # upload finished image to s3 for use in provisioning
+        - apk add --update nodejs python2 gcc g++ make nodejs-npm git linux-headers musl-dev
+        - npm install balena-cli --production --unsafe-perm
+
+deploy staging:
+    stage: deploy
+    image: docker:latest
+    tags:
+        - arm
+    services:
+        - docker:dind
+    only:
+        - dev
+        - deploy
+    dependencies:
+        - build balena-cli arm
+    before_script:
+        - apk add --update nodejs nodejs-npm
+    script:
+        - npx balena login --token ${BALENA_DEPLOY_API_KEY}
+        - npx balena deploy carboncoop-hems-staging
+
+build img:
+    stage: buildimg
+    tags:
+        - aws
+    only:
+        - dev
+        - deploy
+    script:
+        - /home/ubuntu/balena-cli/balena login --token ${BALENA_DEPLOY_API_KEY}
+        - /home/ubuntu/balena-cli/balena os download raspberrypi3 -o raspberrypi3.img --version recommended #dl the latest balenaOS for rpi3
+        - /home/ubuntu/balena-cli/balena preload raspberrypi3.img -c "current" --app carboncoop-hems-staging --dont-check-arch --splash-image ./docker/ccoop_logo.png #preload application
+        - aws s3 cp raspberrypi3.img s3://opendsr-sdimg/carboncoop-raspberrypi3-hems-sdcard-${CI_COMMIT_SHORT_SHA}.img
+        - aws s3 cp s3://opendsr-sdimg/carboncoop-raspberrypi3-hems-sdcard-${CI_COMMIT_SHORT_SHA}.img s3://opendsr-sdimg/carboncoop-raspberrypi3-hems-sdcard-latest.img
