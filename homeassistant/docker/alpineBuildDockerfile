@@ -1,23 +1,16 @@
 # Note that this is typically built on gitlab CI/CD runners
 ARG build_machine_arch=amd64
-ARG balena_machine_name=raspberrypi3
+ARG balena_machine_name=intel-nuc
 ARG udev=0
 
 FROM balenalib/${balena_machine_name}-alpine-python:3.7-latest-build
 
-ENV QEMU_EXECVE=1
-
 WORKDIR /wheels
 
-# If building on amd64 for rpi3 start a qemu build. Otherwise run a non-emulated build.
-RUN ["cross-build-start"]
-
-RUN apk add --no-cache git ca-certificates libffi-dev openssl-dev nmap iputils && apk add --no-cache --virtual=build-dependencies build-base linux-headers tzdata
+RUN apk add --no-cache --virtual=build-dependencies git ca-certificates libffi-dev openssl-dev nmap iputils build-base linux-headers tzdata gcc musl-dev
 
 # Install hass and ven custom component dependencies
 COPY ./requirements/requirements.txt ./requirements.txt
 RUN pip3 install --no-cache-dir --upgrade pip wheel && pip3 wheel -r ./requirements.txt
 
 RUN apk del build-dependencies && rm -rf /tmp/* /var/tmp/* /var/cache/apk/*
-
-RUN [ "cross-build-end"]

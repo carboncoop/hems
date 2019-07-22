@@ -3,10 +3,10 @@ version: '2'
 services:
     homeassistant:
         build:
-            dockerfile: ./docker/alpineBuildDockerfile.intel-nuc
+            dockerfile: ./docker/debianBuildDockerfile
             context: ../homeassistant
             args:
-                balena_machine_name: intel-nuc
+                balena_machine_name: raspberrypi3
                 build_machine_arch: amd64
                 udev: 0
-        image: carboncoop/intel-nuc-alpine-hems-ha-build:latest
+        image: carboncoop/raspberrypi3-hems-ha-build:latest

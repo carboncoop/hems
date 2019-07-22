@@ -2,10 +2,11 @@ version: '2'
 services:
     homeassistant:
         build:
-            dockerfile: ./docker/alpineRunDockerfile.intel-nuc
+            dockerfile: ./docker/alpineRunDockerfile
             context: ../homeassistant
             args:
                 balena_machine_name: intel-nuc
+                build_machine_arch: amd64
                 udev: 0
         image: carboncoop/intel-nuc-alpine-hems-ha:latest
         ports:
@@ -17,7 +18,8 @@ services:
         environment:
             - BALENA_DEVICE_UUID # these variables should be exported before running
             - BALENA_DEVICE_NAME_AT_INIT
-
+        depends_on:
+            - mosquitto
     mosquitto:
         image: eclipse-mosquitto
         ports:

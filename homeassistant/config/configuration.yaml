@@ -68,6 +68,8 @@ openadr_ven:
     vtn_ca_cert: "/config/ca.crt"
     app_key: "asldkjaosidj"
 
+
+
 switch:
   - platform: shelly
     switches:
@@ -75,3 +77,7 @@ switch:
         name: "Immersion Heater"
         host: 192.168.1.13
 
+mqtt:
+    broker: mosquitto
+    discovery: true
+    discovery_prefix: homeassistant

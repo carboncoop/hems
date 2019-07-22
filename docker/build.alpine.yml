@@ -1,0 +1,11 @@
+version: '2'
+services:
+    homeassistant:
+        build:
+            dockerfile: ./docker/alpineBuildDockerfile
+            context: ../homeassistant
+            args:
+                balena_machine_name: intel-nuc
+                build_machine_arch: amd64
+                udev: 0
+        image: carboncoop/intel-nuc-alpine-hems-ha-build:latest
