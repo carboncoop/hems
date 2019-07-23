@@ -28,11 +28,8 @@ build base amd64:
 
 build base arm:
     stage: build
-    image: docker:latest
     tags:
         - arm
-    services:
-        - docker:dind
     only:
         refs:
             - dev
@@ -45,37 +42,13 @@ build base arm:
         - docker push carboncoop/raspberrypi3-alpine-hems-ha-build:latest
         - docker push carboncoop/raspberrypi3-alpine-hems-ha-build:${CI_COMMIT_SHORT_SHA}
 
-build balena-cli arm:
-    stage: build
-    image: docker:latest
-    tags:
-        - arm
-    services:
-        - docker:dind
-    only:
-        - dev
-        - deploy
-    artifacts:
-        paths:
-            - node_modules
-    script:
-        - apk add --update nodejs python2 gcc g++ make nodejs-npm git linux-headers musl-dev
-        - npm install balena-cli --production --unsafe-perm
-
 deploy staging:
     stage: deploy
-    image: docker:latest
     tags:
         - arm
-    services:
-        - docker:dind
     only:
         - dev
         - deploy
-    dependencies:
-        - build balena-cli arm
-    before_script:
-        - apk add --update nodejs nodejs-npm
     script:
         - npx balena login --token ${BALENA_DEPLOY_API_KEY}
         - npx balena deploy carboncoop-hems-staging
