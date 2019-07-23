@@ -48,10 +48,9 @@ deploy staging:
         - arm
     only:
         - dev
-        - deploy
     script:
-        - npx balena login --token ${BALENA_DEPLOY_API_KEY}
-        - npx balena deploy carboncoop-hems-staging
+        - balena login --token ${BALENA_DEPLOY_API_KEY}
+        - balena deploy carboncoop-hems-staging
 
 build img:
     stage: buildimg
@@ -59,7 +58,6 @@ build img:
         - aws
     only:
         - dev
-        - deploy
     script:
         - /home/ubuntu/balena-cli/balena login --token ${BALENA_DEPLOY_API_KEY}
         - /home/ubuntu/balena-cli/balena os download raspberrypi3 -o raspberrypi3.img --version recommended #dl the latest balenaOS for rpi3
