@@ -19,36 +19,36 @@ consists of
 Note:
 
 * The dev branch pushes to test installations.
-
 * The master branch pushes to 'canary' installations in-field.
-
 * A separate process schedules a deployment to all production HEMS.
 
 Build and Deploy
 ================
+There are several options for development which suit different workflows and depend on the task at hand.
 
-Creating the build/base images (must be done if deps/requirements updated)
---------------------------------------------------------------------------
-```
-docker-compose -f ./docker/build.amd64.alpine.yml
-docker-compose -f ./docker/build.raspberrypi3.alpine.yml
-docker login
-docker push carboncoop/intel-nuc-alpine-hems-ha-build
-docker push carboncoop/raspberrypi3-alpine-hems-ha-build
-```
-
-Local development on laptop (Run on a laptop - discouraged except for rapid HA UI work)
+Local development on laptop (run directly on your laptop)
 ---------------------------------------------------------------------------------------
-`docker-compose -f ./docker/local.yml up --build`
+```
+docker-compose -f ./docker/local.yml up --build`
+```
 
 Balena local build & deploy to a single device (e.g. RPI3 on your desk)
 ----------------------------------------------------------------------
 ```
 balena push $RPI_IP_ADDRESS`
 ```
-Balena remote build & deploy  (e.g. all staging devices)
+
+Balena remote build & deploy (e.g. all staging devices)
 --------------------------------------------------------
 ```
 balena login
 balena push carboncoop-hems-staging
 ```
+
+Pipeline build
+--------------
+A commit to the dev/master branch will trigger a pipeline build. In both cases an SD card image is produced containing the latest application version and archived on S3 for use in provisioning.
+
+Pushes to the 'dev' branch will goto all test bench setups. Pushes to 'master' will goto canary installations not the whole device fleet.
+
+Pipeline builds take about 5 minutes to be deployed to devices.
