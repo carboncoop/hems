@@ -1293,8 +1293,8 @@ class OpenADRVenAgent:
             # OADR rule 53: If simple HTTP mode is used, send the following headers: Host, Content-Length, Content-Type.
             # The EPRI VTN server responds with a 400 "bad request" if a "Host" header is sent.
             _log.debug('Posting VEN request to {}'.format(endpoint))
-            response = requests.post(endpoint, data=payload_xml, headers={
-                "Host": endpoint,
+            response = requests.post(endpoint,cert=self.client_cert,data=payload_xml,headers={
+                #"Host": endpoint,
                 "Content-Length": str(len(payload_xml)),
                 "Content-Type": "application/xml"})
             http_code = response.status_code
@@ -1310,7 +1310,7 @@ class OpenADRVenAgent:
                 _log.error('Error in http request to {}: response={}'.format(
                     endpoint, http_code), exc_info=True)
                 raise OpenADRInterfaceException(
-                    'Error in VTN request: {}'.format(http_code), None)
+                    'Error in VTN request: {}'.format(http_code)+':'+str(response.content), None)
         except ConnectionError:
             _log.warning(
                 'ConnectionError in http request to {} (is the VTN offline?)'.format(endpoint))

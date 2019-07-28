@@ -92,6 +92,8 @@ async def async_setup(hass, config):
     )
     hass.data[DOMAIN][DATA_CLIENT] = client
 
+    client.send_oadr_poll()
+
     # hass.states.set('openadr_ven', 'Works')
     # Return boolean to indicate that initialization was successful.
     _LOGGER.info("OpenADR VEN setup complete")
