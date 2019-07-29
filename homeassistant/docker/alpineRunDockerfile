@@ -9,9 +9,10 @@ FROM balenalib/${balena_machine_name}-alpine-python:3.7-latest-run
 WORKDIR /usr/src/app
 
 COPY --from=builder /wheels /wheels
+COPY requirements/requirements.txt ./requirements.txt
 
 RUN apk add --no-cache ca-certificates nmap iputils libxslt && apk add --no-cache --virtual=build-dependencies gcc musl-dev libffi-dev openssl-dev git make libxml2-dev libxslt-dev
-RUN pip3 install --upgrade pip && pip3 install --no-cache-dir -r /wheels/requirements.txt -f /wheels && rm -rf /wheels
+RUN pip3 install --upgrade pip && pip3 install --no-cache-dir -r ./requirements.txt -f /wheels && rm -rf /wheels
 
 # Copy the config files that configuration.yaml includes
 COPY config /config
