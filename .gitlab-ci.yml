@@ -17,8 +17,8 @@ build base amd64:
         refs:
             - dev
         changes:
-            - "./homeassistant/requirements/requirements.txt"
-            - "./homeassistant/docker/alpineBuildDockerfile"
+            - "homeassistant/requirements/requirements.txt"
+            - "homeassistant/docker/alpineBuildDockerfile"
     
     script:
         - echo "$DOCKER_HUB_PASS" | docker login -u "$DOCKER_HUB_USER" --password-stdin
@@ -34,8 +34,8 @@ build base arm:
         refs:
             - dev
         changes:
-            - "./homeassistant/requirements/requirements.txt"
-            - "./homeassistant/docker/alpineBuildDockerfile"
+            - "homeassistant/requirements/requirements.txt"
+            - "homeassistant/docker/alpineBuildDockerfile"
     script:
         - echo "$DOCKER_HUB_PASS" | docker login -u "$DOCKER_HUB_USER" --password-stdin
         - docker build -f homeassistant/docker/alpineBuildDockerfile --tag carboncoop/raspberrypi3-alpine-hems-ha-build:latest --tag carboncoop/raspberrypi3-alpine-hems-ha-build:${CI_COMMIT_SHORT_SHA} ./homeassistant --build-arg balena_machine_name=raspberrypi3 --build-arg build_machine_arch=armv7hf
