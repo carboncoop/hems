@@ -1,7 +1,8 @@
 stages:
-    - build
+    - buildarm
     - deploy
     - buildimg
+    - buildintel
 variables:
     AWSREGION: eu-west-2
 
@@ -10,9 +11,10 @@ variables:
 #
 
 build base amd64:
-    stage: build
-    tags:
-        - aws
+    stage: buildintel
+    image: docker:latest
+    services:
+        - docker:dind
     only:
         refs:
             - dev
@@ -27,7 +29,7 @@ build base amd64:
         - docker push carboncoop/intel-nuc-alpine-hems-ha-build:${CI_COMMIT_SHORT_SHA}
 
 build base arm:
-    stage: build
+    stage: buildarm
     tags:
         - arm
     only:
