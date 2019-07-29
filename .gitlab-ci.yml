@@ -1,7 +1,8 @@
 stages:
-    - build
+    - buildarm
     - deploy
-    - buildimg
+    - buildsdimg
+    - buildintel
 variables:
     AWSREGION: eu-west-2
 
@@ -10,7 +11,10 @@ variables:
 #
 
 build base amd64:
-    stage: build
+    stage: buildintel
+    image: docker:latest
+    services:
+        - docker:dind
     only:
         refs:
             - ciarm
@@ -25,7 +29,7 @@ build base amd64:
         - docker push carboncoop/intel-nuc-alpine-hems-ha-build:${CI_COMMIT_SHORT_SHA}
 
 build base arm:
-    stage: build
+    stage: buildarm
     tags:
         - arm
     only:
@@ -50,8 +54,8 @@ deploy staging:
         - balena login --token ${BALENA_DEPLOY_API_KEY}
         - balena deploy carboncoop-hems-staging
 
-build img:
-    stage: buildimg
+build sd img:
+    stage: buildsdimg
     tags:
         - arm
     only:
