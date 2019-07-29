@@ -11,14 +11,12 @@ variables:
 
 build base amd64:
     stage: build
-    tags:
-        - aws
     only:
         refs:
-            - dev
-        changes:
-            - "homeassistant/requirements/requirements.txt"
-            - "homeassistant/docker/alpineBuildDockerfile"
+            - ciarm
+        #changes:
+            #- "homeassistant/requirements/requirements.txt"
+            #- "homeassistant/docker/alpineBuildDockerfile"
     
     script:
         - echo "$DOCKER_HUB_PASS" | docker login -u "$DOCKER_HUB_USER" --password-stdin
@@ -55,12 +53,12 @@ deploy staging:
 build img:
     stage: buildimg
     tags:
-        - aws
+        - arm
     only:
-        - dev
+        - ciarm
     script:
-        - /home/ubuntu/balena-cli/balena login --token ${BALENA_DEPLOY_API_KEY}
-        - /home/ubuntu/balena-cli/balena os download raspberrypi3 -o raspberrypi3.img --version recommended #dl the latest balenaOS for rpi3
-        - /home/ubuntu/balena-cli/balena preload raspberrypi3.img -c "current" --app carboncoop-hems-staging --dont-check-arch --splash-image ./docker/ccoop_logo.png #preload application
+        - balena login --token ${BALENA_DEPLOY_API_KEY}
+        - balena os download raspberrypi3 -o raspberrypi3.img --version recommended #dl the latest balenaOS for rpi3
+        - balena preload raspberrypi3.img -c "current" --app carboncoop-hems-staging --dont-check-arch --splash-image ./docker/ccoop_logo.png #preload application
         - aws s3 cp raspberrypi3.img s3://opendsr-sdimg/carboncoop-raspberrypi3-hems-sdcard-${CI_COMMIT_SHORT_SHA}.img
         - aws s3 cp s3://opendsr-sdimg/carboncoop-raspberrypi3-hems-sdcard-${CI_COMMIT_SHORT_SHA}.img s3://opendsr-sdimg/carboncoop-raspberrypi3-hems-sdcard-latest.img
