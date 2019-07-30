@@ -1,78 +1,84 @@
+"""Support for OpenADR"""
 import logging
 
 import voluptuous as vol
+
+from homeassistant.helpers import config_validation as cv
+from homeassistant.config_entries import SOURCE_IMPORT
+from homeassistant.helpers.typing import ConfigType, HomeAssistantType
+from homeassistant.config_entries import ConfigEntry
+
 from custom_components import balena
 
-from .const import CLIENT_CERT
-from .const import CONF_APP_KEY
-from .const import DATA_CLIENT
-from .const import DOMAIN
-from .const import LOG_XML
-from .const import OPT_IN_DEFAULT_DECISION
-from .const import OPT_IN_TIMEOUT_SECS
-from .const import POLL_INTERVAL_SECS
-from .const import REPORT_PARAMETERS
-from .const import REQUEST_EVENTS_ON_STARTUP
-from .const import SECURITY_LEVEL
-from .const import SEND_REG
-from .const import VTN_ADDRESS
-from .const import VTN_CA_CERT
-from .const import VTN_ID
+from . import const
 from .oadr_agent import OpenADRVenAgent
-from homeassistant.helpers import config_validation as cv
 
-DATA_CONFIG = 'config'
 _LOGGER = logging.getLogger(__name__)
 
 CONFIG_SCHEMA = vol.Schema({
-    DOMAIN:
+    const.DOMAIN:
         vol.Schema({
-            vol.Required(VTN_ID): cv.string,
-            vol.Required(VTN_ADDRESS): cv.string,
-            vol.Required(SEND_REG): cv.string,
-            vol.Required(SECURITY_LEVEL): cv.string,
-            vol.Required(POLL_INTERVAL_SECS): int,
-            vol.Required(LOG_XML): cv.string,
-            vol.Required(OPT_IN_TIMEOUT_SECS): int,
-            vol.Required(OPT_IN_DEFAULT_DECISION): cv.string,
-            vol.Required(REQUEST_EVENTS_ON_STARTUP): cv.string,
-            vol.Required(REPORT_PARAMETERS): cv.string,
-            vol.Required(CLIENT_CERT): cv.string,
-            vol.Required(CONF_APP_KEY): cv.string,
-            vol.Required(VTN_CA_CERT): cv.string,
+            vol.Required(const.VTN_ID): cv.string,
+            vol.Required(const.VTN_ADDRESS): cv.string,
+            vol.Required(const.SEND_REG): cv.string,
+            vol.Required(const.SECURITY_LEVEL): cv.string,
+            vol.Required(const.POLL_INTERVAL_SECS): int,
+            vol.Required(const.LOG_XML): cv.string,
+            vol.Required(const.OPT_IN_TIMEOUT_SECS): int,
+            vol.Required(const.OPT_IN_DEFAULT_DECISION): cv.string,
+            vol.Required(const.REQUEST_EVENTS_ON_STARTUP): cv.string,
+            vol.Required(const.REPORT_PARAMETERS): cv.string,
+            vol.Required(const.CLIENT_CERT): cv.string,
+            vol.Required(const.CONF_APP_KEY): cv.string,
+            vol.Required(const.VTN_CA_CERT): cv.string,
         })
 }, extra=vol.ALLOW_EXTRA)
 
 
-async def async_setup(hass, config):
-    """
-    Load configuration
-    """
+async def async_setup(hass: HomeAssistantType, config: ConfigEntry) -> bool:
+    """ Set up the OpenADR Ven client"""
 
-    hass.data[DOMAIN] = {}
-    hass.data[DOMAIN][DATA_CLIENT] = {}
+    hass.data[const.DOMAIN] = {}
+    hass.data[const.DOMAIN][const.DATA_CLIENT] = {}
 
-    if DOMAIN not in config:
+    if const.DOMAIN not in config:
         return True
 
     # Store config for use during entry setup:
-    hass.data[DOMAIN][DATA_CONFIG] = config
+    hass.data[const.DOMAIN][const.DATA_CONFIG] = config
 
-    ven_config = config.get(DOMAIN)
-    vtn_address = ven_config.get(VTN_ADDRESS)
+    # Return boolean to indicate that initialization was successful.
+    _LOGGER.info("OpenADR VEN setup complete")
+    return True
+
+
+async def async_setup_entry(
+        hass: HomeAssistantType, entry: ConfigEntry
+) -> bool:
+    """Setup a VEN from a config flow entry"""
+
+    config = hass.data[const.DOMAIN][const.DATA_CONFIG]
+    _LOGGER.info(f"config info: {config}")
+    _LOGGER.info(f"entry info: {entry}")
+    ven_config = config.get(const.DOMAIN)
+    vtn_address = ven_config.get(const.VTN_ADDRESS)
     ven_id = balena.get_device_uuid()
     ven_name = balena.get_device_name()
-    vtn_id = ven_config.get(VTN_ID)
-    send_registration = ven_config.get(SEND_REG)
-    security_level = ven_config.get(SECURITY_LEVEL)
-    poll_interval_secs = ven_config.get(POLL_INTERVAL_SECS)
-    log_xml = ven_config.get(LOG_XML)
-    opt_in_timeout_secs = ven_config.get(OPT_IN_TIMEOUT_SECS)
-    opt_in_default_decision = ven_config.get(OPT_IN_DEFAULT_DECISION)
-    request_events_on_startup = ven_config.get(REQUEST_EVENTS_ON_STARTUP)
-    report_parameters = ven_config.get(REPORT_PARAMETERS)
-    client_cert = ven_config.get(CLIENT_CERT)
-    vtn_ca_cert = ven_config.get(VTN_CA_CERT)
+    vtn_id = ven_config.get(const.VTN_ID)
+    send_registration = ven_config.get(const.SEND_REG)
+    security_level = ven_config.get(const.SECURITY_LEVEL)
+    poll_interval_secs = ven_config.get(const.POLL_INTERVAL_SECS)
+    log_xml = ven_config.get(const.LOG_XML)
+    opt_in_timeout_secs = ven_config.get(const.OPT_IN_TIMEOUT_SECS)
+    opt_in_default_decision = ven_config.get(const.OPT_IN_DEFAULT_DECISION)
+    request_events_on_startup = ven_config.get(const.REQUEST_EVENTS_ON_STARTUP)
+    report_parameters = ven_config.get(const.REPORT_PARAMETERS)
+
+    client_cert = entry.data['client_cert']
+    vtn_ca_cert = entry.data['vtn_ca_cert']
+
+    _LOGGER.info(f"client cert: {entry.data['client_cert']}")
+    _LOGGER.info(f"vtn ca cert: {entry.data['vtn_ca_cert']}")
 
     client = OpenADRVenAgent(
         ven_id,
@@ -90,11 +96,9 @@ async def async_setup(hass, config):
         client_cert,
         vtn_ca_cert
     )
-    hass.data[DOMAIN][DATA_CLIENT] = client
-
-    client.send_oadr_poll()
-
-    # hass.states.set('openadr_ven', 'Works')
+    hass.data[const.DOMAIN][const.DATA_CLIENT] = client
+    hass.async_add_job(
+        hass.config_entries.async_forward_entry_setup(entry, 'sensor'))
     # Return boolean to indicate that initialization was successful.
-    _LOGGER.info("OpenADR VEN setup complete")
+    _LOGGER.info("OpenADR VEN entry setup complete")
     return True

@@ -1,6 +1,7 @@
 {
   "domain": "openadr_ven",
   "name": "OpenADR VEN",
+  "config_flow": true,
   "documentation": "https://carbon.coop",
   "dependencies": [],
   "codeowners": [

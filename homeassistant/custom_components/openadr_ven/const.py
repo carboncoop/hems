@@ -4,6 +4,7 @@ ATTR_LAST_DATA = 'last_data'
 CONF_APP_KEY = 'app_key'
 DATA_CLIENT = 'data_client'
 TOPIC_UPDATE = 'update'
+DATA_CONFIG = 'config'
 
 VEN_ID = 'ven_id'
 VEN_NAME = 'ven_name'

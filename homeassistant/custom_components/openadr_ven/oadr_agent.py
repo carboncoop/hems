@@ -179,7 +179,7 @@ class OpenADRVenAgent:
                  request_events_on_startup, report_parameters,client_cert,vtn_ca_cert,
                  **kwargs):
 
-        
+
         self.ven_id = None
         self.ven_name = None
         self.vtn_id = None
@@ -209,9 +209,9 @@ class OpenADRVenAgent:
            "report_parameters": report_parameters,
            "client_cert": client_cert,
            "vtn_ca_cert": vtn_ca_cert
-        }        
+        }
         self.initialize_config(self.default_config)
-        
+
         # State variables for VTN request/response processing
         self.oadr_current_service = None
         self.oadr_current_request_id = None
@@ -268,7 +268,7 @@ class OpenADRVenAgent:
         self.report_parameters = config.get('report_parameters')
         self.client_cert=config.get('client_cert')
         self.vtn_ca_cert=config.get('vtn_ca_cert')
-        
+
         try:
             self.opt_in_timeout_secs = int(self.opt_in_timeout_secs)
         except ValueError:
@@ -333,11 +333,11 @@ class OpenADRVenAgent:
                     self.send_oadr_register_report()
             except Exception as err:
                 _log.error('Error in agent startup: {}'.format(err), exc_info=True)
-            
+
             # EXIT STARTUP
-            
+
             # self.core.periodic(PROCESS_LOOP_FREQUENCY_SECS, self.main_process_loop)
-        
+
 
     def main_process_loop(self):
         """
@@ -1293,8 +1293,8 @@ class OpenADRVenAgent:
             # OADR rule 53: If simple HTTP mode is used, send the following headers: Host, Content-Length, Content-Type.
             # The EPRI VTN server responds with a 400 "bad request" if a "Host" header is sent.
             _log.debug('Posting VEN request to {}'.format(endpoint))
-            response = requests.post(endpoint,cert=self.client_cert,data=payload_xml,headers={
-                #"Host": endpoint,
+            response = requests.post(endpoint, data=payload_xml, headers={
+                # "Host": endpoint,
                 "Content-Length": str(len(payload_xml)),
                 "Content-Type": "application/xml"})
             http_code = response.status_code
@@ -1352,7 +1352,7 @@ class OpenADRVenAgent:
 
         @param an_event: an EiEvent.
         """
-        
+
         #        if an_event.test_event != 'false':
         #            # OADR rule 6: If testEvent is present and != "false", handle the event as a test event.
         #            _log.debug('Suppressing publication of test event {}'.format(an_event))
@@ -1653,9 +1653,9 @@ class OpenADRVenAgent:
             not by responses to VEN polls.
         """
         _log.debug("Registering Endpoints: {} [HA:NO EFFECT]".format(self.__class__.__name__))
-        
-        # TODO: Implement PUSH in HA 
-        
+
+        # TODO: Implement PUSH in HA
+
         return
 
     def json_object(self, obj):

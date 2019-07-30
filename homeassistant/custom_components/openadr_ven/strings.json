@@ -1,0 +1,14 @@
+{
+    "config": {
+        "title": "OpenADR VEN",
+        "step": {
+            "user": {
+                "title": "Input certs",
+                "data": {
+                    "vtn_ca_cert": "Cert Authority",
+                    "client_cert": "Client Cert"
+                }
+            }
+        }
+    }
+}

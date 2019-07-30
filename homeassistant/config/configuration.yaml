@@ -28,7 +28,7 @@ default_config:
 
 # Sensors
 sensor:
-
+  - platform: openadr_ven
 # Text to speech
 #tts:
 #  - platform: google_translate
@@ -67,6 +67,8 @@ openadr_ven:
     client_cert: "/carboncoop-hems-shared-data/client.pem"
     vtn_ca_cert: "/carboncoop-hems-shared-data/ca.crt"
     app_key: "asldkjaosidj"
+
+
 
 switch:
   - platform: shelly
