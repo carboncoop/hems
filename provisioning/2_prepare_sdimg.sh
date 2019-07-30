@@ -4,10 +4,13 @@ BALENA_UUID_SHORT=`echo $BALENA_UUID|cut -c1-4`
 balena device register carboncoop-hems-staging --uuid $BALENA_UUID
 BALENA_NAME=`balena device $BALENA_UUID|head -n 1|cut -c4-|tr ' ' '-'|tr A-Z a-z`
 cp carboncoop-raspberrypi3-hems-sdcard.img tmp/$BALENA_NAME.img
-#balena config generate --device $BALENA_UUID --version recommended -a carboncoop-hems-staging --deviceType raspberrypi3 --network ethernet --appUpdatePollInterval 10 -o config.json
-balena os configure ./carboncoop-raspberrypi3-hems-sdcard.img --device $BALENA_UUID --config config.json
+#balena config generate --device $BALENA_UUID --version $1 -a carboncoop-hems-staging --deviceType raspberrypi3 --network ethernet --appUpdatePollInterval 10 -o config.json
+balena os configure ./tmp/$BALENA_NAME.img --device $BALENA_UUID --config config.json
 
 WIFI_UUID=`uuidgen`
+
+sudo losetup -P /dev/loop0 ./tmp/$BALENA_NAME.img
+sudo mount /dev/loop0p1 ./tmp/imgmnt
 
 echo "[connection]
 id=balena-hotspot
@@ -40,6 +43,11 @@ method=shared
 [ipv6]
 addr-gen-mode=stable-privacy
 dns-search=
-method=auto">balena-hotspot
+method=auto">./balena-hotspot
+
+sudo mv balena-hotspot ./tmp/imgmnt/system-connections/
 
 echo $BALENA_UUID","$BALENA_NAME","
+
+sudo umount tmp/imgmnt
+sudo losetup -d /dev/loop0
