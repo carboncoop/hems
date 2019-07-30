@@ -35,38 +35,38 @@
 # BATTELLE for the UNITED STATES DEPARTMENT OF ENERGY
 # under Contract DE-AC05-76RL01830
 # }}}
-
 ###################################################
 #
 # Changes for HomeAssistant are marked with **HA**
 #
 ###################################################
-
 """VOLTTRON platform™ agent helper classes/functions."""
-
 import calendar
 import errno
+import json as jsonapi
 import logging
+import os
+import re
 import syslog
 import traceback
-from datetime import datetime, tzinfo, timedelta
+from datetime import datetime
+from datetime import timedelta
+from datetime import tzinfo
 
-import os
 import pytz
-import re
 import yaml
 from dateutil.parser import parse
-from dateutil.tz import tzutc, tzoffset
+from dateutil.tz import tzoffset
+from dateutil.tz import tzutc
 from tzlocal import get_localzone
-import json as jsonapi
 
-__author__ = 'Brandon Carpenter <brandon.carpenter@pnnl.gov>'
-__copyright__ = 'Copyright (c) 2016, Battelle Memorial Institute'
-__license__ = 'FreeBSD'
+__author__ = "Brandon Carpenter <brandon.carpenter@pnnl.gov>"
+__copyright__ = "Copyright (c) 2016, Battelle Memorial Institute"
+__license__ = "FreeBSD"
 
 _comment_re = re.compile(
-    r'((["\'])(?:\\?.)*?\2)|(/\*.*?\*/)|((?:#|//).*?(?=\n|$))',
-    re.MULTILINE | re.DOTALL)
+    r'((["\'])(?:\\?.)*?\2)|(/\*.*?\*/)|((?:#|//).*?(?=\n|$))', re.MULTILINE | re.DOTALL
+)
 
 _log = logging.getLogger(__name__)
 
@@ -101,7 +101,7 @@ def normalize_identity(pre_identity):
         if _VALID_IDENTITY_RE.match(s):
             norm += s
         else:
-            norm += '_'
+            norm += "_"
 
     return norm
 
@@ -111,7 +111,7 @@ def _repl(match):
     # If the first group matched, a quoted string was matched and should
     # be returned unchanged.  Otherwise a comment was matched and the
     # empty string should be returned.
-    return match.group(1) or ''
+    return match.group(1) or ""
 
 
 def strip_comments(string):
@@ -126,11 +126,15 @@ def strip_comments(string):
 def load_config(config_path):
     """Load a JSON-encoded configuration file."""
     if config_path is None:
-        _log.info("AGENT_CONFIG does not exist in environment. load_config returning empty configuration.")
+        _log.info(
+            "AGENT_CONFIG does not exist in environment. load_config returning empty configuration."
+        )
         return {}
 
     if not os.path.exists(config_path):
-        _log.info("Config file specified by AGENT_CONFIG does not exist. load_config returning empty configuration.")
+        _log.info(
+            "Config file specified by AGENT_CONFIG does not exist. load_config returning empty configuration."
+        )
         return {}
 
     # First attempt parsing the file with a yaml parser (allows comments natively)
@@ -146,6 +150,7 @@ def load_config(config_path):
             _log.error("Problem parsing agent configuration")
             raise
 
+
 def update_kwargs_with_config(kwargs, config):
     """
     Loads the user defined configurations into kwargs.
@@ -160,56 +165,66 @@ def update_kwargs_with_config(kwargs, config):
     :param config: dictionary of user/agent configuration
     """
 
-    if config.get('identity') is not None:
-        _log.warning("DEPRECATION WARNING: Setting a historian's VIP IDENTITY"
-                     " from its configuration file will no longer be supported"
-                     " after VOLTTRON 4.0")
+    if config.get("identity") is not None:
+        _log.warning(
+            "DEPRECATION WARNING: Setting a historian's VIP IDENTITY"
+            " from its configuration file will no longer be supported"
+            " after VOLTTRON 4.0"
+        )
         _log.warning(
             "DEPRECATION WARNING: Using the identity configuration setting "
             "will override the value provided by the platform. This new value "
-            "will not be reported correctly by 'volttron-ctl status'")
-        _log.warning("DEPRECATION WARNING: Please remove 'identity' from your "
-                     "configuration file and use the new method provided by "
-                     "the platform to set an agent's identity. See "
-                     "scripts/core/make-mongo-historian.sh for an example of "
-                     "how this is done.")
+            "will not be reported correctly by 'volttron-ctl status'"
+        )
+        _log.warning(
+            "DEPRECATION WARNING: Please remove 'identity' from your "
+            "configuration file and use the new method provided by "
+            "the platform to set an agent's identity. See "
+            "scripts/core/make-mongo-historian.sh for an example of "
+            "how this is done."
+        )
 
-    if config.get('agentid') is not None:
-        _log.warning("WARNING: Agent id cannot be configured. It is a unique "
-                     "id assigned by VOLTTRON platform. Ignoring configured "
-                     "agentid")
-        config.pop('agentid')
+    if config.get("agentid") is not None:
+        _log.warning(
+            "WARNING: Agent id cannot be configured. It is a unique "
+            "id assigned by VOLTTRON platform. Ignoring configured "
+            "agentid"
+        )
+        config.pop("agentid")
 
     for k, v in config.items():
-        kwargs[k.replace("-","_")] = v
+        kwargs[k.replace("-", "_")] = v
 
 
 def parse_json_config(config_str):
     """Parse a JSON-encoded configuration file."""
     return jsonapi.loads(strip_comments(config_str))
 
+
 class SyslogFormatter(logging.Formatter):
-    _level_map = {logging.DEBUG: syslog.LOG_DEBUG,
-                  logging.INFO: syslog.LOG_INFO,
-                  logging.WARNING: syslog.LOG_WARNING,
-                  logging.ERROR: syslog.LOG_ERR,
-                  logging.CRITICAL: syslog.LOG_CRIT}
+    _level_map = {
+        logging.DEBUG: syslog.LOG_DEBUG,
+        logging.INFO: syslog.LOG_INFO,
+        logging.WARNING: syslog.LOG_WARNING,
+        logging.ERROR: syslog.LOG_ERR,
+        logging.CRITICAL: syslog.LOG_CRIT,
+    }
 
     def format(self, record):
         level = self._level_map.get(record.levelno, syslog.LOG_INFO)
-        return '<{}>'.format(level) + super(SyslogFormatter, self).format(
-            record)
+        return "<{}>".format(level) + super(SyslogFormatter, self).format(record)
 
 
 class JsonFormatter(logging.Formatter):
     def format(self, record):
         dct = record.__dict__.copy()
         dct["msg"] = record.getMessage()
-        dct.pop('args')
-        exc_info = dct.pop('exc_info', None)
+        dct.pop("args")
+        exc_info = dct.pop("exc_info", None)
         if exc_info:
-            dct['exc_text'] = ''.join(traceback.format_exception(*exc_info))
+            dct["exc_text"] = "".join(traceback.format_exception(*exc_info))
         return jsonapi.dumps(dct)
+
 
 def format_timestamp(time_stamp):
     """Create a consistent datetime string representation based on
@@ -227,18 +242,16 @@ def format_timestamp(time_stamp):
     time_str = time_stamp.strftime("%Y-%m-%dT%H:%M:%S.%f")
 
     if time_stamp.tzinfo is not None:
-        sign = '+'
+        sign = "+"
         td = time_stamp.tzinfo.utcoffset(time_stamp)
         if td.days < 0:
-            sign = '-'
+            sign = "-"
             td = -td
 
         seconds = td.seconds
         minutes, seconds = divmod(seconds, 60)
         hours, minutes = divmod(minutes, 60)
-        time_str += "{sign}{HH:02}:{MM:02}".format(sign=sign,
-                                                   HH=hours,
-                                                   MM=minutes)
+        time_str += "{sign}{HH:02}:{MM:02}".format(sign=sign, HH=hours, MM=minutes)
 
     return time_str
 
@@ -324,7 +337,7 @@ def get_utc_seconds_from_epoch(timestamp=None):
     return seconds_from_epoch
 
 
-def process_timestamp(timestamp_string, topic=''):
+def process_timestamp(timestamp_string, topic=""):
     """
     Convert timestamp string timezone aware utc timestamp
     @param timestamp_string: datetime string to parse
@@ -338,8 +351,11 @@ def process_timestamp(timestamp_string, topic=''):
     try:
         timestamp = parse_timestamp_string(timestamp_string)
     except (ValueError, TypeError):
-        _log.error("message for {topic} bad timetamp string: {ts_string}"
-                   .format(topic=topic, ts_string=timestamp_string))
+        _log.error(
+            "message for {topic} bad timetamp string: {ts_string}".format(
+                topic=topic, ts_string=timestamp_string
+            )
+        )
         return
 
     if timestamp.tzinfo is None:
@@ -349,6 +365,7 @@ def process_timestamp(timestamp_string, topic=''):
         original_tz = timestamp.tzinfo
         timestamp = timestamp.astimezone(pytz.UTC)
     return timestamp, original_tz
+
 
 def create_file_if_missing(path, permission=0o660, contents=None):
     dirname = os.path.dirname(path)
@@ -363,8 +380,8 @@ def create_file_if_missing(path, permission=0o660, contents=None):
     except IOError as exc:
         if exc.errno != errno.ENOENT:
             raise
-        _log.debug('missing file %s', path)
-        _log.info('creating file %s', path)
+        _log.debug("missing file %s", path)
+        _log.info("creating file %s", path)
         fd = os.open(path, os.O_CREAT | os.O_WRONLY, permission)
         try:
             if contents:

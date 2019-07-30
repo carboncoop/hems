@@ -1,10 +1,9 @@
 import logging
-from homeassistant.helpers.entity import Entity
-from .const import DOMAIN
-from .const import DATA_CLIENT
+
 from .const import CLIENT_CERT
 from .const import CONF_APP_KEY
 from .const import DATA_CLIENT
+from .const import DOMAIN
 from .const import LOG_XML
 from .const import OPT_IN_DEFAULT_DECISION
 from .const import OPT_IN_TIMEOUT_SECS
@@ -16,8 +15,11 @@ from .const import SEND_REG
 from .const import VTN_ADDRESS
 from .const import VTN_CA_CERT
 from .const import VTN_ID
-from homeassistant.helpers.typing import ConfigType, HomeAssistantType
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.helpers.entity import Entity
+from homeassistant.helpers.typing import ConfigType
+from homeassistant.helpers.typing import HomeAssistantType
+
 _LOGGER = logging.getLogger(__name__)
 
 
@@ -31,15 +33,16 @@ _LOGGER = logging.getLogger(__name__)
 #     pass
 
 
-async def async_setup_entry(hass: HomeAssistantType, entry: ConfigEntry, async_add_devices
-                            ) -> bool:
+async def async_setup_entry(
+    hass: HomeAssistantType, entry: ConfigEntry, async_add_devices
+) -> bool:
     _LOGGER.info("in the sensor plat form async setup entry")
     dom_data = hass.data.get(DOMAIN)
     oadr_client = dom_data.get(DATA_CLIENT)
     oadr_client.main_process_loop()
 
     if oadr_client:
-        async_add_devices([VENConnectedSensor(hass, oadr_client,)])
+        async_add_devices([VENConnectedSensor(hass, oadr_client)])
 
 
 class VENConnectedSensor(Entity):
@@ -75,4 +78,4 @@ class VENConnectedSensor(Entity):
         for event in active_events:
             _LOGGER.info(f"{str(event)}")
             events[event.event_id] = str(event)
-        self._attributes = {'active events': events}
+        self._attributes = {"active events": events}

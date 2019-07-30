@@ -1,9 +1,9 @@
 import logging
+
 import voluptuous as vol
 
-from homeassistant import config_entries
-
 from .const import DOMAIN
+from homeassistant import config_entries
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -19,15 +19,14 @@ class FlowHandler(config_entries.ConfigFlow):
         """Handle a flow initialized by the user."""
 
         if user_input is not None:
-            return self.async_create_entry(
-                title="PEM Info",
-                data=user_input
-            )
+            return self.async_create_entry(title="PEM Info", data=user_input)
 
         return await self._show_pem_input_form()
 
     async def _show_pem_input_form(self):
-        return self.async_show_form(step_id='user', data_schema=vol.Schema({
-            vol.Required('vtn_ca_cert'): str,
-            vol.Required('client_cert'): str
-        }))
+        return self.async_show_form(
+            step_id="user",
+            data_schema=vol.Schema(
+                {vol.Required("vtn_ca_cert"): str, vol.Required("client_cert"): str}
+            ),
+        )

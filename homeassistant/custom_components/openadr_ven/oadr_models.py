@@ -35,13 +35,15 @@
 # BATTELLE for the UNITED STATES DEPARTMENT OF ENERGY
 # under Contract DE-AC05-76RL01830
 # }}}
-
 from datetime import datetime as dt
 from datetime import timedelta
-from dateutil import parser
 from typing import Type
 
-from .oadr_utils import format_timestamp,get_aware_utc_now
+from dateutil import parser
+
+from .oadr_utils import format_timestamp
+from .oadr_utils import get_aware_utc_now
+
 
 class EiEvent:
     """
@@ -56,68 +58,74 @@ class EiEvent:
         methods -- start_time(), etc. -- to get and set them as datetime objects.
     """
 
-    __tablename__ = 'EiEvent'
+    __tablename__ = "EiEvent"
 
-    STATUS_UNRESPONDED = u'unresponded'
-    STATUS_FAR = u'far'
-    STATUS_NEAR = u'near'
-    STATUS_ACTIVE = u'active'
-    STATUS_COMPLETED = u'completed'
-    STATUS_CANCELED = u'cancelled'
-    STATUS_VALUES = [STATUS_UNRESPONDED, STATUS_FAR, STATUS_NEAR, STATUS_ACTIVE, STATUS_COMPLETED,
-                     STATUS_CANCELED]
+    STATUS_UNRESPONDED = u"unresponded"
+    STATUS_FAR = u"far"
+    STATUS_NEAR = u"near"
+    STATUS_ACTIVE = u"active"
+    STATUS_COMPLETED = u"completed"
+    STATUS_CANCELED = u"cancelled"
+    STATUS_VALUES = [
+        STATUS_UNRESPONDED,
+        STATUS_FAR,
+        STATUS_NEAR,
+        STATUS_ACTIVE,
+        STATUS_COMPLETED,
+        STATUS_CANCELED,
+    ]
 
-    OPT_TYPE_OPT_IN = u'optIn'
-    OPT_TYPE_OPT_OUT = u'optOut'
-    OPT_TYPE_NONE = u'none'
+    OPT_TYPE_OPT_IN = u"optIn"
+    OPT_TYPE_OPT_OUT = u"optOut"
+    OPT_TYPE_NONE = u"none"
 
     __slots__ = (
-        'iso_start_time',
-        'iso_end_time',
-        'iso_dtstart',
-        'duration',
-        'start_after',
-        'request_id',
-        'creation_time',
-        'event_id', 
-        'signals', 
-        'status', 
-        'opt_type',
-        'priority',
-        'modification_number',
-        'test_event'
+        "iso_start_time",
+        "iso_end_time",
+        "iso_dtstart",
+        "duration",
+        "start_after",
+        "request_id",
+        "creation_time",
+        "event_id",
+        "signals",
+        "status",
+        "opt_type",
+        "priority",
+        "modification_number",
+        "test_event",
     )
 
-    def __init__(self, request_id:str, event_id:str):
-        
-        self.iso_start_time:str = ''                 # ISO 8601 timestamp in UTC
-        self.iso_end_time:str = ''                    # ISO 8601 timestamp in UTC
-        self.iso_dtstart:str = ''                     # ISO 8601 timestamp in UTC
-        self.duration:str = ''                        # ISO 8601 duration string
-        self.start_after:str = ''
-            
-        self.request_id:str = request_id
-        self.creation_time:Type(dt) = get_aware_utc_now()
-        self.event_id:str = event_id
-        self.signals:str = ''
-        self.status:str = self.STATUS_UNRESPONDED
-        self.opt_type:str = self.OPT_TYPE_NONE
-        self.priority:int = 1
-        self.modification_number:int = 0            # Incremented by the VTN if/when the event changes
-        self.test_event:str = 'false'
+    def __init__(self, request_id: str, event_id: str):
+
+        self.iso_start_time: str = ""  # ISO 8601 timestamp in UTC
+        self.iso_end_time: str = ""  # ISO 8601 timestamp in UTC
+        self.iso_dtstart: str = ""  # ISO 8601 timestamp in UTC
+        self.duration: str = ""  # ISO 8601 duration string
+        self.start_after: str = ""
+
+        self.request_id: str = request_id
+        self.creation_time: Type(dt) = get_aware_utc_now()
+        self.event_id: str = event_id
+        self.signals: str = ""
+        self.status: str = self.STATUS_UNRESPONDED
+        self.opt_type: str = self.OPT_TYPE_NONE
+        self.priority: int = 1
+        self.modification_number: int = 0  # Incremented by the VTN if/when the event changes
+        self.test_event: str = "false"
 
     def __str__(self):
         """Format the instance as a string suitable for trace display."""
-        my_str = '{}: '.format(self.__class__.__name__)
-        my_str += 'event_id:{}; '.format(self.event_id)
-        my_str += 'start_time:{}; '.format(self.start_time)
-        my_str += 'end_time:{}; '.format(self.end_time)
-        my_str += 'opt_type:{}; '.format(self.opt_type)
-        my_str += 'event_id:{}; '.format(self.event_id)
-        my_str += 'status:{}; '.format(self.status)
-        my_str += 'priority:{}; '.format(self.priority)
-        my_str += 'modification_number:{}; '.format(self.modification_number)
-        my_str += 'signals:{}; '.format(self.signals)
+        my_str = "{}: ".format(self.__class__.__name__)
+        my_str += "event_id:{}; ".format(self.event_id)
+        my_str += "start_time:{}; ".format(self.start_time)
+        my_str += "end_time:{}; ".format(self.end_time)
+        my_str += "opt_type:{}; ".format(self.opt_type)
+        my_str += "event_id:{}; ".format(self.event_id)
+        my_str += "status:{}; ".format(self.status)
+        my_str += "priority:{}; ".format(self.priority)
+        my_str += "modification_number:{}; ".format(self.modification_number)
+        my_str += "signals:{}; ".format(self.signals)
         return my_str
 
     @property
@@ -147,10 +155,10 @@ class EiEvent:
     @classmethod
     def sample_event(cls):
         """Return a sample EiEvent for debugging purposes."""
-        sample = cls('123456', '12345')
+        sample = cls("123456", "12345")
         sample.start_time = get_aware_utc_now()
         sample.end_time = sample.start_time + timedelta(hours=1)
-        sample.opt_type = 'optIn'
+        sample.opt_type = "optIn"
         return sample
 
     def is_active(self):
@@ -180,54 +188,54 @@ class EiEvent:
 class EiReport:
     """Model object for a report."""
 
-    __tablename__ = 'EiReport'
+    __tablename__ = "EiReport"
 
-    STATUS_INACTIVE = u'inactive'
-    STATUS_ACTIVE = u'active'
-    STATUS_COMPLETED = u'completed'
-    STATUS_CANCELED = u'cancelled'
+    STATUS_INACTIVE = u"inactive"
+    STATUS_ACTIVE = u"active"
+    STATUS_COMPLETED = u"completed"
+    STATUS_CANCELED = u"cancelled"
 
     __slots__ = (
-        'iso_start_time',
-        'iso_end_time',
-        'duration',
-        'iso_last_report',
-        'name',
-        'interval_secs',
-        'granularity_secs',
-        'telemetry_parameters',
-        'created_on',
-        'request_id',
-        'report_request_id',
-        'report_specifier_id',
-        'status'
+        "iso_start_time",
+        "iso_end_time",
+        "duration",
+        "iso_last_report",
+        "name",
+        "interval_secs",
+        "granularity_secs",
+        "telemetry_parameters",
+        "created_on",
+        "request_id",
+        "report_request_id",
+        "report_specifier_id",
+        "status",
     )
 
     def __init__(self, request_id, report_request_id, report_specifier_id):
-        
-        self.iso_start_time:str = ''                 # ISO 8601 timestamp in UTC
-        self.iso_end_time:str = ''                    # ISO 8601 timestamp in UTC
-        self.duration:str = ''                                       # ISO 8601 duration
-        self.iso_last_report:str = ''                                # ISO 8601 timestamp in UTC
-        self.name:str = ''
-        self.interval_secs:int = 0
-        self.granularity_secs:str = ''
-        self.telemetry_parameters:str = ''
-        self.created_on:Type(dt) = get_aware_utc_now()
-        self.request_id:str = request_id
-        self.report_request_id:str = report_request_id
-        self.report_specifier_id:str = report_specifier_id
-        self.status:str = 'inactive'
-        self.last_report:Type(dt) = get_aware_utc_now()
+
+        self.iso_start_time: str = ""  # ISO 8601 timestamp in UTC
+        self.iso_end_time: str = ""  # ISO 8601 timestamp in UTC
+        self.duration: str = ""  # ISO 8601 duration
+        self.iso_last_report: str = ""  # ISO 8601 timestamp in UTC
+        self.name: str = ""
+        self.interval_secs: int = 0
+        self.granularity_secs: str = ""
+        self.telemetry_parameters: str = ""
+        self.created_on: Type(dt) = get_aware_utc_now()
+        self.request_id: str = request_id
+        self.report_request_id: str = report_request_id
+        self.report_specifier_id: str = report_specifier_id
+        self.status: str = "inactive"
+        self.last_report: Type(dt) = get_aware_utc_now()
 
     def __str__(self):
         """Format the instance as a string suitable for trace display."""
-        my_str = '{}: '.format(self.__class__.__name__)
-        my_str += 'report_request_id:{}; '.format(self.report_request_id)
-        my_str += 'report_specifier_id:{}; '.format(self.report_specifier_id)
-        my_str += 'start_time:{}; '.format(self.start_time)
-        my_str += 'end_time:{}; '.format(self.end_time)
-        my_str += 'status:{}; '.format(self.status)
+        my_str = "{}: ".format(self.__class__.__name__)
+        my_str += "report_request_id:{}; ".format(self.report_request_id)
+        my_str += "report_specifier_id:{}; ".format(self.report_specifier_id)
+        my_str += "start_time:{}; ".format(self.start_time)
+        my_str += "end_time:{}; ".format(self.end_time)
+        my_str += "status:{}; ".format(self.status)
         return my_str
 
     @property
@@ -281,35 +289,40 @@ class EiReport:
 class EiTelemetryValues:
     """Model object for telemetry values."""
 
-    __tablename__ = 'EiTelemetryValues'
+    __tablename__ = "EiTelemetryValues"
 
     __slots__ = (
-        'created_on', 
-        'report_request_id', 
-        'baseline_power_kw', 
-        'current_power_kw'
+        "created_on",
+        "report_request_id",
+        "baseline_power_kw",
+        "current_power_kw",
     )
 
-    def __init__(self, report_request_id=None,
-                 baseline_power_kw=None, current_power_kw=None,
-                 start_time=None, end_time=None):
-                             
-        self.created_on:Type(dt) = get_aware_utc_now()
-        self.report_request_id:str = report_request_id
-        self.baseline_power_kw:float = baseline_power_kw
-        self.current_power_kw:float = current_power_kw
-        self.start_time:str = start_time
-        self.end_time:str = end_time
+    def __init__(
+        self,
+        report_request_id=None,
+        baseline_power_kw=None,
+        current_power_kw=None,
+        start_time=None,
+        end_time=None,
+    ):
+
+        self.created_on: Type(dt) = get_aware_utc_now()
+        self.report_request_id: str = report_request_id
+        self.baseline_power_kw: float = baseline_power_kw
+        self.current_power_kw: float = current_power_kw
+        self.start_time: str = start_time
+        self.end_time: str = end_time
 
     def __str__(self):
         """Format the instance as a string suitable for trace display."""
-        my_str = '{}: '.format(self.__class__.__name__)
-        my_str += 'created_on:{}; '.format(self.created_on)
-        my_str += 'report_request_id:{}; '.format(self.report_request_id)
-        my_str += 'baseline_power_kw:{}; '.format(self.baseline_power_kw)
-        my_str += 'current_power_kw:{} '.format(self.current_power_kw)
-        my_str += 'start_time:{} '.format(self.start_time)
-        my_str += 'end_time:{} '.format(self.end_time)
+        my_str = "{}: ".format(self.__class__.__name__)
+        my_str += "created_on:{}; ".format(self.created_on)
+        my_str += "report_request_id:{}; ".format(self.report_request_id)
+        my_str += "baseline_power_kw:{}; ".format(self.baseline_power_kw)
+        my_str += "current_power_kw:{} ".format(self.current_power_kw)
+        my_str += "start_time:{} ".format(self.start_time)
+        my_str += "end_time:{} ".format(self.end_time)
         return my_str
 
     @property
@@ -332,7 +345,7 @@ class EiTelemetryValues:
     def sample_values(cls):
         """Return a sample set of telemetry values for debugging purposes."""
         telemetry_values = cls()
-        telemetry_values.report_request_id = '123'
+        telemetry_values.report_request_id = "123"
         telemetry_values.baseline_power_kw = 37.1
         telemetry_values.current_power_kw = 272.3
         return telemetry_values

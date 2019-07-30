@@ -35,58 +35,62 @@
 # BATTELLE for the UNITED STATES DEPARTMENT OF ENERGY
 # under Contract DE-AC05-76RL01830
 # }}}
-
 from __future__ import print_function
 
-from collections import namedtuple
-from datetime import datetime as dt
-from datetime import timedelta
-# OpenADR rule 1: use ISO8601 timestamp
 import json
 import logging
 import os
 import random
-from io import StringIO
 import sys
+from collections import namedtuple
+from datetime import datetime as dt
+from datetime import timedelta
+from io import StringIO
 
-import signxml
-import requests
-from requests.exceptions import ConnectionError
 import lxml.etree as etree_
+import requests
+import signxml
+from requests.exceptions import ConnectionError
 
+from .oadr_20b import oadrSignedObject
+from .oadr_20b import parseString
 from .oadr_builder import *  # noqa: F403
-from .oadr_extractor import *
-from .oadr_20b import parseString, oadrSignedObject
 from .oadr_common import *
+from .oadr_extractor import *
+from .oadr_models import EiEvent
+from .oadr_models import EiReport
+from .oadr_models import EiTelemetryValues
 from .oadr_utils import get_aware_utc_now
 
-from .oadr_models import EiEvent, EiReport, EiTelemetryValues
+# OpenADR rule 1: use ISO8601 timestamp
 
 _log = logging.getLogger(__name__)
 
-__version__ = '1.0'
+__version__ = "1.0"
 
-ENDPOINT_BASE = '/OpenADR2/Simple/2.0b/'
-EIEVENT = ENDPOINT_BASE + 'EiEvent'
-EIREPORT = ENDPOINT_BASE + 'EiReport'
-EIREGISTERPARTY = ENDPOINT_BASE + 'EiRegisterParty'
-POLL = ENDPOINT_BASE + 'OadrPoll'
+ENDPOINT_BASE = "/OpenADR2/Simple/2.0b/"
+EIEVENT = ENDPOINT_BASE + "EiEvent"
+EIREPORT = ENDPOINT_BASE + "EiReport"
+EIREGISTERPARTY = ENDPOINT_BASE + "EiRegisterParty"
+POLL = ENDPOINT_BASE + "OadrPoll"
 
-Endpoint = namedtuple('Endpoint', ['url', 'callback'])
+Endpoint = namedtuple("Endpoint", ["url", "callback"])
 OPENADR_ENDPOINTS = {
-    'EiEvent': Endpoint(url=EIEVENT, callback='push_request'),
-    'EiReport': Endpoint(url=EIREPORT, callback='push_request'),
-    'EiRegisterParty': Endpoint(url=EIREGISTERPARTY, callback='push_request')}
+    "EiEvent": Endpoint(url=EIEVENT, callback="push_request"),
+    "EiReport": Endpoint(url=EIREPORT, callback="push_request"),
+    "EiRegisterParty": Endpoint(url=EIREGISTERPARTY, callback="push_request"),
+}
 
 VTN_REQUESTS = {
-    'oadrDistributeEvent': 'handle_oadr_distribute_event',
-    'oadrRegisterReport': 'handle_oadr_register_report',
-    'oadrRegisteredReport': 'handle_oadr_registered_report',
-    'oadrCreateReport': 'handle_oadr_create_report',
-    'oadrUpdatedReport': 'handle_oadr_updated_report',
-    'oadrCancelReport': 'handle_oadr_cancel_report',
-    'oadrResponse': 'handle_oadr_response',
-    'oadrCreatedPartyRegistration': 'handle_oadr_created_party_registration'}
+    "oadrDistributeEvent": "handle_oadr_distribute_event",
+    "oadrRegisterReport": "handle_oadr_register_report",
+    "oadrRegisteredReport": "handle_oadr_registered_report",
+    "oadrCreateReport": "handle_oadr_create_report",
+    "oadrUpdatedReport": "handle_oadr_updated_report",
+    "oadrCancelReport": "handle_oadr_cancel_report",
+    "oadrResponse": "handle_oadr_response",
+    "oadrCreatedPartyRegistration": "handle_oadr_created_party_registration",
+}
 
 PROCESS_LOOP_FREQUENCY_SECS = 5
 DEFAULT_REPORT_INTERVAL_SECS = 15
@@ -96,6 +100,7 @@ DEFAULT_OPT_IN_TIMEOUT_SECS = 30 * 60
 # These parameters control behavior that is sometimes temporarily disabled during software development.
 USE_REPORTS = True
 SEND_POLL = True
+
 
 class OpenADRVenAgent:
     """
@@ -174,11 +179,24 @@ class OpenADRVenAgent:
     _active_events = {}
     _active_reports = {}
 
-    def __init__(self, ven_id, ven_name, vtn_id, vtn_address, send_registration, security_level,
-                 poll_interval_secs, log_xml, opt_in_timeout_secs, opt_in_default_decision,
-                 request_events_on_startup, report_parameters,client_cert,vtn_ca_cert,
-                 **kwargs):
-
+    def __init__(
+        self,
+        ven_id,
+        ven_name,
+        vtn_id,
+        vtn_address,
+        send_registration,
+        security_level,
+        poll_interval_secs,
+        log_xml,
+        opt_in_timeout_secs,
+        opt_in_default_decision,
+        request_events_on_startup,
+        report_parameters,
+        client_cert,
+        vtn_ca_cert,
+        **kwargs
+    ):
 
         self.ven_id = None
         self.ven_name = None
@@ -189,34 +207,34 @@ class OpenADRVenAgent:
         self.poll_interval_secs = None
         self.log_xml = True
         self.opt_in_timeout_secs = None
-        self.opt_in_default_decision = 'optIn'
+        self.opt_in_default_decision = "optIn"
         self.request_events_on_startup = None
         self.report_parameters = {}
-        self.client_cert=''
-        self.vtn_ca_cert=''
+        self.client_cert = ""
+        self.vtn_ca_cert = ""
         self.default_config = {
-           "ven_id": ven_id,
-           "ven_name": ven_name,
-           "vtn_id": vtn_id,
-           "vtn_address": vtn_address,
-           "send_registration": send_registration,
-           "security_level": security_level,
-           "poll_interval_secs": poll_interval_secs,
-           "log_xml": log_xml,
-           "opt_in_timeout_secs": opt_in_timeout_secs,
-           "opt_in_default_decision": opt_in_default_decision,
-           "request_events_on_startup": request_events_on_startup,
-           "report_parameters": report_parameters,
-           "client_cert": client_cert,
-           "vtn_ca_cert": vtn_ca_cert
+            "ven_id": ven_id,
+            "ven_name": ven_name,
+            "vtn_id": vtn_id,
+            "vtn_address": vtn_address,
+            "send_registration": send_registration,
+            "security_level": security_level,
+            "poll_interval_secs": poll_interval_secs,
+            "log_xml": log_xml,
+            "opt_in_timeout_secs": opt_in_timeout_secs,
+            "opt_in_default_decision": opt_in_default_decision,
+            "request_events_on_startup": request_events_on_startup,
+            "report_parameters": report_parameters,
+            "client_cert": client_cert,
+            "vtn_ca_cert": vtn_ca_cert,
         }
         self.initialize_config(self.default_config)
 
         # State variables for VTN request/response processing
         self.oadr_current_service = None
         self.oadr_current_request_id = None
-        self.ven_online = 'false'
-        self.ven_manual_override = 'false'
+        self.ven_online = "false"
+        self.ven_manual_override = "false"
 
     def _configure(self, config_name, action, contents):
         """The agent's config may have changed. Re-initialize it."""
@@ -249,25 +267,28 @@ class OpenADRVenAgent:
                 report_parameters:      A dictionary of definitions of reporting/telemetry parameters.
         """
         _log.debug("Configuring agent")
-        self.ven_id = config.get('ven_id')
-        self.ven_name = config.get('ven_name')
-        self.vtn_id = config.get('vtn_id')
-        self.vtn_address = config.get('vtn_address')
-        self.send_registration = (config.get('send_registration') == 'True')
-        self.security_level = config.get('security_level')
-        self.log_xml = (config.get('log_xml') != 'False')
-        opt_in_timeout = config.get('opt_in_timeout_secs')
+        self.ven_id = config.get("ven_id")
+        self.ven_name = config.get("ven_name")
+        self.vtn_id = config.get("vtn_id")
+        self.vtn_address = config.get("vtn_address")
+        self.send_registration = config.get("send_registration") == "True"
+        self.security_level = config.get("security_level")
+        self.log_xml = config.get("log_xml") != "False"
+        opt_in_timeout = config.get("opt_in_timeout_secs")
         self.opt_in_timeout_secs = int(
-            opt_in_timeout if opt_in_timeout else DEFAULT_OPT_IN_TIMEOUT_SECS)
-        self.opt_in_default_decision = config.get('opt_in_default_decision')
-        loop_frequency = config.get('poll_interval_secs')
+            opt_in_timeout if opt_in_timeout else DEFAULT_OPT_IN_TIMEOUT_SECS
+        )
+        self.opt_in_default_decision = config.get("opt_in_default_decision")
+        loop_frequency = config.get("poll_interval_secs")
         self.poll_interval_secs = int(
-            loop_frequency if loop_frequency else PROCESS_LOOP_FREQUENCY_SECS)
+            loop_frequency if loop_frequency else PROCESS_LOOP_FREQUENCY_SECS
+        )
         self.request_events_on_startup = (
-            config.get('request_events_on_startup') == 'True')
-        self.report_parameters = config.get('report_parameters')
-        self.client_cert=config.get('client_cert')
-        self.vtn_ca_cert=config.get('vtn_ca_cert')
+            config.get("request_events_on_startup") == "True"
+        )
+        self.report_parameters = config.get("report_parameters")
+        self.client_cert = config.get("client_cert")
+        self.vtn_ca_cert = config.get("vtn_ca_cert")
 
         try:
             self.opt_in_timeout_secs = int(self.opt_in_timeout_secs)
@@ -276,31 +297,32 @@ class OpenADRVenAgent:
             self.opt_in_timeout_secs = 600
 
         if self.poll_interval_secs < PROCESS_LOOP_FREQUENCY_SECS:
-            _log.warning('Poll interval is too frequent: resetting it to {}'.format(
-                PROCESS_LOOP_FREQUENCY_SECS))
+            _log.warning(
+                "Poll interval is too frequent: resetting it to {}".format(
+                    PROCESS_LOOP_FREQUENCY_SECS
+                )
+            )
             self.poll_interval_secs = PROCESS_LOOP_FREQUENCY_SECS
 
-        _log.info('Configuration parameters:')
-        _log.info('\tVEN ID = {}'.format(self.ven_id))
-        _log.info('\tVEN name = {}'.format(self.ven_name))
-        _log.info('\tVTN ID = {}'.format(self.vtn_id))
-        _log.info('\tVTN address = {}'.format(self.vtn_address))
-        _log.info('\tSend registration = {}'.format(self.send_registration))
-        _log.info('\tSecurity level = {}'.format(self.security_level))
-        _log.info('\tPoll interval = {} seconds'.format(
-            self.poll_interval_secs))
-        _log.info('\tLog XML = {}'.format(self.log_xml))
-        _log.info('\toptIn timeout (secs) = {}'.format(
-            self.opt_in_timeout_secs))
-        _log.info('\toptIn default decision = {}'.format(
-            self.opt_in_default_decision))
-        _log.info('\tRequest events on startup = {}'.format(
-            self.request_events_on_startup))
+        _log.info("Configuration parameters:")
+        _log.info("\tVEN ID = {}".format(self.ven_id))
+        _log.info("\tVEN name = {}".format(self.ven_name))
+        _log.info("\tVTN ID = {}".format(self.vtn_id))
+        _log.info("\tVTN address = {}".format(self.vtn_address))
+        _log.info("\tSend registration = {}".format(self.send_registration))
+        _log.info("\tSecurity level = {}".format(self.security_level))
+        _log.info("\tPoll interval = {} seconds".format(self.poll_interval_secs))
+        _log.info("\tLog XML = {}".format(self.log_xml))
+        _log.info("\toptIn timeout (secs) = {}".format(self.opt_in_timeout_secs))
+        _log.info("\toptIn default decision = {}".format(self.opt_in_default_decision))
+        _log.info(
+            "\tRequest events on startup = {}".format(self.request_events_on_startup)
+        )
         _log.info("\treport parameters = {}".format(self.report_parameters))
 
     def onstart_method(self, sender):
         """The agent has started. Perform initialization and spawn the main process loop."""
-        _log.debug('Starting agent')
+        _log.debug("Starting agent")
 
         self.register_endpoints()
 
@@ -316,10 +338,12 @@ class OpenADRVenAgent:
 
             # Populate the caches with all of the database's events and reports that are active.
             for event in self._get_events():
-                _log.debug('Re-caching event with ID {}'.format(event.event_id))
+                _log.debug("Re-caching event with ID {}".format(event.event_id))
                 self._active_events[event.event_id] = event
             for report in self._get_reports():
-                _log.debug('Re-caching report with ID {}'.format(report.report_request_id))
+                _log.debug(
+                    "Re-caching report with ID {}".format(report.report_request_id)
+                )
                 self._active_reports[report.report_request_id] = report
 
             try:
@@ -332,12 +356,11 @@ class OpenADRVenAgent:
                     # Send an initial report-registration request to the VTN.
                     self.send_oadr_register_report()
             except Exception as err:
-                _log.error('Error in agent startup: {}'.format(err), exc_info=True)
+                _log.error("Error in agent startup: {}".format(err), exc_info=True)
 
             # EXIT STARTUP
 
             # self.core.periodic(PROCESS_LOOP_FREQUENCY_SECS, self.main_process_loop)
-
 
     def main_process_loop(self):
         """
@@ -359,8 +382,10 @@ class OpenADRVenAgent:
         """
         try:
             # If it's been poll_interval_secs since the last poll request, issue a new one.
-            if self._last_poll is None or \
-                    ((get_aware_utc_now() - self._last_poll).total_seconds() > self.poll_interval_secs):
+            if self._last_poll is None or (
+                (get_aware_utc_now() - self._last_poll).total_seconds()
+                > self.poll_interval_secs
+            ):
                 if SEND_POLL:
                     self.send_oadr_poll()
 
@@ -372,8 +397,7 @@ class OpenADRVenAgent:
                     self.process_report(report)
 
         except Exception as err:
-            _log.error('Error in main process loop: {}'.format(
-                err), exc_info=True)
+            _log.error("Error in main process loop: {}".format(err), exc_info=True)
 
     def process_event(self, evt):
         """
@@ -387,8 +411,11 @@ class OpenADRVenAgent:
         now = get_aware_utc_now()
         if evt.is_active():
             if evt.end_time is not None and now > evt.end_time:
-                _log.debug('Setting event {} to status {}'.format(
-                    evt.event_id, evt.STATUS_COMPLETED))
+                _log.debug(
+                    "Setting event {} to status {}".format(
+                        evt.event_id, evt.STATUS_COMPLETED
+                    )
+                )
                 self.set_event_status(evt, evt.STATUS_COMPLETED)
                 self.publish_event(evt)
             else:
@@ -397,13 +424,16 @@ class OpenADRVenAgent:
                     pass
                 else:
                     if now > evt.start_time and evt.opt_type == evt.OPT_TYPE_OPT_IN:
-                        _log.debug('Setting event {} to status {}'.format(
-                            evt.event_id, evt.STATUS_ACTIVE))
+                        _log.debug(
+                            "Setting event {} to status {}".format(
+                                evt.event_id, evt.STATUS_ACTIVE
+                            )
+                        )
                         self.set_event_status(evt, evt.STATUS_ACTIVE)
                         self.publish_event(evt)
         else:
             # Expire events from the cache if they're completed or canceled.
-            _log.debug('Expiring event {}'.format(evt.event_id))
+            _log.debug("Expiring event {}".format(evt.event_id))
             self.expire_event(evt)
 
     def process_report(self, rpt):
@@ -420,9 +450,12 @@ class OpenADRVenAgent:
             now = get_aware_utc_now()
             if rpt.status == rpt.STATUS_ACTIVE:
                 if rpt.end_time is None or rpt.end_time > now:
-                    rpt_interval = rpt.interval_secs if rpt.interval_secs is not None else DEFAULT_REPORT_INTERVAL_SECS
-                    next_report_time = rpt.last_report + \
-                        timedelta(seconds=rpt_interval)
+                    rpt_interval = (
+                        rpt.interval_secs
+                        if rpt.interval_secs is not None
+                        else DEFAULT_REPORT_INTERVAL_SECS
+                    )
+                    next_report_time = rpt.last_report + timedelta(seconds=rpt_interval)
                     if get_aware_utc_now() > next_report_time:
                         # Possible enhancement: Use a periodic gevent instead of a timeout?
                         self.send_oadr_update_report(rpt)
@@ -431,20 +464,27 @@ class OpenADRVenAgent:
                             rpt.status = rpt.STATUS_COMPLETED
                             self.commit()
                 else:
-                    _log.debug('Setting report {} to status {}'.format(
-                        rpt.report_request_id, rpt.STATUS_COMPLETED))
+                    _log.debug(
+                        "Setting report {} to status {}".format(
+                            rpt.report_request_id, rpt.STATUS_COMPLETED
+                        )
+                    )
                     self.set_report_status(rpt, rpt.STATUS_COMPLETED)
                     self.publish_telemetry_parameters_for_report(rpt)
             else:
-                if rpt.start_time < now and (rpt.end_time is None or now < rpt.end_time):
-                    _log.debug('Setting report {} to status {}'.format(
-                        rpt.report_request_id, rpt.STATUS_ACTIVE))
+                if rpt.start_time < now and (
+                    rpt.end_time is None or now < rpt.end_time
+                ):
+                    _log.debug(
+                        "Setting report {} to status {}".format(
+                            rpt.report_request_id, rpt.STATUS_ACTIVE
+                        )
+                    )
                     self.set_report_status(rpt, rpt.STATUS_ACTIVE)
                     self.publish_telemetry_parameters_for_report(rpt)
         else:
             # Expire reports from the cache if they're completed or canceled.
-            _log.debug('Expiring report {} from cache'.format(
-                rpt.report_request_id))
+            _log.debug("Expiring report {} from cache".format(rpt.report_request_id))
             self.expire_event(rpt)
 
     def force_opt_type_decision(self, event_id):
@@ -457,12 +497,19 @@ class OpenADRVenAgent:
         @param event_id: (String) ID of the event for which a decision will be made.
         """
         event = self.get_event_for_id(event_id)
-        if event and event.is_active() and event.opt_type not in [EiEvent.OPT_TYPE_OPT_IN,
-                                                                  EiEvent.OPT_TYPE_OPT_OUT]:
+        if (
+            event
+            and event.is_active()
+            and event.opt_type
+            not in [EiEvent.OPT_TYPE_OPT_IN, EiEvent.OPT_TYPE_OPT_OUT]
+        ):
             event.opt_type = self.opt_in_default_decision
             self.commit()
-            _log.info('Forcing an {} decision for event {}'.format(
-                event.opt_type, event.event_id))
+            _log.info(
+                "Forcing an {} decision for event {}".format(
+                    event.opt_type, event.event_id
+                )
+            )
             if event.status == event.STATUS_ACTIVE:
                 # Odd exception scenario: If the event was already active, roll its status back to STATUS_FAR.
                 self.set_event_status(event, event.STATUS_FAR)
@@ -473,11 +520,11 @@ class OpenADRVenAgent:
 
     def push_request(self, env, request):
         """Callback. The VTN pushed an http request. Service it."""
-        _log.debug('Servicing a VTN push request')
+        _log.debug("Servicing a VTN push request")
         # self.core.spawn(self.service_vtn_request, request)    # **HA**
         self.service_vtn_request(request)
         # Return an empty response.
-        return [HTTP_STATUS_CODES[204], '', [("Content-Length", "0")]]
+        return [HTTP_STATUS_CODES[204], "", [("Content-Length", "0")]]
 
     def service_vtn_request(self, request):
         """
@@ -582,64 +629,70 @@ class OpenADRVenAgent:
         """
         try:
             if self.log_xml:
-                _log.debug('VTN PAYLOAD:')
-                _log.debug('\n{}'.format(etree_.tostring(
-                    etree_.fromstring(request), pretty_print=True)))
+                _log.debug("VTN PAYLOAD:")
+                _log.debug(
+                    "\n{}".format(
+                        etree_.tostring(etree_.fromstring(request), pretty_print=True)
+                    )
+                )
             payload = parseString(request, silence=True)
             signed_object = payload.oadrSignedObject
             if signed_object is None:
                 raise OpenADRInterfaceException(
-                    'No SignedObject in payload', OADR_BAD_DATA)
+                    "No SignedObject in payload", OADR_BAD_DATA
+                )
 
-            if self.security_level == 'high':
+            if self.security_level == "high":
                 # At high security, the request is accompanied by a Signature.
                 # (not implemented) The VEN should use a certificate authority to validate and decode the request.
                 pass
 
             # Call an appropriate method to handle the VTN request.
             element_name = self.vtn_request_element_name(signed_object)
-            _log.debug('VTN: {}'.format(element_name))
+            _log.debug("VTN: {}".format(element_name))
             request_object = getattr(signed_object, element_name)
             request_method = getattr(self, VTN_REQUESTS[element_name])
             request_method(request_object)
 
-            if request_object.__class__.__name__ != 'oadrResponseType':
+            if request_object.__class__.__name__ != "oadrResponseType":
                 # A non-default response was received from the VTN. Issue a followup poll request.
                 self.send_oadr_poll()
 
         except OpenADRInternalException as err:
             if err.error_code == OADR_EMPTY_DISTRIBUTE_EVENT:
-                _log.warning('Error handling VTN request: {}'.format(
-                    err))          # No need for a stack trace
+                _log.warning(
+                    "Error handling VTN request: {}".format(err)
+                )  # No need for a stack trace
             else:
-                _log.warning('Error handling VTN request: {}'.format(
-                    err), exc_info=True)
+                _log.warning(
+                    "Error handling VTN request: {}".format(err), exc_info=True
+                )
         except OpenADRInterfaceException as err:
-            _log.warning('Error handling VTN request: {}'.format(
-                err), exc_info=True)
+            _log.warning("Error handling VTN request: {}".format(err), exc_info=True)
             # OADR rule 48: Log the validation failure, send an oadrResponse.eiResponse with an error code.
-            self.send_oadr_response(
-                err.message, err.error_code or OADR_BAD_DATA)
+            self.send_oadr_response(err.message, err.error_code or OADR_BAD_DATA)
         except Exception as err:
-            _log.error("Error handling VTN request: {}".format(
-                err), exc_info=True)
+            _log.error("Error handling VTN request: {}".format(err), exc_info=True)
             self.send_oadr_response(err, OADR_BAD_DATA)
 
     @staticmethod
     def vtn_request_element_name(signed_object):
         """Given a SignedObject from the VTN, return the element name of the request that it wraps."""
         non_null_elements = [
-            name for name in VTN_REQUESTS.keys() if getattr(signed_object, name)]
+            name for name in VTN_REQUESTS.keys() if getattr(signed_object, name)
+        ]
         element_count = len(non_null_elements)
         if element_count == 1:
             return non_null_elements[0]
         else:
             if element_count == 0:
-                error_msg = 'Bad request {}, supported types are {}'.format(
-                    signed_object, VTN_REQUESTS.keys())
+                error_msg = "Bad request {}, supported types are {}".format(
+                    signed_object, VTN_REQUESTS.keys()
+                )
             else:
-                error_msg = 'Bad request {}, too many signedObject elements'.format(
-                    signed_object)
+                error_msg = "Bad request {}, too many signedObject elements".format(
+                    signed_object
+                )
             raise OpenADRInterfaceException(error_msg, None)
 
     # ***************** Handle Requests from the VTN to the VEN ********************
@@ -653,23 +706,29 @@ class OpenADRVenAgent:
         self.oadr_current_service = EIREGISTERPARTY
         self.check_ei_response(oadr_created_party_registration.eiResponse)
         extractor = OadrCreatedPartyRegistrationExtractor(
-            registration=oadr_created_party_registration)
-        _log.info('***********')
+            registration=oadr_created_party_registration
+        )
+        _log.info("***********")
         ven_id = extractor.extract_ven_id()
         if ven_id:
             _log.info(
-                'The VTN supplied {} as the ID of this VEN (ven_id).'.format(ven_id))
+                "The VTN supplied {} as the ID of this VEN (ven_id).".format(ven_id)
+            )
         poll_freq = extractor.extract_poll_freq()
         if poll_freq:
             _log.info(
-                'The VTN requested a poll frequency of {} (poll_interval_secs).'.format(poll_freq))
+                "The VTN requested a poll frequency of {} (poll_interval_secs).".format(
+                    poll_freq
+                )
+            )
         vtn_id = extractor.extract_vtn_id()
         if vtn_id:
-            _log.info('The VTN supplied {} as its ID (vtn_id).'.format(vtn_id))
-        _log.info('Please set these values in the VEN agent config.')
+            _log.info("The VTN supplied {} as its ID (vtn_id).".format(vtn_id))
+        _log.info("Please set these values in the VEN agent config.")
         _log.info(
-            'Registration is complete. Set send_registration to False in the VEN config and restart the agent.')
-        _log.info('***********')
+            "Registration is complete. Set send_registration to False in the VEN config and restart the agent."
+        )
+        _log.info("***********")
 
     def handle_oadr_distribute_event(self, oadr_distribute_event):
         """
@@ -683,7 +742,7 @@ class OpenADRVenAgent:
         """
         self.oadr_current_service = EIEVENT
         self.oadr_current_request_id = None
-        if getattr(oadr_distribute_event, 'eiResponse'):
+        if getattr(oadr_distribute_event, "eiResponse"):
             self.check_ei_response(oadr_distribute_event.eiResponse)
 
         # OADR rule 41: requestID does not need to be unique.
@@ -692,12 +751,15 @@ class OpenADRVenAgent:
         vtn_id = oadr_distribute_event.vtnID
         if vtn_id is not None and vtn_id != self.vtn_id:
             raise OpenADRInterfaceException(
-                'vtnID failed to match agent config: {}'.format(vtn_id), OADR_BAD_DATA)
+                "vtnID failed to match agent config: {}".format(vtn_id), OADR_BAD_DATA
+            )
 
         oadr_event_list = oadr_distribute_event.oadrEvent
         if len(oadr_event_list) == 0:
             raise OpenADRInternalException(
-                'oadrDistributeEvent received with no events', OADR_EMPTY_DISTRIBUTE_EVENT)
+                "oadrDistributeEvent received with no events",
+                OADR_EMPTY_DISTRIBUTE_EVENT,
+            )
 
         oadr_event_ids = []
         for oadr_event in oadr_event_list:
@@ -710,22 +772,28 @@ class OpenADRVenAgent:
                 # respond to the valid ones. Don't reject the entire message due to invalid events.
                 # OADR rule 48: Log the validation failure and send the error code in oadrCreatedEvent.eventResponse.
                 # (The oadrCreatedEvent's eiResponse should contain a 200 -- normal -- status code.)
-                _log.warning('Event error: {}'.format(err), exc_info=True)
+                _log.warning("Event error: {}".format(err), exc_info=True)
                 # Construct a temporary EIEvent to hold data that will be reported in the error return.
                 if oadr_event.eiEvent and oadr_event.eiEvent.eventDescriptor:
                     event_id = oadr_event.eiEvent.eventDescriptor.eventID
-                    modification_number = oadr_event.eiEvent.eventDescriptor.modificationNumber
+                    modification_number = (
+                        oadr_event.eiEvent.eventDescriptor.modificationNumber
+                    )
                 else:
                     event_id = None
                     modification_number = None
                 error_event = EiEvent(self.oadr_current_request_id, event_id)
                 error_event.modification_number = modification_number
-                self.send_oadr_created_event(error_event,
-                                             error_code=err.error_code or OADR_BAD_DATA,
-                                             error_message=err.message)
+                self.send_oadr_created_event(
+                    error_event,
+                    error_code=err.error_code or OADR_BAD_DATA,
+                    error_message=err.message,
+                )
             except Exception as err:
-                _log.warning('Unanticipated error during event processing: {}'.format(
-                    err), exc_info=True)
+                _log.warning(
+                    "Unanticipated error during event processing: {}".format(err),
+                    exc_info=True,
+                )
                 self.send_oadr_response(err, OADR_BAD_DATA)
 
         for agent_event in self._get_events():
@@ -733,9 +801,12 @@ class OpenADRVenAgent:
                 # "Implied cancel:"
                 # OADR rule 61: If the VTN request omitted an active event, cancel it.
                 # Also, think about whether to alert the VTN about this cancellation by sending it an oadrCreatedEvent.
-                _log.debug('Event ID {} not in distributeEvent: canceling it.'.format(
-                    agent_event.event_id))
-                self.handle_event_cancellation(agent_event, 'never')
+                _log.debug(
+                    "Event ID {} not in distributeEvent: canceling it.".format(
+                        agent_event.event_id
+                    )
+                )
+                self.handle_event_cancellation(agent_event, "never")
 
     def handle_oadr_event(self, oadr_event):
         """
@@ -754,15 +825,16 @@ class OpenADRVenAgent:
             event_descriptor = received_ei_event.eventDescriptor
             if event_descriptor is None:
                 raise OpenADRInterfaceException(
-                    'Missing eiEvent.eventDescriptor', OADR_BAD_DATA)
+                    "Missing eiEvent.eventDescriptor", OADR_BAD_DATA
+                )
             event_id = event_descriptor.eventID
             if event_id is None:
                 raise OpenADRInterfaceException(
-                    'Missing eiEvent.eventDescriptor.eventID', OADR_BAD_DATA)
-            _log.debug('Processing received event, ID = {}'.format(event_id))
+                    "Missing eiEvent.eventDescriptor.eventID", OADR_BAD_DATA
+                )
+            _log.debug("Processing received event, ID = {}".format(event_id))
             tmp_event = EiEvent(self.oadr_current_request_id, event_id)
-            extractor = OadrEventExtractor(
-                event=tmp_event, ei_event=received_ei_event)
+            extractor = OadrEventExtractor(event=tmp_event, ei_event=received_ei_event)
             extractor.extract_event_descriptor()
             extractor.extract_active_period()
             extractor.extract_signals()
@@ -770,8 +842,11 @@ class OpenADRVenAgent:
 
         def update_event(temp_event, event):
             """Update the current event based on the contents of temp_event."""
-            _log.debug('Modification number has changed: {}'.format(
-                temp_event.modification_number))
+            _log.debug(
+                "Modification number has changed: {}".format(
+                    temp_event.modification_number
+                )
+            )
             # OADR rule 57: If modificationNumber increments, replace the event with the modified version.
             if event.opt_type == EiEvent.OPT_TYPE_OPT_OUT:
                 # OADR rule 50: The VTN may continue to send events that the VEN has opted out of.
@@ -780,13 +855,15 @@ class OpenADRVenAgent:
                 if temp_event.status == EiEvent.STATUS_CANCELED:
                     if event.status != EiEvent.STATUS_CANCELED:
                         # OADR rule 59: The event was just canceled. Process an event cancellation.
-                        self.handle_event_cancellation(
-                            event, response_required)
+                        self.handle_event_cancellation(event, response_required)
                 else:
                     event.copy_from_event(temp_event)
                     # A VEN may ignore the received event status, calculating it based on the time.
                     # OADR rule 66: Do not treat status == completed as a cancellation.
-                    if event.status == EiEvent.STATUS_CANCELED and temp_event.status != EiEvent.STATUS_CANCELED:
+                    if (
+                        event.status == EiEvent.STATUS_CANCELED
+                        and temp_event.status != EiEvent.STATUS_CANCELED
+                    ):
                         # If the VEN thinks the event is canceled and the VTN doesn't think that, un-cancel it.
                         event.status = temp_event.status
                     self.commit()
@@ -799,11 +876,14 @@ class OpenADRVenAgent:
                 # OADR rule 60: Ignore a new event if it's cancelled - this is NOT a validation error.
                 pass
             else:
-                opt_deadline = get_aware_utc_now() + timedelta(seconds=self.opt_in_timeout_secs)
+                opt_deadline = get_aware_utc_now() + timedelta(
+                    seconds=self.opt_in_timeout_secs
+                )
                 # self.core.schedule(opt_deadline, self.force_opt_type_decision, event.event_id)    # **HA**
                 # _log.debug('Scheduled a default optIn/optOut decision for {}'.format(opt_deadline))    # **HA**
                 _log.debug(
-                    "Event arrived from VTN, What shall we do with it OpenDSR??? We should automatically opt-in. Be aware 'self.core.schedule()' commented")
+                    "Event arrived from VTN, What shall we do with it OpenDSR??? We should automatically opt-in. Be aware 'self.core.schedule()' commented"
+                )
                 # **HA** ToDo: Opt in
                 # Tell the VOLTTRON world about the event creation.
                 self.publish_event(event)
@@ -812,7 +892,11 @@ class OpenADRVenAgent:
         ei_event = oadr_event.eiEvent
         response_required = oadr_event.oadrResponseRequired
 
-        if ei_event.eiTarget and ei_event.eiTarget.venID and self.ven_id not in ei_event.eiTarget.venID:
+        if (
+            ei_event.eiTarget
+            and ei_event.eiTarget.venID
+            and self.ven_id not in ei_event.eiTarget.venID
+        ):
             # Rule 22: If an eiTarget is furnished, handle the event only if this venID is in the target list.
             event = None
         else:
@@ -821,23 +905,26 @@ class OpenADRVenAgent:
             if event:
                 if temp_event.modification_number < event.modification_number:
                     _log.debug(
-                        'Out-of-order modification number: {}'.format(temp_event.modification_number))
+                        "Out-of-order modification number: {}".format(
+                            temp_event.modification_number
+                        )
+                    )
                     # OADR rule 58: Respond with error code 450.
-                    raise OpenADRInterfaceException('Invalid modification number (too low)',
-                                                    OADR_MOD_NUMBER_OUT_OF_ORDER)
+                    raise OpenADRInterfaceException(
+                        "Invalid modification number (too low)",
+                        OADR_MOD_NUMBER_OUT_OF_ORDER,
+                    )
                 elif temp_event.modification_number > event.modification_number:
                     update_event(temp_event, event)
                 else:
-                    _log.debug(
-                        'No modification number change, taking no action')
+                    _log.debug("No modification number change, taking no action")
             else:
                 # OADR rule 56: If the received event has an unrecognized event_id, create a new event.
-                _log.debug('Creating event for ID {}'.format(
-                    temp_event.event_id))
+                _log.debug("Creating event for ID {}".format(temp_event.event_id))
                 event = temp_event
                 create_event(event)
 
-            if response_required == 'always':
+            if response_required == "always":
                 # OADR rule 12, 62: Send an oadrCreatedEvent if response_required == 'always'.
                 # OADR rule 12, 62: If response_required == 'never', do not send an oadrCreatedEvent.
                 self.send_oadr_created_event(event)
@@ -855,10 +942,12 @@ class OpenADRVenAgent:
             # OADR rule 65: If the event has a startAfter value,
             # schedule cancellation for a random future time between now and (now + startAfter).
             max_delay = isodate.parse_duration(event.start_after)
-            cancel_time = get_aware_utc_now(
-            ) + timedelta(seconds=(max_delay.seconds * random.random()))
+            cancel_time = get_aware_utc_now() + timedelta(
+                seconds=(max_delay.seconds * random.random())
+            )
             self.core.schedule(
-                cancel_time, self._handle_event_cancellation, event, response_required)
+                cancel_time, self._handle_event_cancellation, event, response_required
+            )
         else:
             self._handle_event_cancellation(event, response_required)
 
@@ -870,7 +959,7 @@ class OpenADRVenAgent:
         @param response_required: (string) Indicates when the VTN expects a confirmation/response to its request.
         """
         event.status = EiEvent.STATUS_CANCELED
-        if response_required != 'never':
+        if response_required != "never":
             # OADR rule 36: If response_required != never, confirm cancellation with optType = optIn.
             event.optType = event.OPT_TYPE_OPT_IN
         self.commit()
@@ -930,8 +1019,7 @@ class OpenADRVenAgent:
         self.check_ei_response(oadr_updated_report.eiResponse)
         oadr_cancel_report = oadr_updated_report.oadrCancelReport
         if oadr_cancel_report:
-            self.cancel_report(
-                oadr_cancel_report.reportRequestID, acknowledge=False)
+            self.cancel_report(oadr_cancel_report.reportRequestID, acknowledge=False)
 
     def handle_oadr_cancel_report(self, oadr_cancel_report):
         """
@@ -943,8 +1031,7 @@ class OpenADRVenAgent:
         """
         self.oadr_current_service = EIREPORT
         self.oadr_current_request_id = oadr_cancel_report.requestID
-        self.cancel_report(
-            oadr_cancel_report.reportRequestID, acknowledge=True)
+        self.cancel_report(oadr_cancel_report.reportRequestID, acknowledge=True)
 
     def handle_oadr_response(self, oadr_response):
         """
@@ -967,10 +1054,12 @@ class OpenADRVenAgent:
         """
         self.oadr_current_request_id = ei_response.requestID
         response_code, response_description = OadrResponseExtractor(
-            ei_response=ei_response).extract()
+            ei_response=ei_response
+        ).extract()
         if response_code != OADR_VALID_RESPONSE:
-            error_text = 'Error response from VTN, code={}, description={}'.format(
-                response_code, response_description)
+            error_text = "Error response from VTN, code={}, description={}".format(
+                response_code, response_description
+            )
             _log.error(error_text)
             raise OpenADRInternalException(error_text, response_code)
 
@@ -990,14 +1079,18 @@ class OpenADRVenAgent:
         def create_temp_rpt(report_request):
             """Validate the report request, creating a temporary EiReport instance in the process."""
             extractor = OadrReportExtractor(request=report_request)
-            tmp_report = EiReport(None,
-                                  extractor.extract_report_request_id(),
-                                  extractor.extract_specifier_id())
+            tmp_report = EiReport(
+                None,
+                extractor.extract_report_request_id(),
+                extractor.extract_specifier_id(),
+            )
             rpt_params = self.report_parameters.get(
-                tmp_report.report_specifier_id, None)
+                tmp_report.report_specifier_id, None
+            )
             if rpt_params is None:
-                err_msg = 'No parameters found for report with specifier ID {}'.format(
-                    tmp_report.report_specifier_id)
+                err_msg = "No parameters found for report with specifier ID {}".format(
+                    tmp_report.report_specifier_id
+                )
                 _log.error(err_msg)
                 raise OpenADRInterfaceException(err_msg, OADR_BAD_DATA)
             extractor.report_parameters = rpt_params
@@ -1007,10 +1100,12 @@ class OpenADRVenAgent:
 
         def update_rpt(tmp_rpt, rpt):
             """If the report changed, update its parameters in the database, and publish them on the message bus."""
-            if rpt.report_specifier_id != tmp_rpt.report_specifier_id \
-                    or rpt.start_time != tmp_rpt.start_time \
-                    or rpt.end_time != tmp_rpt.end_time \
-                    or rpt.interval_secs != tmp_rpt.interval_secs:
+            if (
+                rpt.report_specifier_id != tmp_rpt.report_specifier_id
+                or rpt.start_time != tmp_rpt.start_time
+                or rpt.end_time != tmp_rpt.end_time
+                or rpt.interval_secs != tmp_rpt.interval_secs
+            ):
                 rpt.copy_from_report(tmp_rpt)
                 self.commit()
                 self.publish_telemetry_parameters_for_report(rpt)
@@ -1033,20 +1128,21 @@ class OpenADRVenAgent:
                 for oadr_report_request in report_list:
                     temp_report = create_temp_rpt(oadr_report_request)
                     existing_report = self.get_report_for_report_request_id(
-                        temp_report.report_request_id)
+                        temp_report.report_request_id
+                    )
                     if temp_report.status == temp_report.STATUS_CANCELED:
                         if existing_report:
                             oadr_report_request_ids.append(
-                                temp_report.report_request_id)
+                                temp_report.report_request_id
+                            )
                             cancel_rpt(existing_report)
                             self.send_oadr_created_report(oadr_report_request)
                         else:
                             # Received notification of a new report, but it's already canceled. Take no action.
                             pass
                     else:
-                        oadr_report_request_ids.append(
-                            temp_report.report_request_id)
-                        if temp_report.report_specifier_id == 'METADATA':
+                        oadr_report_request_ids.append(temp_report.report_request_id)
+                        if temp_report.report_specifier_id == "METADATA":
                             # Rule 301/327: If the request's specifierID is 'METADATA', send an oadrRegisterReport.
                             self.send_oadr_created_report(oadr_report_request)
                             self.send_oadr_register_report()
@@ -1059,12 +1155,13 @@ class OpenADRVenAgent:
         except OpenADRInterfaceException as err:
             # If a VTN message contains a mix of valid and invalid reports, respond to the valid ones.
             # Don't reject the entire message due to an invalid report.
-            _log.warning('Report error: {}'.format(err), exc_info=True)
-            self.send_oadr_response(
-                err.message, err.error_code or OADR_BAD_DATA)
+            _log.warning("Report error: {}".format(err), exc_info=True)
+            self.send_oadr_response(err.message, err.error_code or OADR_BAD_DATA)
         except Exception as err:
-            _log.warning('Unanticipated error during report processing: {}'.format(
-                err), exc_info=True)
+            _log.warning(
+                "Unanticipated error during report processing: {}".format(err),
+                exc_info=True,
+            )
             self.send_oadr_response(err.message, OADR_BAD_DATA)
 
         all_active_reports = self._get_reports()
@@ -1072,8 +1169,11 @@ class OpenADRVenAgent:
             if agent_report.report_request_id not in oadr_report_request_ids:
                 # If the VTN's request omitted an active report, treat it as an implied cancellation.
                 report_request_id = agent_report.report_request_id
-                _log.debug('Report request ID {} not sent by VTN, canceling the report.'.format(
-                    report_request_id))
+                _log.debug(
+                    "Report request ID {} not sent by VTN, canceling the report.".format(
+                        report_request_id
+                    )
+                )
                 self.cancel_report(report_request_id, acknowledge=True)
 
     def cancel_report(self, report_request_id, acknowledge=False):
@@ -1085,7 +1185,8 @@ class OpenADRVenAgent:
         """
         if report_request_id is None:
             raise OpenADRInterfaceException(
-                'Missing oadrCancelReport.reportRequestID', OADR_BAD_DATA)
+                "Missing oadrCancelReport.reportRequestID", OADR_BAD_DATA
+            )
         report = self.get_report_for_report_request_id(report_request_id)
         if report:
             report.status = report.STATUS_CANCELED
@@ -1101,36 +1202,38 @@ class OpenADRVenAgent:
 
     def send_oadr_poll(self):
         """Send oadrPoll to the VTN."""
-        _log.debug('VEN: oadrPoll')
+        _log.debug("VEN: oadrPoll")
         self.oadr_current_service = POLL
         # OADR rule 37: The VEN must support the PULL implementation.
         self._last_poll = get_aware_utc_now()
-        self.send_vtn_request(
-            'oadrPoll', OadrPollBuilder(ven_id=self.ven_id).build())
+        self.send_vtn_request("oadrPoll", OadrPollBuilder(ven_id=self.ven_id).build())
 
     def send_oadr_query_registration(self):
         """Send oadrQueryRegistration to the VTN."""
-        _log.debug('VEN: oadrQueryRegistration')
+        _log.debug("VEN: oadrQueryRegistration")
         self.oadr_current_service = EIREGISTERPARTY
-        self.send_vtn_request('oadrQueryRegistration',
-                              OadrQueryRegistrationBuilder().build())
+        self.send_vtn_request(
+            "oadrQueryRegistration", OadrQueryRegistrationBuilder().build()
+        )
 
     def send_oadr_create_party_registration(self):
         """Send oadrCreatePartyRegistration to the VTN."""
-        _log.debug('VEN: oadrCreatePartyRegistration')
+        _log.debug("VEN: oadrCreatePartyRegistration")
         self.oadr_current_service = EIREGISTERPARTY
-        send_signature = (self.security_level == 'high')
+        send_signature = self.security_level == "high"
         # OADR rule 404: If the VEN hasn't registered before, venID and registrationID should be empty.
         builder = OadrCreatePartyRegistrationBuilder(
-            ven_id=None, xml_signature=send_signature, ven_name=self.ven_name)
-        self.send_vtn_request('oadrCreatePartyRegistration', builder.build())
+            ven_id=None, xml_signature=send_signature, ven_name=self.ven_name
+        )
+        self.send_vtn_request("oadrCreatePartyRegistration", builder.build())
 
     def send_oadr_request_event(self):
         """Send oadrRequestEvent to the VTN."""
-        _log.debug('VEN: oadrRequestEvent')
+        _log.debug("VEN: oadrRequestEvent")
         self.oadr_current_service = EIEVENT
         self.send_vtn_request(
-            'oadrRequestEvent', OadrRequestEventBuilder(ven_id=self.ven_id).build())
+            "oadrRequestEvent", OadrRequestEventBuilder(ven_id=self.ven_id).build()
+        )
 
     def send_oadr_created_event(self, event, error_code=None, error_message=None):
         """
@@ -1140,11 +1243,15 @@ class OpenADRVenAgent:
         @param error_code: (string) eventResponse error code. Used when reporting event protocol errors.
         @param error_message: (string) eventResponse error message. Used when reporting event protocol errors.
         """
-        _log.debug('VEN: oadrCreatedEvent')
+        _log.debug("VEN: oadrCreatedEvent")
         self.oadr_current_service = EIEVENT
-        builder = OadrCreatedEventBuilder(event=event, ven_id=self.ven_id,
-                                          error_code=error_code, error_message=error_message)
-        self.send_vtn_request('oadrCreatedEvent', builder.build())
+        builder = OadrCreatedEventBuilder(
+            event=event,
+            ven_id=self.ven_id,
+            error_code=error_code,
+            error_message=error_message,
+        )
+        self.send_vtn_request("oadrCreatedEvent", builder.build())
 
     def send_oadr_register_report(self):
         """
@@ -1160,16 +1267,17 @@ class OpenADRVenAgent:
                     <ei:venID>ec27de207837e1048fd3</ei:venID>
                 </oadr:oadrRegisterReport>
         """
-        _log.debug('VEN: oadrRegisterReport')
+        _log.debug("VEN: oadrRegisterReport")
         self.oadr_current_service = EIREPORT
         # The VEN is currently hard-coded to support the 'telemetry' report, which sends baseline and measured power,
         # and the 'telemetry_status' report, which sends online and manual_override status.
         # In order to support additional reports and telemetry types, the VEN would need to store other data elements
         # as additional columns in its SQLite database.
         builder = OadrRegisterReportBuilder(
-            reports=self.metadata_reports(), ven_id=self.ven_id)
+            reports=self.metadata_reports(), ven_id=self.ven_id
+        )
         # The EPRI VTN server responds to this request with "452: Invalid ID". Why?
-        self.send_vtn_request('oadrRegisterReport', builder.build())
+        self.send_vtn_request("oadrRegisterReport", builder.build())
 
     def send_oadr_update_report(self, report):
         """
@@ -1187,17 +1295,21 @@ class OpenADRVenAgent:
 
         @param report: (EiReport) The report for which telemetry should be sent.
         """
-        _log.debug('VEN: oadrUpdateReport (report {})'.format(
-            report.report_request_id))
+        _log.debug("VEN: oadrUpdateReport (report {})".format(report.report_request_id))
         self.oadr_current_service = EIREPORT
-        telemetry = self.get_new_telemetry_for_report(
-            report) if report.report_specifier_id == 'telemetry' else []
-        builder = OadrUpdateReportBuilder(report=report,
-                                          telemetry=telemetry,
-                                          online=self.ven_online,
-                                          manual_override=self.ven_manual_override,
-                                          ven_id=self.ven_id)
-        self.send_vtn_request('oadrUpdateReport', builder.build())
+        telemetry = (
+            self.get_new_telemetry_for_report(report)
+            if report.report_specifier_id == "telemetry"
+            else []
+        )
+        builder = OadrUpdateReportBuilder(
+            report=report,
+            telemetry=telemetry,
+            online=self.ven_online,
+            manual_override=self.ven_manual_override,
+            ven_id=self.ven_id,
+        )
+        self.send_vtn_request("oadrUpdateReport", builder.build())
         report.last_report = get_aware_utc_now()
         self.commit()
 
@@ -1207,12 +1319,14 @@ class OpenADRVenAgent:
 
         @param report_request: (oadrReportRequestType) The VTN's report request.
         """
-        _log.debug('VEN: oadrCreatedReport')
+        _log.debug("VEN: oadrCreatedReport")
         self.oadr_current_service = EIREPORT
-        builder = OadrCreatedReportBuilder(report_request_id=report_request.reportRequestID,
-                                           ven_id=self.ven_id,
-                                           pending_report_request_ids=self.get_pending_report_request_ids())
-        self.send_vtn_request('oadrCreatedReport', builder.build())
+        builder = OadrCreatedReportBuilder(
+            report_request_id=report_request.reportRequestID,
+            ven_id=self.ven_id,
+            pending_report_request_ids=self.get_pending_report_request_ids(),
+        )
+        self.send_vtn_request("oadrCreatedReport", builder.build())
 
     def send_oadr_canceled_report(self, report_request_id):
         """
@@ -1220,13 +1334,15 @@ class OpenADRVenAgent:
 
         @param report_request_id: (string) The reportRequestID of the report that has been canceled.
         """
-        _log.debug('VEN: oadrCanceledReport')
+        _log.debug("VEN: oadrCanceledReport")
         self.oadr_current_service = EIREPORT
-        builder = OadrCanceledReportBuilder(request_id=self.oadr_current_request_id,
-                                            report_request_id=report_request_id,
-                                            ven_id=self.ven_id,
-                                            pending_report_request_ids=self.get_pending_report_request_ids())
-        self.send_vtn_request('oadrCanceledReport', builder.build())
+        builder = OadrCanceledReportBuilder(
+            request_id=self.oadr_current_request_id,
+            report_request_id=report_request_id,
+            ven_id=self.ven_id,
+            pending_report_request_ids=self.get_pending_report_request_ids(),
+        )
+        self.send_vtn_request("oadrCanceledReport", builder.build())
 
     def send_oadr_response(self, response_description, response_code):
         """
@@ -1235,12 +1351,14 @@ class OpenADRVenAgent:
         @param response_description: (string The response description.
         @param response_code: (string) The response code, 200 if OK.
         """
-        _log.debug('VEN: oadrResponse')
-        builder = OadrResponseBuilder(response_code=response_code,
-                                      response_description=response_description,
-                                      request_id=self.oadr_current_request_id or '0',
-                                      ven_id=self.ven_id)
-        self.send_vtn_request('oadrResponse', builder.build())
+        _log.debug("VEN: oadrResponse")
+        builder = OadrResponseBuilder(
+            response_code=response_code,
+            response_description=response_description,
+            request_id=self.oadr_current_request_id or "0",
+            ven_id=self.ven_id,
+        )
+        self.send_vtn_request("oadrResponse", builder.build())
 
     def send_vtn_request(self, request_name, request_object):
         """
@@ -1260,31 +1378,33 @@ class OpenADRVenAgent:
             signed_object_xml = buff.getvalue()
         except Exception as err:
             raise OpenADRInterfaceException(
-                'Error exporting the SignedObject: {}'.format(err), None)
+                "Error exporting the SignedObject: {}".format(err), None
+            )
 
-        if self.security_level == 'high':
+        if self.security_level == "high":
             try:
                 signature_lxml, signed_object_lxml = self.calculate_signature(
-                    signed_object_xml)
+                    signed_object_xml
+                )
             except Exception as err:
                 raise OpenADRInterfaceException(
-                    'Error signing the SignedObject: {}'.format(err), None)
-            payload_lxml = self.payload_element(
-                signature_lxml, signed_object_lxml)
+                    "Error signing the SignedObject: {}".format(err), None
+                )
+            payload_lxml = self.payload_element(signature_lxml, signed_object_lxml)
             try:
                 # Verify that the payload, with signature, is well-formed and can be validated.
                 signxml.XMLVerifier().verify(payload_lxml, ca_pem_file=self.vtn_ca_cert)
             except Exception as err:
                 raise OpenADRInterfaceException(
-                    'Error verifying the SignedObject: {}'.format(err), None)
+                    "Error verifying the SignedObject: {}".format(err), None
+                )
         else:
             signed_object_lxml = etree_.fromstring(signed_object_xml)
             payload_lxml = self.payload_element(None, signed_object_lxml)
 
         if self.log_xml:
-            _log.debug('VEN PAYLOAD:')
-            _log.debug('\n{}'.format(etree_.tostring(
-                payload_lxml, pretty_print=True)))
+            _log.debug("VEN PAYLOAD:")
+            _log.debug("\n{}".format(etree_.tostring(payload_lxml, pretty_print=True)))
 
         # Post payload XML to the VTN as an HTTP request. Return the VTN's response, if any.
         endpoint = self.vtn_address + (self.oadr_current_service or POLL)
@@ -1292,33 +1412,49 @@ class OpenADRVenAgent:
             payload_xml = etree_.tostring(payload_lxml)
             # OADR rule 53: If simple HTTP mode is used, send the following headers: Host, Content-Length, Content-Type.
             # The EPRI VTN server responds with a 400 "bad request" if a "Host" header is sent.
-            _log.debug('Posting VEN request to {}'.format(endpoint))
-            response = requests.post(endpoint, data=payload_xml, headers={
-                # "Host": endpoint,
-                "Content-Length": str(len(payload_xml)),
-                "Content-Type": "application/xml"})
+            _log.debug("Posting VEN request to {}".format(endpoint))
+            response = requests.post(
+                endpoint,
+                data=payload_xml,
+                headers={
+                    # "Host": endpoint,
+                    "Content-Length": str(len(payload_xml)),
+                    "Content-Type": "application/xml",
+                },
+            )
             http_code = response.status_code
             if http_code == 200:
                 if len(response.content) > 0:
                     self.service_vtn_request(response.content)
                 else:
-                    _log.warning('Received zero-length request from VTN')
+                    _log.warning("Received zero-length request from VTN")
             elif http_code == 204:
                 # Empty response received. Take no action.
-                _log.debug('Empty response received from {}'.format(endpoint))
+                _log.debug("Empty response received from {}".format(endpoint))
             else:
-                _log.error('Error in http request to {}: response={}'.format(
-                    endpoint, http_code), exc_info=True)
+                _log.error(
+                    "Error in http request to {}: response={}".format(
+                        endpoint, http_code
+                    ),
+                    exc_info=True,
+                )
                 raise OpenADRInterfaceException(
-                    'Error in VTN request: {}'.format(http_code)+':'+str(response.content), None)
+                    "Error in VTN request: {}".format(http_code)
+                    + ":"
+                    + str(response.content),
+                    None,
+                )
         except ConnectionError:
             _log.warning(
-                'ConnectionError in http request to {} (is the VTN offline?)'.format(endpoint))
+                "ConnectionError in http request to {} (is the VTN offline?)".format(
+                    endpoint
+                )
+            )
             return None
         except Exception as err:
             raise OpenADRInterfaceException(
-                'Error posting OADR XML: {}'.format(err), None)
-
+                "Error posting OADR XML: {}".format(err), None
+            )
 
     # ***************** VOLTTRON Pub/Sub Requests ********************
 
@@ -1410,14 +1546,14 @@ class OpenADRVenAgent:
 
         @param report: (EiReport) The report whose parameters should be published.
         """
-        _log.debug('Publishing telemetry parameters')
+        _log.debug("Publishing telemetry parameters")
         # request_headers = {headers.TIMESTAMP: format_timestamp(
         # get_aware_utc_now())}
         # self.vip.pubsub.publish(peer='pubsub',
-                                # #                        topic=topics.OPENADR_STATUS+'/'+self.ven_id,    # **HA**
-                                # topic='openadr/status/'+self.ven_id,
-                                # headers=request_headers,
-                                # message=report.telemetry_parameters)
+        # #                        topic=topics.OPENADR_STATUS+'/'+self.ven_id,    # **HA**
+        # topic='openadr/status/'+self.ven_id,
+        # headers=request_headers,
+        # message=report.telemetry_parameters)
 
     # ***************** Database Requests ********************
 
@@ -1430,7 +1566,13 @@ class OpenADRVenAgent:
         event_list = self._get_events(event_id=event_id, in_progress_only=False)
         return event_list[0] if len(event_list) == 1 else None
 
-    def _get_events(self, event_id=None, in_progress_only=True, started_after=None, end_time_before=None):
+    def _get_events(
+        self,
+        event_id=None,
+        in_progress_only=True,
+        started_after=None,
+        end_time_before=None,
+    ):
         """
             Return a list of EiEvents. (internal method)
 
@@ -1452,15 +1594,21 @@ class OpenADRVenAgent:
 
         events = self.EiEvents
         if event_id is not None:
-            events = filter(lambda x: x.event_id==event_id,events)
+            events = filter(lambda x: x.event_id == event_id, events)
         if in_progress_only:
-            events = filter(lambda x: x.status not in [EiEvent.STATUS_COMPLETED, EiEvent.STATUS_CANCELED],events)
+            events = filter(
+                lambda x: x.status
+                not in [EiEvent.STATUS_COMPLETED, EiEvent.STATUS_CANCELED],
+                events,
+            )
         if started_after:
-            events = filter(lambda x: x.start_time>started_after,events)
+            events = filter(lambda x: x.start_time > started_after, events)
         if end_time_before:
             # An event's end_time can be None, indicating that it doesn't expire until Canceled.
             # If the event's end_time is None, don't apply this filter to it.
-            events = filter(lambda x: x.end_time < end_time_before if x.end_time else True,events)
+            events = filter(
+                lambda x: x.end_time < end_time_before if x.end_time else True, events
+            )
         return list(events)
 
     def add_event(self, event):
@@ -1470,8 +1618,9 @@ class OpenADRVenAgent:
         self.commit()
 
     def set_event_status(self, event, status):
-        _log.debug('Transitioning status to {} for event ID {}'.format(
-            status, event.event_id))
+        _log.debug(
+            "Transitioning status to {} for event ID {}".format(status, event.event_id)
+        )
         event.status = status
         self.commit()
 
@@ -1490,8 +1639,11 @@ class OpenADRVenAgent:
         self.commit()
 
     def set_report_status(self, report, status):
-        _log.debug('Transitioning status to {} for report request ID {}'.format(
-            status, report.report_request_id))
+        _log.debug(
+            "Transitioning status to {} for report request ID {}".format(
+                status, report.report_request_id
+            )
+        )
         report.status = status
         self.commit()
 
@@ -1502,20 +1654,29 @@ class OpenADRVenAgent:
     def get_report_for_report_request_id(self, report_request_id):
         """Return the EiReport with request ID report_request_id, or None if not found."""
         report_list = self._get_reports(
-            report_request_id=report_request_id, active_only=False)
+            report_request_id=report_request_id, active_only=False
+        )
         return report_list[0] if len(report_list) == 1 else None
 
     def get_reports_for_report_specifier_id(self, report_specifier_id):
         """Return the EiReport with request ID report_request_id, or None if not found."""
-        return self._get_reports(report_specifier_id=report_specifier_id, active_only=True)
+        return self._get_reports(
+            report_specifier_id=report_specifier_id, active_only=True
+        )
 
     def get_pending_report_request_ids(self):
         """Return a list of reportRequestIDs for each active report."""
         # OpenADR rule 329: Include all current report request IDs in the oadrPendingReports list.
         return [r.report_request_id for r in self._get_reports()]
 
-    def _get_reports(self, report_request_id=None, report_specifier_id=None, active_only=True,
-                     started_after=None, end_time_before=None):
+    def _get_reports(
+        self,
+        report_request_id=None,
+        report_specifier_id=None,
+        active_only=True,
+        started_after=None,
+        end_time_before=None,
+    ):
         """
             Return a list of EiReport.
 
@@ -1536,39 +1697,52 @@ class OpenADRVenAgent:
 
         reports = self.EiReports
         if report_request_id is not None:
-            reports = filter(lambda x:x.report_request_id == report_request_id,reports)
+            reports = filter(
+                lambda x: x.report_request_id == report_request_id, reports
+            )
         if report_specifier_id is not None:
-            reports = filter(lambda x:x.report_specifier_id == report_specifier_id,reports)
+            reports = filter(
+                lambda x: x.report_specifier_id == report_specifier_id, reports
+            )
         if active_only:
-            reports = filter(lambda x:x.status not in [EiReport.STATUS_COMPLETED, EiReport.STATUS_CANCELED],reports)
+            reports = filter(
+                lambda x: x.status
+                not in [EiReport.STATUS_COMPLETED, EiReport.STATUS_CANCELED],
+                reports,
+            )
         if started_after:
-            reports = filter(lambda x:x.start_time > started_after,reports)
+            reports = filter(lambda x: x.start_time > started_after, reports)
         if end_time_before:
             # A report's end_time can be None, indicating that it doesn't expire until Canceled.
             # If the report's end_time is None, don't apply this filter to it.
-            reports = filter(lambda x: x.end_time < end_time_before if x.end_time else True,reports)
+            reports = filter(
+                lambda x: x.end_time < end_time_before if x.end_time else True, reports
+            )
         return list(reports)
 
     def metadata_reports(self):
         """Return an EiReport instance containing telemetry metadata for each report definition in agent config."""
-        return [self.metadata_report(rpt_name) for rpt_name in self.report_parameters.keys()]
+        return [
+            self.metadata_report(rpt_name) for rpt_name in self.report_parameters.keys()
+        ]
 
     def metadata_report(self, specifier_id):
         """Return an EiReport instance for the indicated specifier_id, or None if its' not in agent config."""
         params = self.report_parameters.get(specifier_id, None)
         # No requestID, no reportRequestID
-        report = EiReport('', '', specifier_id)
-        report.name = params.get('report_name_metadata', None)
+        report = EiReport("", "", specifier_id)
+        report.name = params.get("report_name_metadata", None)
         try:
-            interval_secs = int(params.get(
-                'report_interval_secs_default', None))
+            interval_secs = int(params.get("report_interval_secs_default", None))
         except ValueError:
-            error_msg = 'Default report interval {} is not an integer number of seconds'.format(
-                default)
+            error_msg = "Default report interval {} is not an integer number of seconds".format(
+                default
+            )
             raise OpenADRInternalException(error_msg, OADR_BAD_DATA)
         report.interval_secs = interval_secs
         report.telemetry_parameters = json.dumps(
-            params.get('telemetry_parameters', None))
+            params.get("telemetry_parameters", None)
+        )
         report.report_specifier_id = specifier_id
         report.status = report.STATUS_INACTIVE
         return report
@@ -1576,8 +1750,10 @@ class OpenADRVenAgent:
     def get_new_telemetry_for_report(self, report):
         """Query for relevant telemetry that's arrived since the report was last sent to the VTN."""
         telemetry = self.EiTelemetryValuess
-        telemetry=filter(lambda x:x.report_request_id==report.report_request_id,telemetry)
-        telemetry=filter(lambda x:x.created_on > report.last_report,telemetry)
+        telemetry = filter(
+            lambda x: x.report_request_id == report.report_request_id, telemetry
+        )
+        telemetry = filter(lambda x: x.created_on > report.last_report, telemetry)
         return list(telemetry)
 
     def add_telemetry(self, telemetry):
@@ -1589,11 +1765,19 @@ class OpenADRVenAgent:
         """gevent thread for periodically deleting week-old telemetry from the database."""
         telemetry = self.EiTelemetryValuess
         total_rows = len(telemetry)
-        self.EiTelemetryValuess=list(filter(lambda x:x.created_on > get_aware_utc_now() - timedelta(days=7), telemetry))
+        self.EiTelemetryValuess = list(
+            filter(
+                lambda x: x.created_on > get_aware_utc_now() - timedelta(days=7),
+                telemetry,
+            )
+        )
         deleted_row_count = total_rows - len(self.EiTelemetryValuess)
         if deleted_row_count:
-            _log.debug('Deleting {} outdated of {} total telemetry rows in db'.format(
-                deleted_row_count, total_rows))
+            _log.debug(
+                "Deleting {} outdated of {} total telemetry rows in db".format(
+                    deleted_row_count, total_rows
+                )
+            )
         self.commit()
 
     def commit(self):
@@ -1615,8 +1799,10 @@ class OpenADRVenAgent:
         @param signed_object_lxml: (Element) SignedObject element.
         @return: (Element) Payload element.
         """
-        payload = etree_.Element("{http://openadr.org/oadr-2.0b/2012/07}oadrPayload",
-                                 nsmap=signed_object_lxml.nsmap)
+        payload = etree_.Element(
+            "{http://openadr.org/oadr-2.0b/2012/07}oadrPayload",
+            nsmap=signed_object_lxml.nsmap,
+        )
         if signature_lxml:
             payload.append(signature_lxml)
         payload.append(signed_object_lxml)
@@ -1630,18 +1816,22 @@ class OpenADRVenAgent:
         @param signed_object_xml: (xml string) A SignedObject.
         @return: (lxml) A Signature and a SignedObject.
         """
-        (KEY_FILENAME,CERT_FILENAME)=CERT_BUNDLE
+        (KEY_FILENAME, CERT_FILENAME) = CERT_BUNDLE
         signed_object_lxml = etree_.fromstring(signed_object_xml)
-        signed_object_lxml.set('Id', 'signedObject')
+        signed_object_lxml.set("Id", "signedObject")
         # Use XMLSigner to create a Signature.
         # Use "detached method": the signature lives alonside the signed object in the XML element tree.
         # Use c14n "exclusive canonicalization": the signature is independent of namespace inclusion/exclusion.
-        signer = signxml.XMLSigner(method=signxml.methods.detached,
-                                   c14n_algorithm='http://www.w3.org/2001/10/xml-exc-c14n#')
-        signature_lxml = signer.sign(signed_object_lxml,
-                                     key=open(KEY_FILENAME, 'rb').read(),
-                                     cert=open(CERT_FILENAME, 'rb').read(),
-                                     key_name='123')
+        signer = signxml.XMLSigner(
+            method=signxml.methods.detached,
+            c14n_algorithm="http://www.w3.org/2001/10/xml-exc-c14n#",
+        )
+        signature_lxml = signer.sign(
+            signed_object_lxml,
+            key=open(KEY_FILENAME, "rb").read(),
+            cert=open(CERT_FILENAME, "rb").read(),
+            key_name="123",
+        )
         # This generated Signature lacks the ReplayProtect property described in OpenADR profile spec section 10.6.3.
         return signature_lxml, signed_object_lxml
 
@@ -1652,7 +1842,9 @@ class OpenADRVenAgent:
             These endpoint definitions are used only by "PUSH" style VTN communications,
             not by responses to VEN polls.
         """
-        _log.debug("Registering Endpoints: {} [HA:NO EFFECT]".format(self.__class__.__name__))
+        _log.debug(
+            "Registering Endpoints: {} [HA:NO EFFECT]".format(self.__class__.__name__)
+        )
 
         # TODO: Implement PUSH in HA
 

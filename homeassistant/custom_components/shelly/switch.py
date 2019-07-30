@@ -23,31 +23,37 @@ import requests
 import voluptuous as vol
 
 import homeassistant.helpers.config_validation as cv
-from homeassistant.components.switch import PLATFORM_SCHEMA, SwitchDevice
-from homeassistant.const import (CONF_HOST, CONF_NAME, CONF_PASSWORD,
-                                 CONF_PATH, CONF_SWITCHES, CONF_USERNAME)
+from homeassistant.components.switch import PLATFORM_SCHEMA
+from homeassistant.components.switch import SwitchDevice
+from homeassistant.const import CONF_HOST
+from homeassistant.const import CONF_NAME
+from homeassistant.const import CONF_PASSWORD
+from homeassistant.const import CONF_PATH
+from homeassistant.const import CONF_SWITCHES
+from homeassistant.const import CONF_USERNAME
 
 _LOGGER = logging.getLogger(__name__)
 
 DEFAULT_PATH = "/relay/0"
 
-SWITCH_SCHEMA = vol.Schema({
-    vol.Required(CONF_HOST): cv.string,
-    vol.Optional(CONF_NAME): cv.string,
-    vol.Optional(CONF_PATH, default=DEFAULT_PATH): cv.string,
-    vol.Optional(CONF_USERNAME): cv.string,
-    vol.Optional(CONF_PASSWORD): cv.string,
-})
+SWITCH_SCHEMA = vol.Schema(
+    {
+        vol.Required(CONF_HOST): cv.string,
+        vol.Optional(CONF_NAME): cv.string,
+        vol.Optional(CONF_PATH, default=DEFAULT_PATH): cv.string,
+        vol.Optional(CONF_USERNAME): cv.string,
+        vol.Optional(CONF_PASSWORD): cv.string,
+    }
+)
 
-PLATFORM_SCHEMA = PLATFORM_SCHEMA.extend({
-    vol.Required(CONF_SWITCHES): vol.Schema({cv.slug: SWITCH_SCHEMA}),
-})
+PLATFORM_SCHEMA = PLATFORM_SCHEMA.extend(
+    {vol.Required(CONF_SWITCHES): vol.Schema({cv.slug: SWITCH_SCHEMA})}
+)
 
 
-async def async_setup_platform(hass, config, async_add_entities,
-                               discovery_info=None):
+async def async_setup_platform(hass, config, async_add_entities, discovery_info=None):
     """Set up Shelly Wifi switches."""
-    switches = config.get('switches', {})
+    switches = config.get("switches", {})
     devices = []
 
     for dev_name, properties in switches.items():
@@ -58,7 +64,9 @@ async def async_setup_platform(hass, config, async_add_entities,
                 properties.get(CONF_HOST, None),
                 properties.get(CONF_PATH, DEFAULT_PATH),
                 properties.get(CONF_USERNAME, None),
-                properties.get(CONF_PASSWORD)))
+                properties.get(CONF_PASSWORD),
+            )
+        )
 
     async_add_entities(devices)
 
@@ -71,7 +79,7 @@ class ShellySwitch(SwitchDevice):
         self._hass = hass
         self._name = name
         self._state = False
-        self._url = 'http://{}{}'.format(host, path)
+        self._url = "http://{}{}".format(host, path)
         if user is not None:
             self._auth = (user, passwd)
         else:
@@ -82,10 +90,11 @@ class ShellySwitch(SwitchDevice):
         _LOGGER.info("Switching to state: %s", newstate)
 
         try:
-            req = requests.get('{}?turn={}'.format(self._url, newstate),
-                               auth=self._auth, timeout=5)
-            result = req.json()['ison']
-            if newstate == 'on':
+            req = requests.get(
+                "{}?turn={}".format(self._url, newstate), auth=self._auth, timeout=5
+            )
+            result = req.json()["ison"]
+            if newstate == "on":
                 return result == True
             else:
                 return result == False
@@ -97,9 +106,8 @@ class ShellySwitch(SwitchDevice):
         _LOGGER.info("Querying state from: %s", self._url)
 
         try:
-            req = requests.get('{}'.format(self._url),
-                               auth=self._auth, timeout=5)
-            return req.json()['ison'] == True
+            req = requests.get("{}".format(self._url), auth=self._auth, timeout=5)
+            return req.json()["ison"] == True
         except requests.RequestException as error:
             _LOGGER.error(f"State query failed: {error}")
 
@@ -108,9 +116,8 @@ class ShellySwitch(SwitchDevice):
         _LOGGER.info("Querying state from: %s", self._url)
 
         try:
-            req = requests.get('{}'.format(self._url),
-                               auth=self._auth, timeout=5)
-            return req.json()['ison'] == True
+            req = requests.get("{}".format(self._url), auth=self._auth, timeout=5)
+            return req.json()["ison"] == True
         except requests.RequestException as error:
             _LOGGER.error(f"State query failed: {error}")
 
@@ -135,10 +142,10 @@ class ShellySwitch(SwitchDevice):
 
     def turn_on(self, **kwargs):
         """Turn the device on."""
-        if self._switch('on'):
+        if self._switch("on"):
             self._state = True
 
     def turn_off(self, **kwargs):
         """Turn the device off."""
-        if self._switch('off'):
+        if self._switch("off"):
             self._state = False
