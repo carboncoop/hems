@@ -1,22 +1,36 @@
 #!/bin/bash
+#
+
+# Generate UUID for new Balena device
 BALENA_UUID=`uuidgen|tr -d '-'`
 BALENA_UUID_SHORT=`echo $BALENA_UUID|cut -c1-4`
+
+# Register (create) new Balena device
 balena device register carboncoop-hems-staging --uuid $BALENA_UUID
+
+# Extract balena device short name
 BALENA_NAME=`balena device $BALENA_UUID|head -n 1|cut -c4-|tr ' ' '-'|tr A-Z a-z`
+
+# Make copy of base image for provisioning
 cp carboncoop-raspberrypi3-hems-sdcard.img tmp/$BALENA_NAME.img
-#balena config generate --device $BALENA_UUID --version $1 -a carboncoop-hems-staging --deviceType raspberrypi3 --network ethernet --appUpdatePollInterval 10 -o config.json
+
+#** This line is no longer required but has been retained to show alternative way of configuring - its disadvantage is that the BalenaOS version needs to be determined from the image or otherwise
+#** balena config generate --device $BALENA_UUID --version $BALENAOS_VERSION -a carboncoop-hems-staging --deviceType raspberrypi3 --network ethernet --appUpdatePollInterval 10 -o config.json
+
+# Provision the disk image with a config.json
 balena os configure ./tmp/$BALENA_NAME.img --device $BALENA_UUID --config config.json
 
+# Create a UUID to use for the wifi interface
 WIFI_UUID=`uuidgen`
 
-sudo losetup -P /dev/loop0 ./tmp/$BALENA_NAME.img
-sudo mount /dev/loop0p1 ./tmp/imgmnt
-
+# Create a connection profile for the wifi access point
+# ref: https://developer.gnome.org/NetworkManager/stable/nm-settings.html
 echo "[connection]
 id=balena-hotspot
 uuid=$WIFI_UUID
 type=wifi
-autoconnect=false
+autoconnect=true
+autoconnect-retries=0
 interface-name=wlan0
 permissions=
 secondaries=
@@ -47,9 +61,16 @@ addr-gen-mode=stable-privacy
 dns-search=
 method=auto">./balena-hotspot
 
+# Mount the disk image on a loopback device 
+sudo losetup -P /dev/loop0 ./tmp/$BALENA_NAME.img
+sudo mount /dev/loop0p1 ./tmp/imgmnt
+
+# Copy the Wifi AP connection profile to the disk image 
 sudo mv balena-hotspot ./tmp/imgmnt/system-connections/
 
-echo $BALENA_UUID","$BALENA_NAME","
-
+# Unmount the disk image
 sudo umount tmp/imgmnt
 sudo losetup -d /dev/loop0
+
+# Copy the image/device information to a file for use in labelling etc.
+echo $BALENA_UUID","$BALENA_NAME","
