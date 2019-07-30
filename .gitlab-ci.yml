@@ -1,7 +1,8 @@
 stages:
-    - build
+    - buildarm
     - deploy
     - buildimg
+    - buildintel
 variables:
     AWSREGION: eu-west-2
 
@@ -10,9 +11,10 @@ variables:
 #
 
 build base amd64:
-    stage: build
-    tags:
-        - aws
+    stage: buildintel
+    image: docker:latest
+    services:
+        - docker:dind
     only:
         refs:
             - dev
@@ -27,7 +29,7 @@ build base amd64:
         - docker push carboncoop/intel-nuc-alpine-hems-ha-build:${CI_COMMIT_SHORT_SHA}
 
 build base arm:
-    stage: build
+    stage: buildarm
     tags:
         - arm
     only:
@@ -61,6 +63,6 @@ build img:
     script:
         - /home/ubuntu/balena-cli/balena login --token ${BALENA_DEPLOY_API_KEY}
         - /home/ubuntu/balena-cli/balena os download raspberrypi3 -o raspberrypi3.img --version recommended #dl the latest balenaOS for rpi3
-        - /home/ubuntu/balena-cli/balena preload raspberrypi3.img -c "current" --app carboncoop-hems-staging --dont-check-arch --splash-image ./docker/ccoop_logo.png #preload application
-        - aws s3 cp raspberrypi3.img s3://opendsr-sdimg/carboncoop-raspberrypi3-hems-sdcard-${CI_COMMIT_SHORT_SHA}.img
-        - aws s3 cp s3://opendsr-sdimg/carboncoop-raspberrypi3-hems-sdcard-${CI_COMMIT_SHORT_SHA}.img s3://opendsr-sdimg/carboncoop-raspberrypi3-hems-sdcard-latest.img
+        - /home/ubuntu/balena-cli/balena preload raspberrypi3.img -c "current" --app carboncoop-hems-staging --dont-check-arch --splash-image ./provisioning/ccoop_logo.png #preload application
+        - aws s3 cp raspberrypi3.img s3://opendsr-sdimg/carboncoop-raspberrypi3-hems-sdcard.img
+        - aws s3api put-object-tagging --bucket opendsr-sdimg --key carboncoop-raspberrypi3-hems-sdcard.img --tagging "TagSet=[{Key=commitid,Value=${CI_COMMIT_SHORT_SHA}}]"

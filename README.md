@@ -28,6 +28,11 @@ There are several options for development which suit different workflows and dep
 
 Local development on laptop (run directly on your laptop)
 ---------------------------------------------------------------------------------------
+Build the base image (only needs to be done if the wheel build or non-python dependencies change):
+```
+docker-compose -f ./docker/build.alpine.yml build
+```
+Build the runtime image:
 ```
 docker-compose -f ./docker/local.yml up --build`
 ```
