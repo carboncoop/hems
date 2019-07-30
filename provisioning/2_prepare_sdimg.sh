@@ -20,6 +20,7 @@ autoconnect=false
 interface-name=wlan0
 permissions=
 secondaries=
+mdns=yes
 
 [wifi]
 band=bg
@@ -28,6 +29,7 @@ mac-address-randomization=0
 mode=ap
 seen-bssids=
 ssid=ccoop-hems-$BALENA_UUID_SHORT
+powersave=0
 
 [wifi-security]
 group=
