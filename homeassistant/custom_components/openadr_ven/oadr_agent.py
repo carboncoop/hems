@@ -264,7 +264,7 @@ class OpenADRVenAgent:
                 request_events_on_startup: ('True' or 'False') Whether to send oadrRequestEvent to the VTN on startup.
                 report_parameters:      A dictionary of definitions of reporting/telemetry parameters.
                 client_pem_bundle:  The pem bundle for the user that has been generated on the vtn. Pem bundle (private key + certificate concatenated)
-                vtn_ca_cert:  The certificate from the CA that the client certs have been signed with.
+                vtn_ca_cert:  The path of the certificate from the CA that the client certs have been signed with.
         """
         _log.debug("Configuring agent")
         self.ven_id = config.get("ven_id")

@@ -17,8 +17,9 @@ class OAdrFlowHandler(config_entries.ConfigFlow):
 
     async def async_step_user(self, user_input):
         """Handle a flow initialized by the user."""
-
         if user_input is not None:
+            # not doing anything at the moment, as config flow is a wip
+            _LOGGER.info("user input being handled %s", user_input)
             return self.async_create_entry(title="PEM Info", data=user_input)
 
         return await self._show_pem_input_form()
