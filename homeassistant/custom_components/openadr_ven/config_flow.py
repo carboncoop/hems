@@ -2,14 +2,14 @@ import logging
 
 import voluptuous as vol
 
-from .const import DOMAIN
+from . import const
 from homeassistant import config_entries
 
 _LOGGER = logging.getLogger(__name__)
 
 
-@config_entries.HANDLERS.register(DOMAIN)
-class FlowHandler(config_entries.ConfigFlow):
+@config_entries.HANDLERS.register(const.DOMAIN)
+class OAdrFlowHandler(config_entries.ConfigFlow):
     """Handle a config flow."""
 
     def __init__(self):
@@ -26,7 +26,5 @@ class FlowHandler(config_entries.ConfigFlow):
     async def _show_pem_input_form(self):
         return self.async_show_form(
             step_id="user",
-            data_schema=vol.Schema(
-                {vol.Required("vtn_ca_cert"): str, vol.Required("client_cert"): str}
-            ),
+            data_schema=vol.Schema({vol.Required(const.CLIENT_PEM_BUNDLE): str}),
         )

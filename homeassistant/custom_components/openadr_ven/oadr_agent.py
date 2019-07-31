@@ -39,9 +39,7 @@ from __future__ import print_function
 
 import json
 import logging
-import os
 import random
-import sys
 from collections import namedtuple
 from datetime import datetime as dt
 from datetime import timedelta
@@ -193,7 +191,7 @@ class OpenADRVenAgent:
         opt_in_default_decision,
         request_events_on_startup,
         report_parameters,
-        client_cert,
+        client_pem_bundle,
         vtn_ca_cert,
         **kwargs
     ):
@@ -210,7 +208,7 @@ class OpenADRVenAgent:
         self.opt_in_default_decision = "optIn"
         self.request_events_on_startup = None
         self.report_parameters = {}
-        self.client_cert = ""
+        self.client_pem_bundle = ""
         self.vtn_ca_cert = ""
         self.default_config = {
             "ven_id": ven_id,
@@ -225,7 +223,7 @@ class OpenADRVenAgent:
             "opt_in_default_decision": opt_in_default_decision,
             "request_events_on_startup": request_events_on_startup,
             "report_parameters": report_parameters,
-            "client_cert": client_cert,
+            "client_pem_bundle": client_pem_bundle,
             "vtn_ca_cert": vtn_ca_cert,
         }
         self.initialize_config(self.default_config)
@@ -265,6 +263,8 @@ class OpenADRVenAgent:
                 opt_in_default_decision: ('True' or 'False') What optIn/optOut choice to make by default.
                 request_events_on_startup: ('True' or 'False') Whether to send oadrRequestEvent to the VTN on startup.
                 report_parameters:      A dictionary of definitions of reporting/telemetry parameters.
+                client_pem_bundle:  The pem bundle for the user that has been generated on the vtn. Pem bundle (private key + certificate concatenated)
+                vtn_ca_cert:  The certificate from the CA that the client certs have been signed with.
         """
         _log.debug("Configuring agent")
         self.ven_id = config.get("ven_id")
@@ -287,7 +287,7 @@ class OpenADRVenAgent:
             config.get("request_events_on_startup") == "True"
         )
         self.report_parameters = config.get("report_parameters")
-        self.client_cert = config.get("client_cert")
+        self.client_pem_bundle = config.get("client_pem_bundle")
         self.vtn_ca_cert = config.get("vtn_ca_cert")
 
         try:
@@ -1415,7 +1415,7 @@ class OpenADRVenAgent:
             _log.debug("Posting VEN request to {}".format(endpoint))
             response = requests.post(
                 endpoint,
-                cert=self.client_cert,
+                cert=self.client_pem_bundle,
                 data=payload_xml,
                 headers={
                     # "Host": endpoint,

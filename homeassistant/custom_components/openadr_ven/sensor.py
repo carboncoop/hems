@@ -1,44 +1,19 @@
 import logging
 
-from .const import CLIENT_CERT
-from .const import CONF_APP_KEY
-from .const import DATA_CLIENT
-from .const import DOMAIN
-from .const import LOG_XML
-from .const import OPT_IN_DEFAULT_DECISION
-from .const import OPT_IN_TIMEOUT_SECS
-from .const import POLL_INTERVAL_SECS
-from .const import REPORT_PARAMETERS
-from .const import REQUEST_EVENTS_ON_STARTUP
-from .const import SECURITY_LEVEL
-from .const import SEND_REG
-from .const import VTN_ADDRESS
-from .const import VTN_CA_CERT
-from .const import VTN_ID
+from . import const
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers.entity import Entity
-from homeassistant.helpers.typing import ConfigType
 from homeassistant.helpers.typing import HomeAssistantType
 
 _LOGGER = logging.getLogger(__name__)
-
-
-# def setup_platform(hass, config, add_entities, discovery_info=None):
-#     dom_data = hass.data.get(DOMAIN)
-#     oadr_client = dom_data.get(DATA_CLIENT)
-#     if oadr_client:
-#         add_entities([VENConnectedSensor(hass, oadr_client,)])
-
-# async def async_setup(hass, config):
-#     pass
 
 
 async def async_setup_entry(
     hass: HomeAssistantType, entry: ConfigEntry, async_add_devices
 ) -> bool:
     _LOGGER.info("in the sensor plat form async setup entry")
-    dom_data = hass.data.get(DOMAIN)
-    oadr_client = dom_data.get(DATA_CLIENT)
+    dom_data = hass.data.get(const.DOMAIN)
+    oadr_client = dom_data.get(const.DATA_CLIENT)
     oadr_client.main_process_loop()
 
     if oadr_client:
@@ -68,14 +43,14 @@ class VENConnectedSensor(Entity):
         return self._attributes
 
     def update(self):
-        _LOGGER.info(f"client: {self._client}")
+        _LOGGER.info("client: %s", self._client)
         self._client.send_oadr_poll()
         active_events = self._client.active_events()
 
         self._state = self._client.ven_online
         events = {}
-        _LOGGER.info(f"Active Events:")
+        _LOGGER.info("Active Events:")
         for event in active_events:
-            _LOGGER.info(f"{str(event)}")
+            _LOGGER.info(str(event))
             events[event.event_id] = str(event)
         self._attributes = {"active events": events}

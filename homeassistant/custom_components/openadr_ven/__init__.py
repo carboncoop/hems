@@ -7,9 +7,7 @@ from custom_components import balena
 from . import const
 from .oadr_agent import OpenADRVenAgent
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.config_entries import SOURCE_IMPORT
 from homeassistant.helpers import config_validation as cv
-from homeassistant.helpers.typing import ConfigType
 from homeassistant.helpers.typing import HomeAssistantType
 
 _LOGGER = logging.getLogger(__name__)
@@ -28,7 +26,7 @@ CONFIG_SCHEMA = vol.Schema(
                 vol.Required(const.OPT_IN_DEFAULT_DECISION): cv.string,
                 vol.Required(const.REQUEST_EVENTS_ON_STARTUP): cv.string,
                 vol.Required(const.REPORT_PARAMETERS): cv.string,
-                vol.Required(const.CLIENT_CERT): cv.string,
+                vol.Required(const.CLIENT_PEM_BUNDLE): cv.string,
                 vol.Required(const.CONF_APP_KEY): cv.string,
                 vol.Required(const.VTN_CA_CERT): cv.string,
             }
@@ -75,11 +73,8 @@ async def async_setup_entry(hass: HomeAssistantType, entry: ConfigEntry) -> bool
     request_events_on_startup = ven_config.get(const.REQUEST_EVENTS_ON_STARTUP)
     report_parameters = ven_config.get(const.REPORT_PARAMETERS)
 
-    client_cert = entry.data["client_cert"]
-    vtn_ca_cert = entry.data["vtn_ca_cert"]
-
-    _LOGGER.info(f"client cert: {entry.data['client_cert']}")
-    _LOGGER.info(f"vtn ca cert: {entry.data['vtn_ca_cert']}")
+    client_pem_bundle = ven_config.get(const.CLIENT_PEM_BUNDLE)
+    vtn_ca_cert = ven_config.get(const.VTN_CA_CERT)
 
     client = OpenADRVenAgent(
         ven_id,
@@ -94,7 +89,7 @@ async def async_setup_entry(hass: HomeAssistantType, entry: ConfigEntry) -> bool
         opt_in_default_decision,
         request_events_on_startup,
         report_parameters,
-        client_cert,
+        client_pem_bundle,
         vtn_ca_cert,
     )
     hass.data[const.DOMAIN][const.DATA_CLIENT] = client
