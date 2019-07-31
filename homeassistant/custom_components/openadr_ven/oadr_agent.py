@@ -1415,6 +1415,7 @@ class OpenADRVenAgent:
             _log.debug("Posting VEN request to {}".format(endpoint))
             response = requests.post(
                 endpoint,
+                cert=self.client_cert,
                 data=payload_xml,
                 headers={
                     # "Host": endpoint,
