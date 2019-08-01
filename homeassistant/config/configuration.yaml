@@ -56,7 +56,6 @@ balena:
 openadr_ven:
     vtn_id: "ccoopvtn01"
     vtn_address: "https://openadr-staging.carbon.coop"
-    send_registration: "False"
     security_level: "standard"
     poll_interval_secs: 15
     log_xml: "True"
@@ -65,8 +64,9 @@ openadr_ven:
     request_events_on_startup: "False"
     report_parameters: None
     client_pem_bundle: "/carboncoop-hems-shared-data/client.pem"
-    vtn_ca_cert: "/carboncoop-hems-shared-data/ca.crt"
+    vtn_ca_cert_filepath: "/carboncoop-hems-shared-data/ca.crt"
     app_key: "asldkjaosidj"
+    vtn_ca_cert_url: "https://openadr-staging.carbon.coop/api/ca/certificate"
 
 
 switch:

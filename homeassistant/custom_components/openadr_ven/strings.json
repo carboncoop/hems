@@ -3,11 +3,14 @@
         "title": "OpenADR VEN",
         "step": {
             "user": {
-                "title": "OpenADR PEM Bundle",
+                "title": "Work In Progress",
                 "data": {
-                    "client_cert": "Client PEM Bundle"
+                    "client_cert": "WIP"
                 }
             }
+        },
+        "abort": {
+            "problem_getting_CA_cert": "There was a problem getting the CA cert"
         }
     }
 }
