@@ -1,4 +1,5 @@
 import logging
+from datetime import timedelta
 
 from . import const
 from homeassistant.config_entries import ConfigEntry
@@ -6,6 +7,8 @@ from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.typing import HomeAssistantType
 
 _LOGGER = logging.getLogger(__name__)
+
+SCAN_INTERVAL = timedelta(seconds=1000)
 
 
 async def async_setup_entry(

@@ -3,14 +3,15 @@
         "title": "OpenADR VEN",
         "step": {
             "user": {
-                "title": "Work In Progress",
+                "title": "Input your Installation Shortcode",
                 "data": {
-                    "client_cert": "WIP"
+                    "installation_shortcode": "Installation Shortcode"
                 }
             }
         },
         "abort": {
-            "problem_getting_CA_cert": "There was a problem getting the CA cert"
+            "problem_getting_CA_cert": "There was a problem getting the CA cert",
+            "problem_getting_client_pem": "There was a problem getting the client pem bundle"
         }
     }
 }

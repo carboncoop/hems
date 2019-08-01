@@ -179,52 +179,38 @@ class OpenADRVenAgent:
 
     def __init__(
         self,
-        ven_id,
-        ven_name,
-        vtn_id,
-        vtn_address,
-        send_registration,
-        security_level,
-        poll_interval_secs,
-        log_xml,
-        opt_in_timeout_secs,
-        opt_in_default_decision,
-        request_events_on_startup,
+        ven_id: str,
+        vtn_id: str,
+        vtn_address: str,
+        poll_interval_secs: int,
+        opt_in_timeout_secs: int,
         report_parameters,
-        client_pem_bundle,
-        vtn_ca_cert,
+        client_pem_bundle: "a file path",
+        vtn_ca_cert: "a file path",
+        ven_name="",
+        send_registration: bool = False,
+        request_events_on_startup: bool = True,
+        security_level="standard",
+        log_xml: bool = False,
+        opt_in_default_decision="optIn",
         **kwargs
     ):
 
-        self.ven_id = None
-        self.ven_name = None
-        self.vtn_id = None
-        self.vtn_address = None
-        self.send_registration = False
-        self.security_level = None
-        self.poll_interval_secs = None
-        self.log_xml = True
-        self.opt_in_timeout_secs = None
-        self.opt_in_default_decision = "optIn"
-        self.request_events_on_startup = None
-        self.report_parameters = {}
-        self.client_pem_bundle = ""
-        self.vtn_ca_cert = ""
         self.default_config = {
             "ven_id": ven_id,
-            "ven_name": ven_name,
             "vtn_id": vtn_id,
             "vtn_address": vtn_address,
-            "send_registration": send_registration,
-            "security_level": security_level,
             "poll_interval_secs": poll_interval_secs,
-            "log_xml": log_xml,
             "opt_in_timeout_secs": opt_in_timeout_secs,
-            "opt_in_default_decision": opt_in_default_decision,
             "request_events_on_startup": request_events_on_startup,
             "report_parameters": report_parameters,
             "client_pem_bundle": client_pem_bundle,
             "vtn_ca_cert": vtn_ca_cert,
+            "ven_name": ven_name,
+            "send_registration": send_registration,
+            "security_level": security_level,
+            "log_xml": log_xml,
+            "opt_in_default_decision": opt_in_default_decision,
         }
         self.initialize_config(self.default_config)
 
@@ -271,9 +257,9 @@ class OpenADRVenAgent:
         self.ven_name = config.get("ven_name")
         self.vtn_id = config.get("vtn_id")
         self.vtn_address = config.get("vtn_address")
-        self.send_registration = config.get("send_registration") == "True"
+        self.send_registration = config.get("send_registration")
         self.security_level = config.get("security_level")
-        self.log_xml = config.get("log_xml") != "False"
+        self.log_xml = config.get("log_xml")
         opt_in_timeout = config.get("opt_in_timeout_secs")
         self.opt_in_timeout_secs = int(
             opt_in_timeout if opt_in_timeout else DEFAULT_OPT_IN_TIMEOUT_SECS
@@ -283,9 +269,7 @@ class OpenADRVenAgent:
         self.poll_interval_secs = int(
             loop_frequency if loop_frequency else PROCESS_LOOP_FREQUENCY_SECS
         )
-        self.request_events_on_startup = (
-            config.get("request_events_on_startup") == "True"
-        )
+        self.request_events_on_startup = config.get("request_events_on_startup")
         self.report_parameters = config.get("report_parameters")
         self.client_pem_bundle = config.get("client_pem_bundle")
         self.vtn_ca_cert = config.get("vtn_ca_cert")
@@ -324,17 +308,10 @@ class OpenADRVenAgent:
         """The agent has started. Perform initialization and spawn the main process loop."""
         _log.debug("Starting agent")
 
-        self.register_endpoints()
-
         if self.send_registration:
             # VEN registration with the VTN server.
             # Register the VEN, obtaining the VEN ID. This is a one-time action.
             self.send_oadr_create_party_registration()
-        else:
-            # Schedule an hourly database-cleanup task.
-            # self.core.periodic(60 * 60, self.telemetry_cleanup)
-            # TODO: Implement this in HASS
-            pass
 
             # Populate the caches with all of the database's events and reports that are active.
             for event in self._get_events():
@@ -357,10 +334,6 @@ class OpenADRVenAgent:
                     self.send_oadr_register_report()
             except Exception as err:
                 _log.error("Error in agent startup: {}".format(err), exc_info=True)
-
-            # EXIT STARTUP
-
-            # self.core.periodic(PROCESS_LOOP_FREQUENCY_SECS, self.main_process_loop)
 
     def main_process_loop(self):
         """
@@ -1219,6 +1192,8 @@ class OpenADRVenAgent:
     def send_oadr_create_party_registration(self):
         """Send oadrCreatePartyRegistration to the VTN."""
         _log.debug("VEN: oadrCreatePartyRegistration")
+        if self.ven_name == "":
+            raise OpenADRException("You need a ven_name to register")
         self.oadr_current_service = EIREGISTERPARTY
         send_signature = self.security_level == "high"
         # OADR rule 404: If the VEN hasn't registered before, venID and registrationID should be empty.
@@ -1835,21 +1810,6 @@ class OpenADRVenAgent:
         )
         # This generated Signature lacks the ReplayProtect property described in OpenADR profile spec section 10.6.3.
         return signature_lxml, signed_object_lxml
-
-    def register_endpoints(self):
-        """
-            Register each endpoint URL and its callback.
-
-            These endpoint definitions are used only by "PUSH" style VTN communications,
-            not by responses to VEN polls.
-        """
-        _log.debug(
-            "Registering Endpoints: {} [HA:NO EFFECT]".format(self.__class__.__name__)
-        )
-
-        # TODO: Implement PUSH in HA
-
-        return
 
     def json_object(self, obj):
         """Ensure that an object is valid JSON by dumping it with json_converter and then reloading it."""

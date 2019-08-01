@@ -24,7 +24,6 @@ CONFIG_SCHEMA = vol.Schema(
                 vol.Required(const.REQUEST_EVENTS_ON_STARTUP): cv.string,
                 vol.Required(const.REPORT_PARAMETERS): cv.string,
                 vol.Required(const.CLIENT_PEM_BUNDLE): cv.string,
-                vol.Required(const.CONF_APP_KEY): cv.string,
                 vol.Required(const.VTN_CA_CERT_FILEPATH): cv.string,
                 vol.Required(const.VTN_CA_CERT_URL): cv.string,
             }
@@ -43,7 +42,6 @@ async def async_setup(hass: HomeAssistantType, config: ConfigEntry) -> bool:
     if const.DOMAIN not in config:
         return True
 
-    _LOGGER.info(config)
     # Store config for use during entry setup:
     hass.data[const.DOMAIN][const.DATA_CONFIG] = config
 
