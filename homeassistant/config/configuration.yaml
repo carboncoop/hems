@@ -73,7 +73,7 @@ switch:
     switches:
       immersion_heater:
         name: "Immersion Heater"
-        host: 192.168.1.13
+        host: 192.168.1.98
 
 mqtt:
     broker: mosquitto

@@ -12,7 +12,7 @@ from homeassistant.helpers.typing import HomeAssistantType
 
 _LOGGER = logging.getLogger(__name__)
 
-SCAN_INTERVAL = timedelta(minutes=0.5)
+SCAN_INTERVAL = timedelta(seconds=15)
 
 
 async def async_setup_entry(
@@ -46,7 +46,7 @@ async def async_setup_entry(
 class VENConnectedSensor(BinarySensorDevice):
     def __init__(self, hass, client):
         self._name = "Binary VEN Sensor"
-        self._state = None
+        self._state = False
         self._client = client
         self.last_poll = None
         self._attributes = {}
@@ -60,7 +60,7 @@ class VENConnectedSensor(BinarySensorDevice):
     def is_on(self):
         """Return true if an event is in progress"""
 
-        return self._client.event_in_progress()
+        return self._state
 
     @property
     def device_state_attributes(self):
@@ -72,6 +72,7 @@ class VENConnectedSensor(BinarySensorDevice):
         active_events = self._client.active_events()
         events = {}
         _LOGGER.info("Active Events:")
+        self._state = self._client.event_in_progress()
         for event in active_events:
             _LOGGER.info(str(event))
             events[event.event_id] = event.as_json_compatible_object()

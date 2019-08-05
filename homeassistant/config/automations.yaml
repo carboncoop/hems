@@ -1,1 +1,9 @@
+- alias: 'turn off shelly if oadr event in progress'
+  trigger:
+    platform: state
+    entity_id: binary_sensor.binary_ven_sensor
+    to: 'on'
+  action:
+    service: homeassistant.turn_off
+    entity_id: switch.immersion_heater
 

@@ -1551,6 +1551,7 @@ class OpenADRVenAgent:
         Is an event in progress?
         @returns bool: True if an event in progress
         """
+        # _log.info("bool self live events: %s", bool(self.live_events()))
         return bool(self.live_events())
 
     def get_event_for_id(self, event_id):
