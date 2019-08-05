@@ -58,11 +58,11 @@ openadr_ven:
     vtn_address: "https://openadr-staging.carbon.coop"
     security_level: "standard"
     poll_interval_secs: 15
-    log_xml: True
+    log_xml: False
     opt_in_timeout_secs: 3
     opt_in_default_decision: "optIn"
-    request_events_on_startup: False
-    report_parameters: None
+    request_events_on_startup: True
+    report_parameters: {}
     client_pem_bundle: "/carboncoop-hems-shared-data/client.pem"
     vtn_ca_cert_filepath: "/carboncoop-hems-shared-data/ca.crt"
     vtn_ca_cert_url: "https://openadr-staging.carbon.coop/api/ca/certificate"

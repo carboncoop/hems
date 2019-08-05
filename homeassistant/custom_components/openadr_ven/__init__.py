@@ -18,11 +18,11 @@ CONFIG_SCHEMA = vol.Schema(
                 vol.Required(const.VTN_ADDRESS): cv.string,
                 vol.Required(const.SECURITY_LEVEL): cv.string,
                 vol.Required(const.POLL_INTERVAL_SECS): int,
-                vol.Required(const.LOG_XML): cv.string,
+                vol.Required(const.LOG_XML): bool,
                 vol.Required(const.OPT_IN_TIMEOUT_SECS): int,
                 vol.Required(const.OPT_IN_DEFAULT_DECISION): cv.string,
-                vol.Required(const.REQUEST_EVENTS_ON_STARTUP): cv.string,
-                vol.Required(const.REPORT_PARAMETERS): cv.string,
+                vol.Required(const.REQUEST_EVENTS_ON_STARTUP): bool,
+                vol.Required(const.REPORT_PARAMETERS): dict,
                 vol.Required(const.CLIENT_PEM_BUNDLE): cv.string,
                 vol.Required(const.VTN_CA_CERT_FILEPATH): cv.string,
                 vol.Required(const.VTN_CA_CERT_URL): cv.string,
@@ -53,7 +53,10 @@ async def async_setup(hass: HomeAssistantType, config: ConfigEntry) -> bool:
 async def async_setup_entry(hass: HomeAssistantType, entry: ConfigEntry) -> bool:
     """Setup a VEN from a config flow entry"""
 
-    hass.async_add_job(hass.config_entries.async_forward_entry_setup(entry, "sensor"))
+    hass.async_add_job(
+        hass.config_entries.async_forward_entry_setup(entry, "binary_sensor")
+    )
+
     # Return boolean to indicate that initialization was successful.
     _LOGGER.info("OpenADR VEN entry setup complete")
     return True

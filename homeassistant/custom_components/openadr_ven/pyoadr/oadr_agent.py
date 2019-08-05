@@ -41,7 +41,7 @@ import json
 import logging
 import random
 from collections import namedtuple
-from datetime import datetime as dt
+from datetime import datetime
 from datetime import timedelta
 from io import StringIO
 
@@ -184,9 +184,9 @@ class OpenADRVenAgent:
         vtn_address: str,
         poll_interval_secs: int,
         opt_in_timeout_secs: int,
-        report_parameters,
         client_pem_bundle: "a file path",
         vtn_ca_cert: "a file path",
+        report_parameters={},
         ven_name="",
         send_registration: bool = False,
         request_events_on_startup: bool = True,
@@ -203,9 +203,9 @@ class OpenADRVenAgent:
             "poll_interval_secs": poll_interval_secs,
             "opt_in_timeout_secs": opt_in_timeout_secs,
             "request_events_on_startup": request_events_on_startup,
-            "report_parameters": report_parameters,
             "client_pem_bundle": client_pem_bundle,
             "vtn_ca_cert": vtn_ca_cert,
+            "report_parameters": report_parameters,
             "ven_name": ven_name,
             "send_registration": send_registration,
             "security_level": security_level,
@@ -304,7 +304,7 @@ class OpenADRVenAgent:
         )
         _log.info("\treport parameters = {}".format(self.report_parameters))
 
-    def onstart_method(self, sender):
+    def onstart_method(self):
         """The agent has started. Perform initialization and spawn the main process loop."""
         _log.debug("Starting agent")
 
@@ -313,27 +313,27 @@ class OpenADRVenAgent:
             # Register the VEN, obtaining the VEN ID. This is a one-time action.
             self.send_oadr_create_party_registration()
 
-            # Populate the caches with all of the database's events and reports that are active.
-            for event in self._get_events():
-                _log.debug("Re-caching event with ID {}".format(event.event_id))
-                self._active_events[event.event_id] = event
-            for report in self._get_reports():
-                _log.debug(
-                    "Re-caching report with ID {}".format(report.report_request_id)
-                )
-                self._active_reports[report.report_request_id] = report
+        # Populate the caches with all of the database's events and reports that are active.
+        for event in self._get_events():
+            _log.debug("Re-caching event with ID {}".format(event.event_id))
+            self._active_events[event.event_id] = event
+        for report in self._get_reports():
+            _log.debug("Re-caching report with ID {}".format(report.report_request_id))
+            self._active_reports[report.report_request_id] = report
 
-            try:
-                if self.request_events_on_startup:
-                    # After a restart, the VEN asks the VTN for the status of all current events.
-                    # When this is sent to the EPRI VTN server, it returns a 500 and logs a "method missing" traceback.
-                    self.send_oadr_request_event()
+        try:
+            if self.request_events_on_startup:
+                # After a restart, the VEN asks the VTN for the status of all current events.
+                # When this is sent to the EPRI VTN server, it returns a 500 and logs a "method missing" traceback.
+                self.send_oadr_request_event()
 
-                if USE_REPORTS:
-                    # Send an initial report-registration request to the VTN.
-                    self.send_oadr_register_report()
-            except Exception as err:
-                _log.error("Error in agent startup: {}".format(err), exc_info=True)
+            if USE_REPORTS:
+                # Send an initial report-registration request to the VTN.
+                self.send_oadr_register_report()
+        except Exception as err:
+            _log.error("Error in agent startup: {}".format(err), exc_info=True)
+
+        self.main_process_loop()
 
     def main_process_loop(self):
         """
@@ -350,8 +350,7 @@ class OpenADRVenAgent:
                     Transition report state when appropriate.
                     Expire reports that have become completed or canceled.
 
-            This is intended to be a long-running gevent greenlet -- it should never crash.
-            If exceptions occur, they are logged, but no process failure occurs.
+        This method should be called by your update method every clock tick
         """
         try:
             # If it's been poll_interval_secs since the last poll request, issue a new one.
@@ -1534,8 +1533,25 @@ class OpenADRVenAgent:
     # ***************** Database Requests ********************
 
     def active_events(self):
-        """Return a list of events that are neither COMPLETED nor CANCELED."""
+        """Return a list of events that are neither COMPLETED nor CANCELED.
+           These events can be upcoming or active.
+        """
         return self._get_events()
+
+    def live_events(self):
+        """Return a list of events that are currently in progress - status is active.
+        """
+        events = self.EiEvents
+
+        events = filter(lambda x: x.status in [EiEvent.STATUS_ACTIVE], events)
+        return list(events)
+
+    def event_in_progress(self) -> bool:
+        """
+        Is an event in progress?
+        @returns bool: True if an event in progress
+        """
+        return bool(self.live_events())
 
     def get_event_for_id(self, event_id):
         """Return the event with ID event_id, or None if not found."""
@@ -1820,5 +1836,5 @@ class OpenADRVenAgent:
     @staticmethod
     def json_converter(object_to_dump):
         """When calling json.dumps, convert datetime instances to strings."""
-        if isinstance(object_to_dump, dt):
+        if isinstance(object_to_dump, datetime):
             return object_to_dump.__str__()
