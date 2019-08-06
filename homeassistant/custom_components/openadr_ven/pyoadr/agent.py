@@ -63,8 +63,6 @@ from .utils import get_aware_utc_now
 
 _LOGGER = logging.getLogger(__name__)
 
-__version__ = "1.0"
-
 ENDPOINT_BASE = "/OpenADR2/Simple/2.0b/"
 EIEVENT = ENDPOINT_BASE + "EiEvent"
 EIREPORT = ENDPOINT_BASE + "EiReport"
