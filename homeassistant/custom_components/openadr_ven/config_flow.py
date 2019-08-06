@@ -20,11 +20,7 @@ class OAdrFlowHandler(config_entries.ConfigFlow):
         config = self.hass.data[const.DOMAIN][const.DATA_CONFIG]
         ven_config = config.get(const.DOMAIN)
         try:
-            # TODO: remove the cert from this call, it won't be needed soon.
-            ca_response = requests.get(
-                url=ven_config.get(const.VTN_CA_CERT_URL),
-                cert=ven_config.get(const.CLIENT_PEM_BUNDLE),
-            )
+            ca_response = requests.get(url=ven_config.get(const.VTN_CA_CERT_URL))
             ca_response.raise_for_status()
         except requests.HTTPError as error:
             _LOGGER.info(error.response.text)

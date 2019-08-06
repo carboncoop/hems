@@ -72,7 +72,7 @@ class VENConnectedSensor(BinarySensorDevice):
         active_events = self._client.active_events()
         events = {}
         _LOGGER.info("Active Events:")
-        self._state = self._client.event_in_progress()
+        self._state = self._client.is_event_in_progress()
         for event in active_events:
             _LOGGER.info(str(event))
             events[event.event_id] = event.as_json_compatible_object()

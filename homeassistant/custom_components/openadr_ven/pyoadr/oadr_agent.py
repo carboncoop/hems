@@ -1532,13 +1532,13 @@ class OpenADRVenAgent:
 
     # ***************** Database Requests ********************
 
-    def active_events(self):
+    def active_events(self) -> list:
         """Return a list of events that are neither COMPLETED nor CANCELED.
            These events can be upcoming or active.
         """
         return self._get_events()
 
-    def live_events(self):
+    def live_events(self) -> list:
         """Return a list of events that are currently in progress - status is active.
         """
         events = self.EiEvents
@@ -1546,12 +1546,11 @@ class OpenADRVenAgent:
         events = filter(lambda x: x.status in [EiEvent.STATUS_ACTIVE], events)
         return list(events)
 
-    def event_in_progress(self) -> bool:
+    def is_event_in_progress(self) -> bool:
         """
         Is an event in progress?
         @returns bool: True if an event in progress
         """
-        # _log.info("bool self live events: %s", bool(self.live_events()))
         return bool(self.live_events())
 
     def get_event_for_id(self, event_id):

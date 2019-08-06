@@ -65,7 +65,7 @@ openadr_ven:
     report_parameters: {}
     client_pem_bundle: "/carboncoop-hems-shared-data/client.pem"
     vtn_ca_cert_filepath: "/carboncoop-hems-shared-data/ca.crt"
-    vtn_ca_cert_url: "https://openadr-staging.carbon.coop/api/ca/certificate"
+    vtn_ca_cert_url: "http://openadr-staging.carbon.coop/api/ca/certificate"
 
 
 switch:
