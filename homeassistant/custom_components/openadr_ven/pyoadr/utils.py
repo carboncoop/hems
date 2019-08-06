@@ -43,9 +43,10 @@
 """VOLTTRON platform™ agent helper classes/functions."""
 import logging
 from datetime import datetime
+
 import pytz
 
-_log = logging.getLogger(__name__)
+_LOGGER = logging.getLogger(__name__)
 
 
 def format_timestamp(time_stamp):

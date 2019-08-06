@@ -38,17 +38,14 @@
 import json
 import logging
 import random
-import time
 from datetime import timedelta
 
 import isodate
 
-from .oadr_common import *
-from .oadr_exceptions import OpenADRException
-from .oadr_exceptions import OpenADRInterfaceException
-from .oadr_exceptions import OpenADRInternalException
+from . import exceptions
+from . import response_codes
 
-_log = logging.getLogger(__name__)
+_LOGGER = logging.getLogger(__name__)
 
 
 class OadrExtractor(object):
@@ -60,7 +57,9 @@ class OadrExtractor(object):
     def extract_request_id(self):
         request_id = self.request.requestID
         if request_id is None:
-            raise OpenADRInterfaceException("Missing requestID", OADR_BAD_DATA)
+            raise exceptions.OpenADRInterfaceException(
+                "Missing requestID", response_codes.OADR_BAD_DATA
+            )
         return request_id
 
     @staticmethod
@@ -74,7 +73,9 @@ class OadrExtractor(object):
             error_msg = "Missing/Invalid interval properties.dtstart.date_time: {} {}".format(
                 start_time, err
             )
-            raise OpenADRInterfaceException(error_msg, OADR_BAD_DATA)
+            raise exceptions.OpenADRInterfaceException(
+                error_msg, response_codes.OADR_BAD_DATA
+            )
 
         try:
             duration = interval.properties.duration.duration
@@ -83,7 +84,9 @@ class OadrExtractor(object):
             error_msg = "Missing/Invalid interval properties.duration.duration: {} {}".format(
                 duration, err
             )
-            raise OpenADRInterfaceException(error_msg, OADR_BAD_DATA)
+            raise exceptions.OpenADRInterfaceException(
+                error_msg, response_codes.OADR_BAD_DATA
+            )
 
         # An interval with 0 duration has no defined endTime and remains active until canceled.
         end_time = (
@@ -119,14 +122,16 @@ class OadrEventExtractor(OadrExtractor):
         # OADR rule 13: Status value must be a valid type, appropriate for the event's period.
         self.event.status = event_descriptor.eventStatus
         if self.event.status not in self.event.STATUS_VALUES:
-            raise OpenADRInterfaceException(
-                "Missing or invalid eventDescriptor.eventStatus", OADR_BAD_DATA
+            raise exceptions.OpenADRInterfaceException(
+                "Missing or invalid eventDescriptor.eventStatus",
+                response_codes.OADR_BAD_DATA,
             )
 
         self.event.modification_number = event_descriptor.modificationNumber
         if self.event.modification_number is None:
-            raise OpenADRInterfaceException(
-                "Missing eventDescriptor.modificationNumber", OADR_BAD_DATA
+            raise exceptions.OpenADRInterfaceException(
+                "Missing eventDescriptor.modificationNumber",
+                response_codes.OADR_BAD_DATA,
             )
 
         not_used = event_descriptor.modificationReason
@@ -142,20 +147,21 @@ class OadrEventExtractor(OadrExtractor):
         test_flag = event_descriptor.testEvent
         if test_flag:
             self.event.test_event = test_flag
-        not_used = event_descriptor.vtnComment
+        not_used = event_descriptor.vtnComment  # noqa
 
     def extract_active_period(self):
         """Validate eiActivePeriod data in the received eiEvent."""
         active_period = self.ei_event.eiActivePeriod
         if active_period is None:
-            raise OpenADRInterfaceException(
-                "Missing eiEvent.eiActivePeriod", OADR_BAD_DATA
+            raise exceptions.OpenADRInterfaceException(
+                "Missing eiEvent.eiActivePeriod", response_codes.OADR_BAD_DATA
             )
 
         properties = active_period.properties
         if properties is None:
-            raise OpenADRInterfaceException(
-                "Missing eiEvent.eiActivePeriod.properties", OADR_BAD_DATA
+            raise exceptions.OpenADRInterfaceException(
+                "Missing eiEvent.eiActivePeriod.properties",
+                response_codes.OADR_BAD_DATA,
             )
 
         try:
@@ -166,7 +172,9 @@ class OadrEventExtractor(OadrExtractor):
             error_msg = "Missing/Invalid properties.dtstart.date_time: {} {}".format(
                 properties.dtstart.date_time, err
             )
-            raise OpenADRInterfaceException(error_msg, OADR_BAD_DATA)
+            raise exceptions.OpenADRInterfaceException(
+                error_msg, response_codes.OADR_BAD_DATA
+            )
 
         try:
             self.event.duration = properties.duration.duration
@@ -175,7 +183,9 @@ class OadrEventExtractor(OadrExtractor):
             error_msg = "Missing/Invalid properties.duration.duration: {} {}".format(
                 properties.duration.duration, err
             )
-            raise OpenADRInterfaceException(error_msg, OADR_BAD_DATA)
+            raise exceptions.OpenADRInterfaceException(
+                error_msg, response_codes.OADR_BAD_DATA
+            )
 
         active_period_props = active_period.properties
 
@@ -195,7 +205,9 @@ class OadrEventExtractor(OadrExtractor):
                 error_msg = "Invalid activePeriod tolerance.tolerate.startafter: {}".format(
                     err
                 )
-                raise OpenADRInterfaceException(error_msg, OADR_BAD_DATA)
+                raise exceptions.OpenADRInterfaceException(
+                    error_msg, response_codes.OADR_BAD_DATA
+                )
         else:
             self.event.start_time = self.event.dtstart
 
@@ -209,8 +221,9 @@ class OadrEventExtractor(OadrExtractor):
         notification = active_period_props.x_eiNotification
         if notification is None:
             # OADR rule 105: eiNotification is required as an element of activePeriod.
-            raise OpenADRInterfaceException(
-                "Missing eiActivePeriod.properties.eiNotification", OADR_BAD_DATA
+            raise exceptions.OpenADRInterfaceException(
+                "Missing eiActivePeriod.properties.eiNotification",
+                response_codes.OADR_BAD_DATA,
             )
 
         not_used = notification.duration
@@ -220,17 +233,17 @@ class OadrEventExtractor(OadrExtractor):
             not_used = ramp_up.duration
         recovery = active_period_props.x_eiRecovery
         if recovery is not None:
-            not_used = recovery.duration
+            not_used = recovery.duration  # noqa
 
     def extract_signals(self):
         """Extract eiEventSignals from the received eiEvent, populating the temporary EiEvent."""
         if not self.ei_event.eiEventSignals:
-            raise OpenADRInterfaceException(
-                "At least one event signal is required.", OADR_BAD_SIGNAL
+            raise exceptions.OpenADRInterfaceException(
+                "At least one event signal is required.", response_codes.OADR_BAD_SIGNAL
             )
         if not self.ei_event.eiEventSignals.eiEventSignal:
-            raise OpenADRInterfaceException(
-                "At least one event signal is required.", OADR_BAD_SIGNAL
+            raise exceptions.OpenADRInterfaceException(
+                "At least one event signal is required.", response_codes.OADR_BAD_SIGNAL
             )
         signals_dict = {
             s.signalID: self.extract_signal(s)
@@ -247,21 +260,21 @@ class OadrEventExtractor(OadrExtractor):
             err_msg = "Total signal interval durations {} != event duration {}".format(
                 signals_duration, event_duration
             )
-            raise OpenADRException(err_msg, OADR_BAD_SIGNAL)
+            raise exceptions.OpenADRException(err_msg, response_codes.OADR_BAD_SIGNAL)
 
     @staticmethod
     def extract_signal(signal):
         """Extract a signal from the received eiEvent."""
         if signal.signalName.lower() != "simple":
-            raise OpenADRInterfaceException(
+            raise exceptions.OpenADRInterfaceException(
                 "Received a non-simple event signal; not supported by this VEN.",
-                OADR_BAD_SIGNAL,
+                response_codes.OADR_BAD_SIGNAL,
             )
         if signal.signalType.lower() != "level":
             # OADR rule 116: If signalName = simple, signalType = level.
             # Disabling this validation since the EPRI VTN server sometimes sends type "delta" for simple signals.
             # error_msg = 'Simple signalType must be level; = {}'.format(signal.signalType)
-            # raise OpenADRInterfaceException(error_msg, OADR_BAD_SIGNAL)
+            # raise exceptions.OpenADRInterfaceException(error_msg, response_codes.OADR_BAD_SIGNAL)
             pass
         return {
             "signalID": signal.signalID,
@@ -298,8 +311,9 @@ class OadrReportExtractor(OadrExtractor):
         """Extract and return the report's reportRequestID."""
         report_request_id = self.request.reportRequestID
         if report_request_id is None:
-            raise OpenADRInterfaceException(
-                "Missing oadrReportRequest.reportRequestID", OADR_BAD_DATA
+            raise exceptions.OpenADRInterfaceException(
+                "Missing oadrReportRequest.reportRequestID",
+                response_codes.OADR_BAD_DATA,
             )
         return report_request_id
 
@@ -307,13 +321,16 @@ class OadrReportExtractor(OadrExtractor):
         """Extract and return the report's reportSpecifierID."""
         report_specifier = self.request.reportSpecifier
         if report_specifier is None:
-            raise OpenADRInterfaceException(
-                "Missing oadrReportRequest.reportSpecifier", OADR_BAD_DATA
+            raise exceptions.OpenADRInterfaceException(
+                "Missing oadrReportRequest.reportSpecifier",
+                response_codes.OADR_BAD_DATA,
             )
         report_specifier_id = report_specifier.reportSpecifierID
         if report_specifier_id is None:
             error_msg = "Missing oadrReportRequest.reportSpecifier.reportSpecifierID"
-            raise OpenADRInterfaceException(error_msg, OADR_BAD_DATA)
+            raise exceptions.OpenADRInterfaceException(
+                error_msg, response_codes.OADR_BAD_DATA
+            )
         return report_specifier_id
 
     def extract_report(self):
@@ -321,7 +338,9 @@ class OadrReportExtractor(OadrExtractor):
         report_specifier = self.request.reportSpecifier
         report_interval = report_specifier.reportInterval
         if report_interval is None:
-            raise OpenADRInterfaceException("Missing reportInterval", OADR_BAD_DATA)
+            raise exceptions.OpenADRInterfaceException(
+                "Missing reportInterval", response_codes.OADR_BAD_DATA
+            )
 
         try:
             start_time = report_interval.properties.dtstart.date_time
@@ -331,7 +350,9 @@ class OadrReportExtractor(OadrExtractor):
             error_msg = "Missing/Invalid interval properties.dtstart.date_time: {} {}".format(
                 start_time, err
             )
-            raise OpenADRInterfaceException(error_msg, OADR_BAD_DATA)
+            raise exceptions.OpenADRInterfaceException(
+                error_msg, response_codes.OADR_BAD_DATA
+            )
 
         try:
             duration = report_interval.properties.duration.duration
@@ -340,8 +361,9 @@ class OadrReportExtractor(OadrExtractor):
             # To accommodate the Kisensum VTN server, a report interval with a missing/null duration
             # has a special meaning to the VEN: the report request continues indefinitely,
             # with no scheduled completion time.
-            _log.debug(
-                "Missing/null report interval duration: the report will remain active indefinitely."
+            _LOGGER.debug(
+                "Missing/null report interval duration: the report will remain active indefinitely: %s",
+                err,
             )
             duration = None
             end_time = None
@@ -364,9 +386,11 @@ class OadrReportExtractor(OadrExtractor):
                 )
             except Exception as err:
                 error_msg = "reportBackDuration {} has unparsable duration: {}".format(
-                    dur, err
+                    iso_duration, err
                 )
-                raise OpenADRInterfaceException(error_msg, OADR_BAD_DATA)
+                raise exceptions.OpenADRInterfaceException(
+                    error_msg, response_codes.OADR_BAD_DATA
+                )
         elif default is not None:
             try:
                 self.report.interval_secs = int(default)
@@ -374,7 +398,9 @@ class OadrReportExtractor(OadrExtractor):
                 error_msg = "Default report interval {} is not an integer number of seconds".format(
                     default
                 )
-                raise OpenADRInterfaceException(error_msg, OADR_BAD_DATA)
+                raise exceptions.OpenADRInterfaceException(
+                    error_msg, response_codes.OADR_BAD_DATA
+                )
         else:
             self.report.interval_secs = None
 
@@ -388,7 +414,9 @@ class OadrReportExtractor(OadrExtractor):
                 error_msg = (
                     "Report granularity is missing or is not an ISO8601 duration"
                 )
-                raise OpenADRInterfaceException(error_msg, OADR_BAD_DATA)
+                raise exceptions.OpenADRInterfaceException(
+                    error_msg, response_codes.OADR_BAD_DATA
+                )
 
 
 class OadrRegistrationExtractor(OadrExtractor):

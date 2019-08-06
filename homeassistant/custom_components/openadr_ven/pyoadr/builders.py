@@ -38,16 +38,16 @@
 import json
 import logging
 import uuid
-from datetime import datetime as dt
 from datetime import timedelta
 
 import isodate
 
 from . import oadr_20b
-from .oadr_common import *
-from .oadr_utils import get_aware_utc_now
+from .response_codes import OADR_VALID_RESPONSE
+from .utils import get_aware_utc_now
 
-_log = logging.getLogger(__name__)
+_LOGGER = logging.getLogger(__name__)
+SCHEMA_VERSION = "2.0b"
 
 
 class OadrBuilder(object):

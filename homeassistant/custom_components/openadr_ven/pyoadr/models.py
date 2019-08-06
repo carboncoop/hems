@@ -41,8 +41,8 @@ from typing import Type
 
 from dateutil import parser
 
-from .oadr_utils import format_timestamp
-from .oadr_utils import get_aware_utc_now
+from .utils import format_timestamp
+from .utils import get_aware_utc_now
 
 
 class EiEvent:
