@@ -130,10 +130,6 @@ class OpenADRVenAgent:
             Other VOLTTRON agents can receive notification of changes in telemetry reporting requirements
             by subscribing to publication of telemetry parameters.
 
-        Pub/Sub (see method documentation): notify Volttron bus
-            publish_event() **HA** does nothing for now
-            publish_telemetry_parameters_for_report()
-
         RPC calls (see method documentation): **HA** commented as not needed for now
             respond_to_event(event_id, opt_in=True):
             get_events(in_progress_only=True, started_after=None, end_time_before=None)
@@ -385,7 +381,6 @@ class OpenADRVenAgent:
                     )
                 )
                 self.set_event_status(evt, evt.STATUS_COMPLETED)
-                self.publish_event(evt)
             else:
                 if evt.status == evt.STATUS_ACTIVE:
                     # It's an active event. Which is fine; nothing special needs to be done here.
@@ -398,7 +393,6 @@ class OpenADRVenAgent:
                             )
                         )
                         self.set_event_status(evt, evt.STATUS_ACTIVE)
-                        self.publish_event(evt)
         else:
             # Expire events from the cache if they're completed or canceled.
             _LOGGER.debug("Expiring event {}".format(evt.event_id))
@@ -438,7 +432,6 @@ class OpenADRVenAgent:
                         )
                     )
                     self.set_report_status(rpt, rpt.STATUS_COMPLETED)
-                    self.publish_telemetry_parameters_for_report(rpt)
             else:
                 if rpt.start_time < now and (
                     rpt.end_time is None or now < rpt.end_time
@@ -449,7 +442,6 @@ class OpenADRVenAgent:
                         )
                     )
                     self.set_report_status(rpt, rpt.STATUS_ACTIVE)
-                    self.publish_telemetry_parameters_for_report(rpt)
         else:
             # Expire reports from the cache if they're completed or canceled.
             _LOGGER.debug("Expiring report {} from cache".format(rpt.report_request_id))
@@ -481,7 +473,6 @@ class OpenADRVenAgent:
             if event.status == event.STATUS_ACTIVE:
                 # Odd exception scenario: If the event was already active, roll its status back to STATUS_FAR.
                 self.set_event_status(event, event.STATUS_FAR)
-            self.publish_event(event)  # Tell the volttron message bus.
             self.send_oadr_created_event(event)  # Tell the VTN.
 
     # ***************** Methods for Servicing VTN Requests ********************
@@ -841,8 +832,6 @@ class OpenADRVenAgent:
                         # If the VEN thinks the event is canceled and the VTN doesn't think that, un-cancel it.
                         event.status = temp_event.status
                     self.commit()
-                    # Tell the VOLTTRON world about the event update.
-                    self.publish_event(event)
 
         def create_event(event):
             self.add_event(event)
@@ -863,8 +852,6 @@ class OpenADRVenAgent:
                     "Event arrived from VTN, What shall we do with it OpenDSR??? We should automatically opt-in. Be aware 'self.core.schedule()' commented"
                 )
                 # **HA** ToDo: Opt in
-                # Tell the VOLTTRON world about the event creation.
-                self.publish_event(event)
 
         # Create a temporary EiEvent, constructed from the OadrDistributeEventType.
         ei_event = oadr_event.eiEvent
@@ -941,8 +928,6 @@ class OpenADRVenAgent:
             # OADR rule 36: If response_required != never, confirm cancellation with optType = optIn.
             event.optType = event.OPT_TYPE_OPT_IN
         self.commit()
-        # Tell VOLTTRON agents about the cancellation.
-        self.publish_event(event)
 
     def handle_oadr_register_report(self, request):
         """
@@ -1088,18 +1073,15 @@ class OpenADRVenAgent:
             ):
                 rpt.copy_from_report(tmp_rpt)
                 self.commit()
-                self.publish_telemetry_parameters_for_report(rpt)
 
         def create_rpt(tmp_rpt):
             """Store the new report request in the database, and publish it on the message bus."""
             self.add_report(tmp_rpt)
-            self.publish_telemetry_parameters_for_report(tmp_rpt)
 
         def cancel_rpt(rpt):
             """A report cancellation was received. Process it and notify interested parties."""
             rpt.status = rpt.STATUS_CANCELED
             self.commit()
-            self.publish_telemetry_parameters_for_report(rpt)
 
         oadr_report_request_ids = []
 
@@ -1173,7 +1155,6 @@ class OpenADRVenAgent:
         if report:
             report.status = report.STATUS_CANCELED
             self.commit()
-            self.publish_telemetry_parameters_for_report(report)
             if acknowledge:
                 self.send_oadr_canceled_report(report_request_id)
         else:
