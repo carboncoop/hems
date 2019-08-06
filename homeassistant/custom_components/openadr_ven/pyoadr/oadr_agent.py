@@ -54,11 +54,15 @@ from .oadr_20b import oadrSignedObject
 from .oadr_20b import parseString
 from .oadr_builder import *  # noqa: F403
 from .oadr_common import *
+from .oadr_exceptions import OpenADRException
+from .oadr_exceptions import OpenADRInterfaceException
+from .oadr_exceptions import OpenADRInternalException
 from .oadr_extractor import *
 from .oadr_models import EiEvent
 from .oadr_models import EiReport
 from .oadr_models import EiTelemetryValues
 from .oadr_utils import get_aware_utc_now
+
 
 # OpenADR rule 1: use ISO8601 timestamp
 
@@ -1358,7 +1362,7 @@ class OpenADRVenAgent:
         if self.security_level == "high":
             try:
                 signature_lxml, signed_object_lxml = self.calculate_signature(
-                    signed_object_xml
+                    self, signed_object_xml
                 )
             except Exception as err:
                 raise OpenADRInterfaceException(
@@ -1431,105 +1435,6 @@ class OpenADRVenAgent:
                 "Error posting OADR XML: {}".format(err), None
             )
 
-    # ***************** VOLTTRON Pub/Sub Requests ********************
-
-    def publish_event(self, an_event):
-        ##########################
-        # **HA** does nothing for now
-        ##########################
-        """
-            Publish an event.
-
-            When an event is created/updated, it is published to the VOLTTRON bus
-            with a topic that includes 'openadr/event_update'.
-
-            Event JSON structure:
-                {
-                    "event_id"      : String,
-                    "creation_time" : DateTime,
-                    "start_time"    : DateTime,
-                    "end_time"      : DateTime or None,
-                    "priority"      : Integer,    # Values: 0, 1, 2, 3. Usually expected to be 1.
-                    "signals"       : String,     # Values: json string describing one or more signals.
-                    "status"        : String,     # Values: unresponded, far, near, active,
-                                                  #         completed, canceled.
-                    "opt_type"      : String      # Values: optIn, optOut, none.
-                }
-
-            If an event status is 'unresponded', the VEN agent is awaiting a decision on
-            whether to optIn or optOut. The downstream agent that subscribes to this PubSub
-            message should communicate that choice to the VEN agent by calling respond_to_event()
-            (see below). The VEN agent then relays the choice to the VTN.
-
-        @param an_event: an EiEvent.
-        """
-
-        #        if an_event.test_event != 'false':
-        #            # OADR rule 6: If testEvent is present and != "false", handle the event as a test event.
-        #            _log.debug('Suppressing publication of test event {}'.format(an_event))
-        #        else:
-        #            _log.debug('Publishing event {}'.format(an_event))
-        #            request_headers = {headers.TIMESTAMP: format_timestamp(utils.get_aware_utc_now())}
-        #            self.vip.pubsub.publish(peer='pubsub',
-        #                                    #topic=topics.OPENADR_EVENT+'/'+self.ven_id,    # **HA**
-        #                                    topic='openadr/event/'+self.ven_id,
-        #                                    headers=request_headers,
-        #                                    message=self.json_object(an_event.as_json_compatible_object()))
-        pass
-
-    def publish_telemetry_parameters_for_report(self, report):
-        """
-            Publish telemetry parameters.
-
-            When the VEN agent telemetry reporting parameters have been updated (by the VTN),
-            they are published with a topic that includes 'openadr/telemetry_parameters'.
-            If a particular report has been updated, the reported parameters are for that report.
-
-            Telemetry parameters JSON example:
-            {
-                "telemetry": {
-                    "baseline_power_kw": {
-                        "r_id": "baseline_power",
-                        "min_frequency": "30",
-                        "max_frequency": "60",
-                        "report_type": "baseline",
-                        "reading_type": "Direct Read",
-                        "units": "powerReal",
-                        "method_name": "get_baseline_power"
-                    }
-                    "current_power_kw": {
-                        "r_id": "actual_power",
-                        "min_frequency": "30",
-                        "max_frequency": "60",
-                        "report_type": "reading",
-                        "reading_type": "Direct Read",
-                        "units": "powerReal",
-                        "method_name": "get_current_power"
-                    }
-                    "manual_override": "False",
-                    "report_status": "active",
-                    "online": "False",
-                }
-            }
-
-            The above example indicates that, for reporting purposes, telemetry values
-            for baseline_power and actual_power should be updated -- via report_telemetry() -- at
-            least once every 30 seconds.
-
-            Telemetry value definitions such as baseline_power and actual_power come from the
-            agent configuration.
-
-        @param report: (EiReport) The report whose parameters should be published.
-        """
-        _log.debug("Publishing telemetry parameters")
-        # request_headers = {headers.TIMESTAMP: format_timestamp(
-        # get_aware_utc_now())}
-        # self.vip.pubsub.publish(peer='pubsub',
-        # #                        topic=topics.OPENADR_STATUS+'/'+self.ven_id,    # **HA**
-        # topic='openadr/status/'+self.ven_id,
-        # headers=request_headers,
-        # message=report.telemetry_parameters)
-
     # ***************** Database Requests ********************
 
     def active_events(self) -> list:
@@ -1537,6 +1442,12 @@ class OpenADRVenAgent:
            These events can be upcoming or active.
         """
         return self._get_events()
+
+    def near_events(self) -> list:
+        pass
+
+    def far_events(self) -> list:
+        pass
 
     def live_events(self) -> list:
         """Return a list of events that are currently in progress - status is active.
@@ -1801,14 +1712,17 @@ class OpenADRVenAgent:
         return payload
 
     @staticmethod
-    def calculate_signature(signed_object_xml):
+    def calculate_signature(self, signed_object_xml):
         """
             Calculate a digital signature for the SignedObject to be sent to the VTN.
 
         @param signed_object_xml: (xml string) A SignedObject.
         @return: (lxml) A Signature and a SignedObject.
         """
-        (KEY_FILENAME, CERT_FILENAME) = CERT_BUNDLE
+
+        import pem
+
+        private_key, certificate = pem.parse_file(self.client_pem_bundle)
         signed_object_lxml = etree_.fromstring(signed_object_xml)
         signed_object_lxml.set("Id", "signedObject")
         # Use XMLSigner to create a Signature.
@@ -1820,8 +1734,8 @@ class OpenADRVenAgent:
         )
         signature_lxml = signer.sign(
             signed_object_lxml,
-            key=open(KEY_FILENAME, "rb").read(),
-            cert=open(CERT_FILENAME, "rb").read(),
+            key=private_key.as_bytes(),
+            cert=certificate.as_bytes(),
             key_name="123",
         )
         # This generated Signature lacks the ReplayProtect property described in OpenADR profile spec section 10.6.3.

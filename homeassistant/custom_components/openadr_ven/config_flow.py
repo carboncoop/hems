@@ -41,6 +41,7 @@ class OAdrFlowHandler(config_entries.ConfigFlow):
             ven_id=balena.get_device_uuid(),
             vtn_id=ven_config.get(const.VTN_ID),
             vtn_address=ven_config.get(const.VTN_ADDRESS),
+            security_level=ven_config.get(const.SECURITY_LEVEL),
             poll_interval_secs=ven_config.get(const.POLL_INTERVAL_SECS),
             log_xml=ven_config.get(const.LOG_XML),
             opt_in_timeout_secs=ven_config.get(const.OPT_IN_TIMEOUT_SECS),

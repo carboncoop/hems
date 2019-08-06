@@ -7,5 +7,7 @@
   "codeowners": [
     "@carboncoop"
   ],
-  "requirements": []
+  "requirements": [
+    "pem"
+  ]
 }
