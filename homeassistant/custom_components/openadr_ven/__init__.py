@@ -23,9 +23,9 @@ CONFIG_SCHEMA = vol.Schema(
                 vol.Required(const.OPT_IN_DEFAULT_DECISION): cv.string,
                 vol.Required(const.REQUEST_EVENTS_ON_STARTUP): bool,
                 vol.Required(const.REPORT_PARAMETERS): dict,
-                vol.Required(const.CLIENT_PEM_BUNDLE): cv.string,
-                vol.Required(const.VTN_CA_CERT_FILEPATH): cv.string,
-                vol.Required(const.VTN_CA_CERT_URL): cv.string,
+                vol.Required(const.CLIENT_PEM_BUNDLE_FILEPATH): cv.string,
+                vol.Required(const.CA_CERT_FILEPATH): cv.string,
+                vol.Required(const.CA_CERT_URL): cv.string,
             }
         )
     },

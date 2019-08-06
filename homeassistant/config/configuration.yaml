@@ -63,9 +63,10 @@ openadr_ven:
     opt_in_default_decision: "optIn"
     request_events_on_startup: True
     report_parameters: {}
-    client_pem_bundle: "/carboncoop-hems-shared-data/client.pem"
-    vtn_ca_cert_filepath: "/carboncoop-hems-shared-data/ca.crt"
-    vtn_ca_cert_url: "http://openadr-staging.carbon.coop/api/ca/certificate"
+    client_pem_bundle_filepath: "/carboncoop-hems-shared-data/client.pem"
+    ca_cert_filepath: "/carboncoop-hems-shared-data/ca.crt"
+    ca_cert_url: "http://openadr-staging.carbon.coop/api/ca/certificate"
+    pem_bundle_url: "http://hub-staging.carbon.coop/api/dsr/register-hems"
 
 
 switch:

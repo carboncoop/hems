@@ -18,7 +18,6 @@ SCAN_INTERVAL = timedelta(seconds=15)
 async def async_setup_entry(
     hass: HomeAssistantType, entry: ConfigEntry, async_add_devices
 ) -> bool:
-    _LOGGER.info("in the sensor plat form async setup entry")
     dom_data = hass.data.get(const.DOMAIN)
     if dom_data.get(const.DATA_CLIENT):
         oadr_client = dom_data.get(const.DATA_CLIENT)
@@ -34,8 +33,8 @@ async def async_setup_entry(
             opt_in_timeout_secs=ven_config.get(const.OPT_IN_TIMEOUT_SECS),
             opt_in_default_decision=ven_config.get(const.OPT_IN_DEFAULT_DECISION),
             report_parameters=ven_config.get(const.REPORT_PARAMETERS),
-            client_pem_bundle=ven_config.get(const.CLIENT_PEM_BUNDLE),
-            vtn_ca_cert=ven_config.get(const.VTN_CA_CERT_FILEPATH),
+            client_pem_bundle=ven_config.get(const.CLIENT_PEM_BUNDLE_FILEPATH),
+            vtn_ca_cert=ven_config.get(const.CA_CERT_FILEPATH),
         )
     oadr_client.onstart_method()
 
@@ -68,7 +67,7 @@ class VENConnectedSensor(BinarySensorDevice):
         return self._attributes
 
     def update(self):
-        self._client.main_process_loop()
+        self._client.run_main_processes()
         active_events = self._client.active_events()
         events = {}
         _LOGGER.info("Active Events:")

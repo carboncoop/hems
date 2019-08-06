@@ -59,8 +59,6 @@ from . import oadr_20b
 from . import response_codes
 from .utils import get_aware_utc_now
 
-# OpenADR rule 1: use ISO8601 timestamp
-
 _LOGGER = logging.getLogger(__name__)
 
 ENDPOINT_BASE = "/OpenADR2/Simple/2.0b/"
@@ -325,9 +323,9 @@ class OpenADRVenAgent:
         except Exception as err:
             _LOGGER.error("Error in agent startup: {}".format(err), exc_info=True)
 
-        self.main_process_loop()
+        self.run_main_processes()
 
-    def main_process_loop(self):
+    def run_main_processes(self):
         """
         Perform periodic tasks, executing them serially.
 
@@ -842,7 +840,7 @@ class OpenADRVenAgent:
                 )
                 # self.core.schedule(opt_deadline, self.force_opt_type_decision, event.event_id)    # **HA**
                 _LOGGER.debug(
-                    "Scheduled a default optIn/optOut decision for {}".format(
+                    "Please implement event opt in/out in Home Assistant. Deadline is: {}".format(
                         opt_deadline
                     )
                 )  # **HA**
