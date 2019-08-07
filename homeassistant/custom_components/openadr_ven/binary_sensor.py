@@ -18,6 +18,7 @@ SCAN_INTERVAL = timedelta(seconds=15)
 async def async_setup_entry(
     hass: HomeAssistantType, entry: ConfigEntry, async_add_devices
 ) -> bool:
+
     dom_data = hass.data.get(const.DOMAIN)
     config = dom_data.get(const.DATA_CONFIG)
     ven_config = config.get(const.DOMAIN)
