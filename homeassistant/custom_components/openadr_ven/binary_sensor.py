@@ -45,7 +45,6 @@ class VENConnectedSensor(BinarySensorDevice):
         self._name = "Binary VEN Sensor"
         self._state = False
         self._client = client
-        self.last_poll = None
         self._attributes = {}
 
     @property
@@ -56,7 +55,6 @@ class VENConnectedSensor(BinarySensorDevice):
     @property
     def is_on(self):
         """Return true if an event is in progress"""
-
         return self._state
 
     @property
@@ -67,15 +65,10 @@ class VENConnectedSensor(BinarySensorDevice):
     def update(self):
         self._client.run_main_processes()
         active_events = self._client.active_events()
-        events = {}
-        _LOGGER.info("Active Events:")
+        _LOGGER.info("Active Events: %s", active_events)
         self._state = self._client.is_event_in_progress()
+        self.hass.states.set(f"{const.DOMAIN}.last_hass_update", datetime.utcnow())
         for event in active_events:
             _LOGGER.info(str(event))
-            events[event.event_id] = event.as_json_compatible_object()
             state_key = f"{const.DOMAIN}.event_{event.event_id}"
-            self.hass.states.set(f"{const.DOMAIN}.last_hass_update", datetime.utcnow())
-            self.hass.states.set(f"{state_key}_start_time", event.iso_start_time)
-            self.hass.states.set(f"{state_key}_end_time", event.iso_end_time)
-
-        self._attributes = {"active events": events}
+            self.hass.states.set(state_key, event.as_json_compatible_object())
