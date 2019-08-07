@@ -50,7 +50,7 @@ class OAdrFlowHandler(config_entries.ConfigFlow):
             opt_in_timeout_secs=ven_config.get(const.OPT_IN_TIMEOUT_SECS),
             opt_in_default_decision=ven_config.get(const.OPT_IN_DEFAULT_DECISION),
             report_parameters=ven_config.get(const.REPORT_PARAMETERS),
-            client_pem_bundle=ven_config.get(const.CLIENT_PEM_BUNDLE),
+            client_pem_bundle=ven_config.get(const.CLIENT_PEM_BUNDLE_FILEPATH),
             vtn_ca_cert=ven_config.get(const.CA_CERT_FILEPATH),
         )
         self.hass.data[const.DOMAIN][const.DATA_CLIENT] = client
@@ -60,7 +60,7 @@ class OAdrFlowHandler(config_entries.ConfigFlow):
     async def async_step_user(self, user_input):
         """Handle a flow initialized by the user."""
         if user_input is not None:
-            self._call_hub_for_certificate(
+            await self._call_hub_for_certificate(
                 balena.get_device_uuid, user_input[const.INSTALLATION_SHORTCODE]
             )
 
@@ -74,30 +74,30 @@ class OAdrFlowHandler(config_entries.ConfigFlow):
             data_schema=vol.Schema({vol.Required(const.INSTALLATION_SHORTCODE): str}),
         )
 
-    def _call_hub_for_certificate(self, device_id: str, shortcode: str):
+    async def _call_hub_for_certificate(self, device_id: str, shortcode: str):
         """ use the shortcode to authenticate against a hub url.
             send the balena device uuid and shortcode
             get back a pem bundle and store it as a file in const.CLIENT_PEM_BUNDLE_FILEPATH
         """
         _LOGGER.info("installation shortcode is %s", shortcode)
-
         config = self.hass.data[const.DOMAIN][const.DATA_CONFIG]
         ven_config = config.get(const.DOMAIN)
         payload = {"hems_id": balena.get_device_uuid(), "code": shortcode}
         try:
-            pem_response = requests.get(
-                url=ven_config.get(const.PEM_BUNDLE_URL), data=payload
+            hub_response = requests.post(
+                url=ven_config.get(const.HUB_HEMS_REGISTRATION_URL), data=payload
             )
-            pem_response.raise_for_status()
+            _LOGGER.info("request made: %s", hub_response.status_code)
+            hub_response.raise_for_status()
         except requests.HTTPError as error:
             _LOGGER.info(error.response.text)
             return self.async_abort(reason="problem_getting_client_pem")
 
         try:
             pem_file = open(ven_config.get(const.CLIENT_PEM_BUNDLE_FILEPATH), "w")
-            pem_file.write(pem_response.text)
+            pem_file.write(hub_response.json()["pem_bundle"])
+
             pem_file.close()
         except IOError as error:
             _LOGGER.info("file error: %s", error)
-
-        pass
+        return

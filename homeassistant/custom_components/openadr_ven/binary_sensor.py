@@ -19,23 +19,20 @@ async def async_setup_entry(
     hass: HomeAssistantType, entry: ConfigEntry, async_add_devices
 ) -> bool:
     dom_data = hass.data.get(const.DOMAIN)
-    if dom_data.get(const.DATA_CLIENT):
-        oadr_client = dom_data.get(const.DATA_CLIENT)
-    else:
-        config = dom_data.get(const.DATA_CONFIG)
-        ven_config = config.get(const.DOMAIN)
-        oadr_client = OpenADRVenAgent(
-            ven_id=balena.get_device_uuid(),
-            vtn_id=ven_config.get(const.VTN_ID),
-            vtn_address=ven_config.get(const.VTN_ADDRESS),
-            poll_interval_secs=ven_config.get(const.POLL_INTERVAL_SECS),
-            log_xml=ven_config.get(const.LOG_XML),
-            opt_in_timeout_secs=ven_config.get(const.OPT_IN_TIMEOUT_SECS),
-            opt_in_default_decision=ven_config.get(const.OPT_IN_DEFAULT_DECISION),
-            report_parameters=ven_config.get(const.REPORT_PARAMETERS),
-            client_pem_bundle=ven_config.get(const.CLIENT_PEM_BUNDLE_FILEPATH),
-            vtn_ca_cert=ven_config.get(const.CA_CERT_FILEPATH),
-        )
+    config = dom_data.get(const.DATA_CONFIG)
+    ven_config = config.get(const.DOMAIN)
+    oadr_client = OpenADRVenAgent(
+        ven_id=balena.get_device_uuid(),
+        vtn_id=ven_config.get(const.VTN_ID),
+        vtn_address=ven_config.get(const.VTN_ADDRESS),
+        poll_interval_secs=ven_config.get(const.POLL_INTERVAL_SECS),
+        log_xml=ven_config.get(const.LOG_XML),
+        opt_in_timeout_secs=ven_config.get(const.OPT_IN_TIMEOUT_SECS),
+        opt_in_default_decision=ven_config.get(const.OPT_IN_DEFAULT_DECISION),
+        report_parameters=ven_config.get(const.REPORT_PARAMETERS),
+        client_pem_bundle=ven_config.get(const.CLIENT_PEM_BUNDLE_FILEPATH),
+        vtn_ca_cert=ven_config.get(const.CA_CERT_FILEPATH),
+    )
     oadr_client.onstart_method()
 
     if oadr_client:

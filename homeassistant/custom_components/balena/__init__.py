@@ -1,5 +1,6 @@
 """A Home Assistant component that shows the host balena device information"""
 import os
+import uuid
 
 DOMAIN = "balena"
 
@@ -11,7 +12,9 @@ def get_device_uuid():
     run before starting docker:
     export BALENA_DEVICE_UUID="chosen_uuid"
     """
-    return os.environ["BALENA_DEVICE_UUID"]
+    balena_uuid = os.environ["BALENA_DEVICE_UUID"]
+    canonical_uuid = uuid.UUID(balena_uuid)
+    return str(canonical_uuid)
 
 
 def get_device_name():
