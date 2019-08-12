@@ -22,7 +22,8 @@ plex.conf
 pyozw.sqlite
 secrets.yaml
 tradfri.conf
-
+homeassistant/config/.storage
+homeassistant/config/.HA_VERSION
 # Temporary files
 *.db-journal
 *.pid
