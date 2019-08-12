@@ -52,7 +52,7 @@ deploy staging:
         - dev
     script:
         - balena login --token ${BALENA_DEPLOY_API_KEY}
-        - balena deploy carboncoop-hems-staging
+        - balena deploy carboncoop-hems-staging --build
 
 build img:
     stage: buildimg
