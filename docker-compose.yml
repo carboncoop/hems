@@ -10,9 +10,7 @@ services:
             dockerfile: ./docker/alpineRunDockerfile
             context: ./homeassistant
             args:
-                build_machine_arch: armv7hf
-                balena_machine_name: raspberrypi3
-                udev: 1
+                ha_machine_name: raspberrypi3
         image: carboncoop/raspberrypi3-alpine-hems-ha:latest
         ports:
             - "80:8123"

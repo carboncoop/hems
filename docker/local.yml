@@ -5,9 +5,7 @@ services:
             dockerfile: ./docker/alpineRunDockerfile
             context: ../homeassistant
             args:
-                balena_machine_name: intel-nuc
-                build_machine_arch: amd64
-                udev: 0
+                ha_machine_name: intel-nuc
         image: carboncoop/intel-nuc-alpine-hems-ha:latest
         ports:
             - "80:8123"

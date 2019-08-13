@@ -1,2 +1,2 @@
--r base.in
+-r requirements.in
 pip-tools
