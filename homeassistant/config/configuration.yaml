@@ -80,3 +80,5 @@ mqtt:
     broker: mosquitto
     discovery: true
     discovery_prefix: homeassistant
+
+python_script:
