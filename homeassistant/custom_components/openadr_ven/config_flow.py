@@ -5,7 +5,6 @@ import voluptuous as vol
 from custom_components import balena
 
 from . import const
-from .pyoadr import OpenADRVenAgent
 from homeassistant import config_entries
 
 _LOGGER = logging.getLogger(__name__)
@@ -19,12 +18,8 @@ class OAdrFlowHandler(config_entries.ConfigFlow):
         """Gets the certificate authority cert from a vtn endpoint"""
         config = self.hass.data[const.DOMAIN][const.DATA_CONFIG]
         ven_config = config.get(const.DOMAIN)
-        try:
-            ca_response = requests.get(url=ven_config.get(const.CA_CERT_URL))
-            ca_response.raise_for_status()
-        except requests.HTTPError as error:
-            _LOGGER.info(error.response.text)
-            return self.async_abort(reason="problem_getting_CA_cert")
+        ca_response = requests.get(url=ven_config.get(const.CA_CERT_URL))
+        ca_response.raise_for_status()
 
         try:
             ca_cert_file = open(ven_config.get(const.CA_CERT_FILEPATH), "w")
@@ -32,11 +27,14 @@ class OAdrFlowHandler(config_entries.ConfigFlow):
             ca_cert_file.close()
         except IOError as error:
             _LOGGER.info("file error: %s", error)
+            raise IOError
 
         return await self.async_create_openadr_client()
 
     async def async_create_openadr_client(self):
         """Initialises an OpenADRVenAgent and stores it in hass data"""
+        from pyoadr_ven import OpenADRVenAgent
+
         config = self.hass.data[const.DOMAIN][const.DATA_CONFIG]
         ven_config = config.get(const.DOMAIN)
 
@@ -60,11 +58,22 @@ class OAdrFlowHandler(config_entries.ConfigFlow):
     async def async_step_user(self, user_input):
         """Handle a flow initialized by the user."""
         if user_input is not None:
-            await self._call_hub_for_certificate(
-                balena.get_device_uuid, user_input[const.INSTALLATION_SHORTCODE]
-            )
 
-            return await self.async_step_get_ca()
+            try:
+                await self._call_hub_for_certificate(
+                    balena.get_device_uuid, user_input[const.INSTALLATION_SHORTCODE]
+                )
+            except IOError:
+                return self.async_abort(reason="problem_saving_client_pem")
+            except requests.HTTPError:
+                return self.async_abort(reason="problem_getting_client_pem")
+
+            try:
+                return await self.async_step_get_ca()
+            except IOError:
+                return self.async_abort(reason="problem_saving_CA_cert")
+            except requests.HTTPError:
+                return self.async_abort(reason="problem_getting_CA_cert")
 
         return await self._show_pem_input_form()
 
@@ -83,15 +92,11 @@ class OAdrFlowHandler(config_entries.ConfigFlow):
         config = self.hass.data[const.DOMAIN][const.DATA_CONFIG]
         ven_config = config.get(const.DOMAIN)
         payload = {"hems_id": balena.get_device_uuid(), "code": shortcode}
-        try:
-            hub_response = requests.post(
-                url=ven_config.get(const.HUB_HEMS_REGISTRATION_URL), data=payload
-            )
-            _LOGGER.info("request made: %s", hub_response.status_code)
-            hub_response.raise_for_status()
-        except requests.HTTPError as error:
-            _LOGGER.info(error.response.text)
-            return self.async_abort(reason="problem_getting_client_pem")
+        hub_response = requests.post(
+            url=ven_config.get(const.HUB_HEMS_REGISTRATION_URL), data=payload
+        )
+        _LOGGER.info("request made: %s", hub_response.status_code)
+        hub_response.raise_for_status()
 
         try:
             pem_file = open(ven_config.get(const.CLIENT_PEM_BUNDLE_FILEPATH), "w")
@@ -100,4 +105,5 @@ class OAdrFlowHandler(config_entries.ConfigFlow):
             pem_file.close()
         except IOError as error:
             _LOGGER.info("file error: %s", error)
+            raise IOError
         return

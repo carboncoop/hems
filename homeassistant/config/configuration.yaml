@@ -69,14 +69,14 @@ openadr_ven:
     hub_hems_registration_url: "https://hub-staging.carbon.coop/api/dsr/register-hems"
 
 
-switch:
-  - platform: shelly
-    switches:
-      immersion_heater:
-        name: "Immersion Heater"
-        host: 192.168.1.98
+# switch:
+#   - platform: shelly
+#     switches:
+#       immersion_heater:
+#         name: "Immersion Heater"
+#         host: 192.168.1.98
 
-mqtt:
-    broker: mosquitto
-    discovery: true
-    discovery_prefix: homeassistant
+# mqtt:
+#     broker: mosquitto
+#     discovery: true
+#     discovery_prefix: homeassistant
