@@ -12,6 +12,9 @@ balena device register carboncoop-hems-staging --uuid $BALENA_UUID
 BALENA_NAME=`balena device $BALENA_UUID|head -n 1|cut -c4-|tr ' ' '-'|tr A-Z a-z`
 
 # Make copy of base image for provisioning
+mkdir tmp -p
+mkdir tmp/imgmnt -p
+mkdir tmp/imgmnt/system-connections
 cp carboncoop-raspberrypi3-hems-sdcard.img tmp/$BALENA_NAME.img
 
 #** This line is no longer required but has been retained to show alternative way of configuring - its disadvantage is that the BalenaOS version needs to be determined from the image or otherwise
@@ -61,11 +64,11 @@ addr-gen-mode=stable-privacy
 dns-search=
 method=auto">./balena-hotspot
 
-# Mount the disk image on a loopback device 
+# Mount the disk image on a loopback device
 sudo losetup -P /dev/loop0 ./tmp/$BALENA_NAME.img
 sudo mount /dev/loop0p1 ./tmp/imgmnt
 
-# Copy the Wifi AP connection profile to the disk image 
+# Copy the Wifi AP connection profile to the disk image
 sudo mv balena-hotspot ./tmp/imgmnt/system-connections/
 
 # Unmount the disk image
