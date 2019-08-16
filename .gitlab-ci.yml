@@ -64,5 +64,6 @@ build img:
         - /home/ubuntu/balena-cli/balena login --token ${BALENA_DEPLOY_API_KEY}
         - /home/ubuntu/balena-cli/balena os download raspberrypi3 -o raspberrypi3.img --version recommended #dl the latest balenaOS for rpi3
         - /home/ubuntu/balena-cli/balena preload raspberrypi3.img -c "current" --app carboncoop-hems-staging --dont-check-arch --splash-image ./provisioning/ccoop_logo.png #preload application
-        - aws s3 cp raspberrypi3.img s3://opendsr-sdimg/carboncoop-raspberrypi3-hems-sdcard.img
+        - zip -r carboncoop-raspberrypi3-hems-sdcard.img.zip raspberrypi3.img
+        - aws s3 cp carboncoop-raspberrypi3-hems-sdcard.img.zip s3://opendsr-sdimg/carboncoop-raspberrypi3-hems-sdcard.img.zip
         - aws s3api put-object-tagging --bucket opendsr-sdimg --key carboncoop-raspberrypi3-hems-sdcard.img --tagging "TagSet=[{Key=commitid,Value=${CI_COMMIT_SHORT_SHA}}]"

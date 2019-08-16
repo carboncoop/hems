@@ -176,4 +176,5 @@ dmypy.json
 docker/data
 *.balena
 *.img
+*.img.zip
 provisioning/config.json

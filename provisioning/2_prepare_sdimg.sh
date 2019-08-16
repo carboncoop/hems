@@ -1,5 +1,8 @@
 #!/bin/bash
-#
+# Run as root to avoid any issues
+# You need to install the following dependencies:
+#  * losetup 
+#  * balena-cli (https://github.com/balena-io/balena-cli/blob/master/INSTALL.md)
 
 # Generate UUID for new Balena device
 BALENA_UUID=`uuidgen|tr -d '-'`
@@ -61,12 +64,18 @@ addr-gen-mode=stable-privacy
 dns-search=
 method=auto">./balena-hotspot
 
+# Find an available loopback device
+AVAILABLE_LOOPBACK_DEVICE=`losetup -f`
+
+# Make a folder to mount in
+sudo mkdir -p ./tmp/imgmnt
+
 # Mount the disk image on a loopback device 
-sudo losetup -P /dev/loop0 ./tmp/$BALENA_NAME.img
+sudo losetup -P $AVAILABLE_LOOPBACK_DEVICE ./tmp/$BALENA_NAME.img
 sudo mount /dev/loop0p1 ./tmp/imgmnt
 
 # Copy the Wifi AP connection profile to the disk image 
-sudo mv balena-hotspot ./tmp/imgmnt/system-connections/
+sudo cp balena-hotspot ./tmp/imgmnt/system-connections/
 
 # Unmount the disk image
 sudo umount tmp/imgmnt
