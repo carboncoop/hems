@@ -65,7 +65,7 @@ class VENConnectedSensor(BinarySensorDevice):
     def update(self):
         self._client.run_main_processes()
         active_or_pending_events = self._client.active_or_pending_events()
-        _LOGGER.info("Active Events: %s", active_or_pending_events)
+        _LOGGER.info("Active or pending Events: %s", active_or_pending_events)
         self._state = self._client.is_event_in_progress()
         _LOGGER.info("Event in progress? %s", self._client.is_event_in_progress())
         self.hass.states.set(f"{const.DOMAIN}.last_hass_update", datetime.utcnow())
