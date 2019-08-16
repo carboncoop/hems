@@ -9,6 +9,6 @@
   ],
   "requirements": [
     "pem",
-    "pyoadr-ven==0.2dev"
+    "pyoadr-ven==0.1.1"
   ]
 }
