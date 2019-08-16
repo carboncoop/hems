@@ -2,6 +2,7 @@ version: '2'
 volumes:
     carboncoop-hems-shared-data:
     carboncoop-hems-homeassistant-data:
+    carboncoop-hems-homeassistant-config-storage:
     carboncoop-hems-mosquitto-data:
 services:
     homeassistant:
@@ -20,6 +21,7 @@ services:
         volumes:
             - carboncoop-hems-shared-data:/carboncoop-hems-shared-data
             - carboncoop-hems-homeassistant-data:/carboncoop-hems-homeassistant-data
+            - carboncoop-hems-homeassistant-config-storage:/config/.storage
     mosquitto:
         image: arm32v6/eclipse-mosquitto:latest
         ports:
