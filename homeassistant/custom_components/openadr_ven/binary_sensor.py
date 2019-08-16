@@ -5,7 +5,6 @@ from datetime import timedelta
 from custom_components import balena
 
 from . import const
-from .pyoadr import OpenADRVenAgent
 from homeassistant.components.binary_sensor import BinarySensorDevice
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers.typing import HomeAssistantType
@@ -18,6 +17,7 @@ SCAN_INTERVAL = timedelta(seconds=15)
 async def async_setup_entry(
     hass: HomeAssistantType, entry: ConfigEntry, async_add_devices
 ) -> bool:
+    from pyoadr_ven import OpenADRVenAgent
 
     dom_data = hass.data.get(const.DOMAIN)
     config = dom_data.get(const.DATA_CONFIG)
@@ -42,7 +42,7 @@ async def async_setup_entry(
 
 class VENConnectedSensor(BinarySensorDevice):
     def __init__(self, hass, client):
-        self._name = "Binary VEN Sensor"
+        self._name = const.BINARY_SENSOR_NAME
         self._state = False
         self._client = client
         self._attributes = {}
@@ -64,11 +64,12 @@ class VENConnectedSensor(BinarySensorDevice):
 
     def update(self):
         self._client.run_main_processes()
-        active_events = self._client.active_events()
-        _LOGGER.info("Active Events: %s", active_events)
+        active_or_pending_events = self._client.active_or_pending_events()
+        _LOGGER.info("Active or pending Events: %s", active_or_pending_events)
         self._state = self._client.is_event_in_progress()
+        _LOGGER.info("Event in progress? %s", self._client.is_event_in_progress())
         self.hass.states.set(f"{const.DOMAIN}.last_hass_update", datetime.utcnow())
-        for event in active_events:
-            _LOGGER.info(str(event))
-            state_key = f"{const.DOMAIN}.event_{event.event_id}"
-            self.hass.states.set(state_key, event.as_json_compatible_object())
+        # for event in active_or_pending_events:
+        #     _LOGGER.info(str(event))
+        #     state_key = f"{const.DOMAIN}.event_{event.event_id}"
+        #     self.hass.states.set(state_key, event.as_json_compatible_object())
