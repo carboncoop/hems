@@ -1,9 +1,0 @@
-version: '2'
-services:
-    homeassistant:
-        build:
-            dockerfile: ./docker/alpineBuildDockerfile
-            context: ../homeassistant
-            args:
-                ha_machine_name: intel-nuc
-        image: carboncoop/intel-nuc-alpine-hems-ha-build:latest

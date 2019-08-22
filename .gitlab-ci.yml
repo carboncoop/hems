@@ -20,13 +20,13 @@ build base amd64:
             - dev
         changes:
             - "homeassistant/requirements/requirements.txt"
-            - "homeassistant/docker/alpineBuildDockerfile"
+            - "homeassistant/docker/buildDockerfile"
     
     script:
         - echo "$DOCKER_HUB_PASS" | docker login -u "$DOCKER_HUB_USER" --password-stdin
-        - docker build -f homeassistant/docker/alpineBuildDockerfile --tag carboncoop/intel-nuc-alpine-hems-ha-build:latest --tag carboncoop/intel-nuc-alpine-hems-ha-build:${CI_COMMIT_SHORT_SHA} ./homeassistant
-        - docker push carboncoop/intel-nuc-alpine-hems-ha-build:latest
-        - docker push carboncoop/intel-nuc-alpine-hems-ha-build:${CI_COMMIT_SHORT_SHA}
+        - docker build -f homeassistant/docker/buildDockerfile --tag carboncoop/intel-nuc-hems-ha-build:latest --tag carboncoop/intel-nuc-hems-ha-build:${CI_COMMIT_SHORT_SHA} ./homeassistant
+        - docker push carboncoop/intel-nuc-hems-ha-build:latest
+        - docker push carboncoop/intel-nuc-hems-ha-build:${CI_COMMIT_SHORT_SHA}
 
 build base arm:
     stage: buildarm
@@ -37,12 +37,12 @@ build base arm:
             - dev
         changes:
             - "homeassistant/requirements/requirements.txt"
-            - "homeassistant/docker/alpineBuildDockerfile"
+            - "homeassistant/docker/buildDockerfile"
     script:
         - echo "$DOCKER_HUB_PASS" | docker login -u "$DOCKER_HUB_USER" --password-stdin
-        - docker build -f homeassistant/docker/alpineBuildDockerfile --tag carboncoop/raspberrypi3-alpine-hems-ha-build:latest --tag carboncoop/raspberrypi3-alpine-hems-ha-build:${CI_COMMIT_SHORT_SHA} ./homeassistant --build-arg balena_machine_name=raspberrypi3 --build-arg build_machine_arch=armv7hf
-        - docker push carboncoop/raspberrypi3-alpine-hems-ha-build:latest
-        - docker push carboncoop/raspberrypi3-alpine-hems-ha-build:${CI_COMMIT_SHORT_SHA}
+        - docker build -f homeassistant/docker/buildDockerfile --tag carboncoop/raspberrypi3-hems-ha-build:latest --tag carboncoop/raspberrypi3-hems-ha-build:${CI_COMMIT_SHORT_SHA} ./homeassistant --build-arg balena_machine_name=raspberrypi3 --build-arg build_machine_arch=armv7hf
+        - docker push carboncoop/raspberrypi3-hems-ha-build:latest
+        - docker push carboncoop/raspberrypi3-hems-ha-build:${CI_COMMIT_SHORT_SHA}
 
 deploy staging:
     stage: deploy

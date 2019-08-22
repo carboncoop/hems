@@ -1,12 +1,12 @@
 ARG ha_machine_name=intel-nuc
 
-FROM carboncoop/${ha_machine_name}-alpine-hems-ha-build:latest as builder
+FROM carboncoop/${ha_machine_name}-hems-ha-build:latest as builder
 FROM homeassistant/${ha_machine_name}-homeassistant
 
 WORKDIR /usr/src/app
 
 COPY --from=builder /wheels /wheels
-COPY requirements/requirements.txt ./requirements.txt
+COPY --from=builder /wheels/requirements.txt ./requirements.txt
 
 RUN apk add --no-cache ca-certificates nmap iputils libxslt && apk add --no-cache --virtual=build-dependencies gcc musl-dev libffi-dev openssl-dev git make libxml2-dev libxslt-dev
 RUN pip3 install --upgrade pip && pip3 install --no-cache-dir -r ./requirements.txt -f /wheels && rm -rf /wheels

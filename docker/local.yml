@@ -2,11 +2,11 @@ version: '2'
 services:
     homeassistant:
         build:
-            dockerfile: ./docker/alpineRunDockerfile
+            dockerfile: ./docker/Dockerfile
             context: ../homeassistant
             args:
                 ha_machine_name: intel-nuc
-        image: carboncoop/intel-nuc-alpine-hems-ha:latest
+        image: carboncoop/intel-nuc-hems-ha:latest
         ports:
             - "80:8123"
         restart: always
