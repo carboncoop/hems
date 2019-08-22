@@ -7,6 +7,8 @@
     service: homeassistant.turn_off
     entity_id: switch.immersion_heater
 
+# shelly MQTT discovery
+
 - id: shellies_announce
   alias: 'Shellies Announce'
   trigger:
@@ -29,3 +31,52 @@
       id: '{{ trigger.payload_json.id }}'
       mac: '{{ trigger.payload_json.mac }}'
       fw_ver: '{{ trigger.payload_json.fw_ver }}'
+
+# emonEVSE MQTT discovery and topic mapping
+
+- id: openevse_announce
+  alias: 'OpenEVSE Announce'
+  trigger:
+    - platform: homeassistant
+      event: start
+  action:
+    service: mqtt.publish
+    data:
+      topic: "openevse/rapi/in/$GV"
+      payload: ''
+
+- id: 'openevse_discovery'
+  alias: 'OpenEVSE Discovery'
+  trigger:
+    - platform: mqtt
+      topic: "openevse/rapi/out"
+  action:
+    service: python_script.openevse_discovery
+    data_template:
+      id: 'openevse'
+      mac: '000000'
+      fw_ver: '{{ trigger.payload }}'
+      
+- id: 'openevse_topic_map_command_on_rapi_enable'
+  alias: 'OpenEVSE topic mapping: command on to rapi enable'
+  trigger:
+    - platform: mqtt
+      topic: openevse/sleep
+      payload: "ON"
+  action:
+    service: mqtt.publish
+    data:
+      topic: "openevse/rapi/in/$FE"
+      payload: ''
+      
+- id: 'openevse_topic_map_command_off_rapi_disable'
+  alias: 'OpenEVSE topic mapping: command off / rapi sleep'
+  trigger:
+    - platform: mqtt
+      topic: openevse/sleep
+      payload: "OFF"
+  action:
+    service: mqtt.publish
+    data:
+      topic: "openevse/rapi/in/$FS"
+      payload: ''
