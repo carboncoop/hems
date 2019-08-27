@@ -1,16 +1,18 @@
 """
-This script adds MQTT discovery support for the emonEVSE. It is 95% based on something similar for Shelly wifi relays!
+This script adds MQTT discovery support for the OpenEVSE. It is pending changes to the MQTT API due in a future version 
+of the wifi controller.
+
+It is based on something similar for Shelly wifi relays:
+https://github.com/bieniu/ha-shellies-discovery
+
+As well as the OpenEVSE HA configuration by 
+https://github.com/TonyApuzzo/home-assistant-config/blob/master/packages/openevse.yaml
+
 
 Arguments:
  - discovery_prefix:    - discovery prefix in HA, default 'homeassistant',
                           optional
- - id                   - Shelly ID
- - mac                  - Shelly MAC address
- - fw_ver               - Shelly firmware version (optional)
- - temp_unit            - C for Celsius, F for Farenhait, default C (optional)
- - list of shelies relays and components for them, only for devices with relays
-                          (optional), by default all relays are added as
-                          switches.
+ - id                   - OpenEVSE ESP hardware ID
 
 Default configuration
 Automations:
@@ -33,16 +35,8 @@ Automations:
   action:
     service: python_script.openevse_discovery
     data_template:
-      id: '{{ trigger.payload_json.id }}'
-      mac: '{{ trigger.payload_json.mac }}'
-      fw_ver: '{{ trigger.payload_json.fw_ver }}'
+      id: '{{ trigger.payload_json }}'
 
-custom_updater:
-  track:
-    - python_scripts
-  python_script_urls:
-    - https://raw.githubusercontent.com/bieniu/home-assistant-config/master/python_scripts/python_scripts.json
-    
 ** EVSE status updates look like
 openevse/amp 0
 openevse/wh 0

@@ -26,9 +26,6 @@ default_config:
 # Discover some devices automatically
 #discovery:
 
-# Sensors
-sensor:
-
 # Text to speech
 #tts:
 #  - platform: google_translate
@@ -36,7 +33,6 @@ sensor:
 group: !include groups.yaml
 automation: !include automations.yaml
 script: !include scripts.yaml
-#packages: !include_dir_named packages
 
 recorder:
   purge_keep_days: 5
@@ -76,3 +72,46 @@ mqtt:
     password: ''
 
 python_script:
+
+# This is a temporary fixed configuration for the emonEVSE until discovery starts working
+#Sensors
+sensor:
+  - platform: mqtt
+    name: "OpenEVSE Temp 1"
+    state_topic: "openevse/temp1"
+    unit_of_measurement: 'C'
+    device_class: temperature
+    value_template: >-
+      {{- value|float -}}
+  - platform: mqtt
+    name: "OpenEVSE Charging Current"
+    icon: mdi:current-ac
+    state_topic: "openevse/amp"
+    unit_of_measurement: "A"
+    value_template: >-
+      {{- (value|float / 1000.0) | round(1) -}}
+  - platform: mqtt
+    name: "OpenEVSE Pilot Current"
+    icon: mdi:current-ac
+    state_topic: "openevse/pilot"
+    unit_of_measurement: "A"
+    value_template: >-
+      {{- value|int -}}
+  - platform: mqtt
+    name: "OpenEVSE Total Energy"
+    icon: mdi:gauge-full
+    state_topic: "openevse/wh"
+    unit_of_measurement: "kWh"
+    value_template: >-
+      {{- value|float / 1000 | round(2) -}}
+  - platform: mqtt
+    name: "OpenEVSE State"
+    state_topic: "openevse/state"
+    value_template: >-
+      {{- value|int -}}
+
+# Switches
+switch:
+  - platform: mqtt
+    name: "OpenEVSE Enable/Sleep"
+    command_topic: openevse/enable
