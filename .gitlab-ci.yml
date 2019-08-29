@@ -36,6 +36,7 @@ build base arm:
         refs:
             - dev
         changes:
+            - ".gitlab-ci.yml"
             - "homeassistant/requirements/requirements.txt"
             - "homeassistant/docker/buildDockerfile"
     script:
