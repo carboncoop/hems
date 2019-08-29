@@ -13,6 +13,7 @@ services:
         volumes:
             - ./data/carboncoop-hems-shared-data:/carboncoop-hems-shared-data
             - ./data/carboncoop-hems-homeassistant-data:/carboncoop-hems-homeassistant-data
+            - ./data/carboncoop-hems-homeassistant-config-storage:/config/.storage
         environment:
             - BALENA_DEVICE_UUID=b6364ec4-3a08-46a5-a0ef-9ef7a532f69f
             - BALENA_DEVICE_NAME_AT_INIT=wiley-fox
