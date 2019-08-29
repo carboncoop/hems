@@ -15,7 +15,6 @@ services:
         ports:
             - "80:8123"
         restart: always
-        privileged: true
         volumes:
             - carboncoop-hems-shared-data:/carboncoop-hems-shared-data
             - carboncoop-hems-homeassistant-data:/carboncoop-hems-homeassistant-data

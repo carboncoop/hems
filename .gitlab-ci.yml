@@ -40,7 +40,7 @@ build base arm:
             - "homeassistant/docker/buildDockerfile"
     script:
         - echo "$DOCKER_HUB_PASS" | docker login -u "$DOCKER_HUB_USER" --password-stdin
-        - docker build -f homeassistant/docker/buildDockerfile --tag carboncoop/raspberrypi3-hems-ha-build:latest --tag carboncoop/raspberrypi3-hems-ha-build:${CI_COMMIT_SHORT_SHA} ./homeassistant --build-arg balena_machine_name=raspberrypi3 --build-arg build_machine_arch=armv7hf
+        - docker build -f homeassistant/docker/buildDockerfile --tag carboncoop/raspberrypi3-hems-ha-build:latest --tag carboncoop/raspberrypi3-hems-ha-build:${CI_COMMIT_SHORT_SHA} ./homeassistant --build-arg ha_machine_name=raspberrypi3 --build-arg build_machine_arch=armv7hf
         - docker push carboncoop/raspberrypi3-hems-ha-build:latest
         - docker push carboncoop/raspberrypi3-hems-ha-build:${CI_COMMIT_SHORT_SHA}
 
