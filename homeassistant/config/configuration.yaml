@@ -13,23 +13,7 @@ homeassistant:
   # Customization file
   customize: !include customize.yaml
 
-# Configure a default setup of Home Assistant (frontend, api, etc)
 default_config:
-
-# Show the introduction message on startup.
-#introduction:
-
-# Uncomment this if you are using SSL/TLS, running in Docker container, etc.
-# http:
-#   base_url: example.duckdns.org:8123
-
-# Discover some devices automatically
-#discovery:
-
-# Text to speech
-#tts:
-#  - platform: google_translate
-
 group: !include groups.yaml
 automation: !include automations.yaml
 script: !include scripts.yaml
@@ -46,6 +30,15 @@ logger:
     logs:
         custom_components.openadr_ven: debug
         custom_components.openadr_ven.oadr_agent: debug
+
+mqtt:
+    broker: 10.42.0.1
+    discovery: true
+    discovery_prefix: homeassistant
+    username: ''
+    password: ''
+
+python_script:
 
 balena:
 
@@ -64,14 +57,6 @@ openadr_ven:
     ca_cert_url: "http://openadr-staging.carbon.coop/api/ca/certificate"
     hub_hems_registration_url: "https://hub-staging.carbon.coop/api/dsr/register-hems"
 
-mqtt:
-    broker: 10.42.0.1
-    discovery: true
-    discovery_prefix: homeassistant
-    username: ''
-    password: ''
-
-python_script:
 
 # This is a temporary fixed configuration for the emonEVSE until discovery starts working
 #Sensors
