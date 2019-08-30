@@ -19,7 +19,7 @@ build base amd64:
         refs:
             - dev
         changes:
-            - "homeassistant/requirements/requirements.txt"
+            - "homeassistant/requirements/requirements.in"
             - "homeassistant/docker/buildDockerfile"
     
     script:
@@ -37,7 +37,7 @@ build base arm:
             - dev
         changes:
             - ".gitlab-ci.yml"
-            - "homeassistant/requirements/requirements.txt"
+            - "homeassistant/requirements/requirements.in"
             - "homeassistant/docker/buildDockerfile"
     script:
         - echo "$DOCKER_HUB_PASS" | docker login -u "$DOCKER_HUB_USER" --password-stdin
