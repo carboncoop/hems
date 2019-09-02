@@ -48,8 +48,9 @@ logger:
     default: warning
     logs:
         custom_components.openadr_ven: debug
-        custom_components.openadr_ven.oadr_agent: debug
+        custom_components.openadr_ven.pyoadr_ven: debug
         custom_components.shelly: warning
+        pyoadr_ven: debug
 
 balena:
 
@@ -58,17 +59,16 @@ openadr_ven:
     vtn_address: "https://openadr-staging.carbon.coop"
     security_level: "standard"
     poll_interval_secs: 15
-    log_xml: False
-    opt_in_timeout_secs: 3
-    opt_in_default_decision: "optIn"
-    request_events_on_startup: True
+    log_xml: True
+    opt_timeout_secs: 0 # everything will be opted in straight away
+    opt_default_decision: "optIn"
+    request_events_on_startup: False
     report_parameters: {}
     client_pem_bundle_filepath: "/carboncoop-hems-shared-data/client.pem"
     ca_cert_filepath: "/carboncoop-hems-shared-data/ca.crt"
     ca_cert_url: "http://openadr-staging.carbon.coop/api/ca/certificate"
     hub_hems_registration_url: "https://hub-staging.carbon.coop/api/dsr/register-hems"
-
-shelly:
+    db_filepath: "/carboncoop-hems-shared-data/pyoadr_ven.db"
 
 # switch:
 #   - platform: shelly

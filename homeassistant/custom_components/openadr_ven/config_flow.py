@@ -29,31 +29,18 @@ class OAdrFlowHandler(config_entries.ConfigFlow):
             _LOGGER.info("file error: %s", error)
             raise IOError
 
-        return await self.async_create_openadr_client()
-
-    async def async_create_openadr_client(self):
-        """Initialises an OpenADRVenAgent and stores it in hass data"""
-        from pyoadr_ven import OpenADRVenAgent
-
-        config = self.hass.data[const.DOMAIN][const.DATA_CONFIG]
-        ven_config = config.get(const.DOMAIN)
-
-        client = OpenADRVenAgent(
-            ven_id=balena.get_device_uuid(),
-            vtn_id=ven_config.get(const.VTN_ID),
-            vtn_address=ven_config.get(const.VTN_ADDRESS),
-            security_level=ven_config.get(const.SECURITY_LEVEL),
-            poll_interval_secs=ven_config.get(const.POLL_INTERVAL_SECS),
-            log_xml=ven_config.get(const.LOG_XML),
-            opt_in_timeout_secs=ven_config.get(const.OPT_IN_TIMEOUT_SECS),
-            opt_in_default_decision=ven_config.get(const.OPT_IN_DEFAULT_DECISION),
-            report_parameters=ven_config.get(const.REPORT_PARAMETERS),
-            client_pem_bundle=ven_config.get(const.CLIENT_PEM_BUNDLE_FILEPATH),
-            vtn_ca_cert=ven_config.get(const.CA_CERT_FILEPATH),
+        return self.async_create_entry(
+            title="OpenADRVen", data={"config_worked": "yes"}
         )
-        self.hass.data[const.DOMAIN][const.DATA_CLIENT] = client
+        # return self.async_create_entry()
 
-        return self.async_create_entry(title="client", data={"client": "yes"})
+    #     return await self.async_create_openadr_client()
+
+    # async def async_create_openadr_client(self):
+    #     """Initialises an OpenADRVenAgent and stores it in hass data"""
+    #     config = self.hass.data[const.DOMAIN][const.DATA_CONFIG]
+
+    #     return self.async_create_entry(title="client", data={"client": "yes"})
 
     async def async_step_user(self, user_input):
         """Handle a flow initialized by the user."""

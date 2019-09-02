@@ -28,11 +28,12 @@ async def async_setup_entry(
         vtn_address=ven_config.get(const.VTN_ADDRESS),
         poll_interval_secs=ven_config.get(const.POLL_INTERVAL_SECS),
         log_xml=ven_config.get(const.LOG_XML),
-        opt_in_timeout_secs=ven_config.get(const.OPT_IN_TIMEOUT_SECS),
-        opt_in_default_decision=ven_config.get(const.OPT_IN_DEFAULT_DECISION),
+        opt_timeout_secs=ven_config.get(const.OPT_TIMEOUT_SECS),
+        opt_default_decision=ven_config.get(const.OPT_DEFAULT_DECISION),
         report_parameters=ven_config.get(const.REPORT_PARAMETERS),
         client_pem_bundle=ven_config.get(const.CLIENT_PEM_BUNDLE_FILEPATH),
         vtn_ca_cert=ven_config.get(const.CA_CERT_FILEPATH),
+        db_filepath=ven_config.get(const.DB_FILEPATH),
     )
     oadr_client.onstart_method()
 
@@ -45,6 +46,7 @@ class VENConnectedSensor(BinarySensorDevice):
         self._name = const.BINARY_SENSOR_NAME
         self._state = False
         self._client = client
+        self._client.onstart_method()
         self._attributes = {}
 
     @property
@@ -64,12 +66,29 @@ class VENConnectedSensor(BinarySensorDevice):
 
     def update(self):
         self._client.run_main_processes()
-        active_or_pending_events = self._client.active_or_pending_events()
-        _LOGGER.info("Active or pending Events: %s", active_or_pending_events)
-        self._state = self._client.is_event_in_progress()
-        _LOGGER.info("Event in progress? %s", self._client.is_event_in_progress())
+        active_or_pending_events = self._client.active_or_pending_events
+        self._state = self._client.is_event_in_progress
+        _LOGGER.info("Event in progress? %s", self._client.is_event_in_progress)
         self.hass.states.set(f"{const.DOMAIN}.last_hass_update", datetime.utcnow())
-        # for event in active_or_pending_events:
-        #     _LOGGER.info(str(event))
-        #     state_key = f"{const.DOMAIN}.event_{event.event_id}"
-        #     self.hass.states.set(state_key, event.as_json_compatible_object())
+
+        _LOGGER.info("ACTIVE EVENTS:::::")
+        for event in self._client.active_events:
+            _LOGGER.info(str(event))
+        _LOGGER.info("NEAR EVENTS:::::")
+        for event in self._client.near_events:
+            _LOGGER.info(str(event))
+        _LOGGER.info("FAR EVENTS:::::")
+        for event in self._client.far_events:
+            _LOGGER.info(str(event))
+        _LOGGER.info("UNRESPONDED EVENTS:::::")
+        for event in self._client.unresponded_events:
+            _LOGGER.info(str(event))
+        _LOGGER.info("ACTIVE OR PENDING EVENTS:::::")
+        for event in active_or_pending_events:
+            _LOGGER.info(str(event))
+            self.hass.states.set(
+                f"{const.DOMAIN}.{event.event_id}_starts", event.start_time
+            )
+            self.hass.states.set(
+                f"{const.DOMAIN}.{event.event_id}_ends", event.end_time
+            )
