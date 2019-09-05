@@ -13,26 +13,7 @@ homeassistant:
   # Customization file
   customize: !include customize.yaml
 
-# Configure a default setup of Home Assistant (frontend, api, etc)
 default_config:
-
-# Show the introduction message on startup.
-#introduction:
-
-# Uncomment this if you are using SSL/TLS, running in Docker container, etc.
-# http:
-#   base_url: example.duckdns.org:8123
-
-# Discover some devices automatically
-#discovery:
-
-# Sensors
-sensor:
-
-# Text to speech
-#tts:
-#  - platform: google_translate
-
 group: !include groups.yaml
 automation: !include automations.yaml
 script: !include scripts.yaml
@@ -48,9 +29,17 @@ logger:
     default: warning
     logs:
         custom_components.openadr_ven: debug
-        custom_components.openadr_ven.pyoadr_ven: debug
         custom_components.shelly: warning
         pyoadr_ven: debug
+
+mqtt:
+    broker: 10.42.0.1
+    discovery: true
+    discovery_prefix: homeassistant
+    username: ''
+    password: ''
+
+python_script:
 
 balena:
 
@@ -70,16 +59,45 @@ openadr_ven:
     hub_hems_registration_url: "https://hub-staging.carbon.coop/api/dsr/register-hems"
     db_filepath: "/carboncoop-hems-shared-data/pyoadr_ven.db"
 
-# switch:
-#   - platform: shelly
-#     switches:
-#       immersion_heater:
-#         name: "Immersion Heater"
-#         host: 192.168.1.98
+# This is a temporary fixed configuration for the emonEVSE until discovery starts working
+#Sensors
+sensor:
+  - platform: mqtt
+    name: "OpenEVSE Temp 1"
+    state_topic: "openevse/temp1"
+    unit_of_measurement: 'C'
+    device_class: temperature
+    value_template: >-
+      {{- value|float -}}
+  - platform: mqtt
+    name: "OpenEVSE Charging Current"
+    icon: mdi:current-ac
+    state_topic: "openevse/amp"
+    unit_of_measurement: "A"
+    value_template: >-
+      {{- (value|float / 1000.0) | round(1) -}}
+  - platform: mqtt
+    name: "OpenEVSE Pilot Current"
+    icon: mdi:current-ac
+    state_topic: "openevse/pilot"
+    unit_of_measurement: "A"
+    value_template: >-
+      {{- value|int -}}
+  - platform: mqtt
+    name: "OpenEVSE Total Energy"
+    icon: mdi:gauge-full
+    state_topic: "openevse/wh"
+    unit_of_measurement: "kWh"
+    value_template: >-
+      {{- value|float / 1000 | round(2) -}}
+  - platform: mqtt
+    name: "OpenEVSE State"
+    state_topic: "openevse/state"
+    value_template: >-
+      {{- value|int -}}
 
-mqtt:
-    broker: mosquitto
-    discovery: true
-    discovery_prefix: homeassistant
-
-python_script:
+# Switches
+switch:
+  - platform: mqtt
+    name: "OpenEVSE Enable/Sleep"
+    command_topic: openevse/enable

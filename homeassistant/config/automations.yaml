@@ -1,11 +1,13 @@
-- alias: 'turn off shelly if oadr event in progress'
+- alias: 'Turn off demand side response appliances/assets if oadr event in progress'
   trigger:
     platform: state
     entity_id: binary_sensor.binary_ven_sensor
     to: 'on'
   action:
     service: homeassistant.turn_off
-    entity_id: switch.immersion_heater
+    entity_id: group.dsr
+
+# shelly MQTT discovery
 
 - id: shellies_announce
   alias: 'Shellies Announce'
@@ -29,3 +31,51 @@
       id: '{{ trigger.payload_json.id }}'
       mac: '{{ trigger.payload_json.mac }}'
       fw_ver: '{{ trigger.payload_json.fw_ver }}'
+
+# emonEVSE MQTT discovery and topic mapping
+# This can be enabled once the controller has been updated with new MQTT API
+
+#- id: openevse_announce
+  #alias: 'OpenEVSE Announce'
+  #trigger:
+    #- platform: homeassistant
+      #event: start
+  #action:
+    #service: mqtt.publish
+    #data:
+      #topic: openevse/command
+      #payload: announce
+
+#- id: 'openevse_discovery'
+  #alias: 'OpenEVSE Discovery'
+  #trigger:
+  #- platform: mqtt
+    #topic: openevse/announce
+  #action:
+    #service: python_script.openevse_discovery
+    #data_template:
+      #id: '{{ trigger.payload_json }}'
+
+- id: 'openevse_turn_on_to_rapi_enable'
+  alias: 'OpenEVSE map on command to RAPI enable'
+  trigger:
+    - platform: mqtt
+      topic: openevse/enable
+      payload: "ON"
+  action:
+    service: mqtt.publish
+    data:
+        topic: "openevse/rapi/in/$FE"
+        payload: ""
+
+- id: 'openevse_turn_off_to_rapi_sleep'
+  alias: 'OpenEVSE map off command to RAPI enable'
+  trigger:
+    - platform: mqtt
+      topic: openevse/enable
+      payload: "OFF"
+  action:
+    service: mqtt.publish
+    data:
+        topic: "openevse/rapi/in/$FS"
+        payload: ""

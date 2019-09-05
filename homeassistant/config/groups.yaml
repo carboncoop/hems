@@ -1,1 +1,4 @@
-
+dsr:
+  name: Demand Side Response 
+  entities:
+    - switch.openevse_enable_sleep

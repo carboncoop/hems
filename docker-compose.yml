@@ -7,17 +7,14 @@ volumes:
 services:
     homeassistant:
         build:
-            dockerfile: ./docker/alpineRunDockerfile
+            dockerfile: ./docker/Dockerfile
             context: ./homeassistant
             args:
-                build_machine_arch: armv7hf
-                balena_machine_name: raspberrypi3
-                udev: 1
-        image: carboncoop/raspberrypi3-alpine-hems-ha:latest
+                ha_machine_name: raspberrypi3
+        image: carboncoop/raspberrypi3-hems-ha:latest
         ports:
             - "80:8123"
         restart: always
-        privileged: true
         volumes:
             - carboncoop-hems-shared-data:/carboncoop-hems-shared-data
             - carboncoop-hems-homeassistant-data:/carboncoop-hems-homeassistant-data

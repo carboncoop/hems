@@ -1,26 +1,19 @@
-Carbon Co-op Home Energy ManagementSystem
-=========================================
+Carbon Co-op Home Energy Management System
+==========================================
 
 This is the main repository for the HEMS software deployment. This currently 
 consists of 
 
 * A Home Assistant build with custom components:
-  * Base configuration (homeassisstant/config/).  
-  * VEN client (for connecting to DRMS/VTN) (homeassisstant/custom_components/openadr_ven).
-  * DR scheduler component homeassisstant/custom_components/scheduler).
-  * EV controller interfacer component (homeassisstant/custom_components/emonevse).
-  * Shelly controller interfacer component (homeassisstant/custom_components/shelly).
-  * Energy smart appliance entity for abstraction of interaction with 'smart appliances' (homeassisstant/custom_components/esa).
-* Docker files for local builds (./docker) and those used by balena (./balena) including base configuration of MQTT broker.
-* Gitlab CI/CD files.
-* HEMS provisioning scripts (found in provisioning/).
-* Documentation for hardware installations can be found in the main OpenDSR docs.
-
-Note:
-
-* The dev branch pushes to test installations.
-* The master branch pushes to 'canary' installations in-field.
-* A separate process schedules a deployment to all production HEMS.
+  * Custom base configuration (homeassisstant/config/configuration.yml).  
+  * Custom automations (homeassistant/config/automations.yml).
+  * Custom groups (homeassistant/config/groups.yaml).
+  * Auto-discovery and configuration scripts for shelly and emonevse (homeassistant/config/python_scripts/*).
+  * OpenADR VEN integration (for connecting to DRMS/VTN) (homeassisstant/custom_components/openadr_ven).
+* Docker files for local builds (./docker) including configuration of MQTT broker.
+* Gitlab CI/CD file (.gitlab-ci.yml).
+* HEMS provisioning scripts (provisioning/*).
+* Documentation for hardware testing and installation can be found in the main OpenDSR docs.
 
 Build and Deploy
 ================
@@ -30,15 +23,20 @@ Local development on laptop (run directly on your laptop)
 ---------------------------------------------------------------------------------------
 Build the base image (only needs to be done if the wheel build or non-python dependencies change):
 ```
-docker-compose -f ./docker/build.alpine.yml build
+docker-compose -f ./docker/build.yml build
 ```
-Build the runtime image:
+Run a local version on your laptop:
 ```
-docker-compose -f ./docker/local.yml up --build`
+docker-compose -f ./docker/local.yml up --build
+```
+Run a local version on laptop connecting to the MQTT broker on a HEMS:
+```
+docker-compose -f ./docker/local-no-mqtt.yml up --build
 ```
 
-Balena local build & deploy to a single device (e.g. RPI3 on your desk)
-----------------------------------------------------------------------
+Balena local build & deploy to a single device (e.g. RPI3 on your desk) 
+-----------------------------------------------------------------------
+(Note! this doesn't seem to be working properly atm.)
 ```
 balena push $RPI_IP_ADDRESS`
 ```
@@ -54,6 +52,6 @@ Pipeline build
 --------------
 A commit to the dev/master branch will trigger a pipeline build. In both cases an SD card image is produced containing the latest application version and archived on S3 for use in provisioning.
 
-Pushes to the 'dev' branch will goto all test bench setups. Pushes to 'master' will goto canary installations not the whole device fleet.
+Pushes to the 'dev' branch will goto all test setups. Pushes to 'master' will goto canary installations not the whole device fleet.
 
 Pipeline builds take about 5 minutes to be deployed to devices.
