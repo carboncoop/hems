@@ -67,7 +67,7 @@ dns-search=
 method=auto">./balena-hotspot
 
 # Find an available loopback device
-AVAILABLE_LOOPBACK_DEVICE=`losetup -f`
+AVAILABLE_LOOPBACK_DEVICE=`sudo losetup -f`
 
 # Make a folder to mount in
 sudo mkdir -p ./tmp/imgmnt
