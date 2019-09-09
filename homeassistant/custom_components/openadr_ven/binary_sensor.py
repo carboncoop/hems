@@ -1,3 +1,6 @@
+"""Binary sensor for the OpenAdrVEN.
+   If True, an OpenADR event is in progress
+"""
 import logging
 from datetime import datetime
 from datetime import timedelta
@@ -22,7 +25,7 @@ async def async_setup_entry(
     dom_data = hass.data.get(const.DOMAIN)
     config = dom_data.get(const.DATA_CONFIG)
     ven_config = config.get(const.DOMAIN)
-    oadr_client = OpenADRVenAgent(
+    oadr_agent = OpenADRVenAgent(
         ven_id=balena.get_device_uuid(),
         vtn_id=ven_config.get(const.VTN_ID),
         vtn_address=ven_config.get(const.VTN_ADDRESS),
@@ -35,18 +38,17 @@ async def async_setup_entry(
         vtn_ca_cert=ven_config.get(const.CA_CERT_FILEPATH),
         db_filepath=ven_config.get(const.DB_FILEPATH),
     )
-    oadr_client.onstart_method()
 
-    if oadr_client:
-        async_add_devices([VENConnectedSensor(hass, oadr_client)])
+    if oadr_agent:
+        async_add_devices([VENConnectedSensor(hass, oadr_agent)])
 
 
 class VENConnectedSensor(BinarySensorDevice):
-    def __init__(self, hass, client):
+    def __init__(self, hass, agent):
         self._name = const.BINARY_SENSOR_NAME
         self._state = False
-        self._client = client
-        self._client.onstart_method()
+        self._agent = agent
+        self._agent.request_events()
         self._attributes = {}
 
     @property
@@ -65,23 +67,23 @@ class VENConnectedSensor(BinarySensorDevice):
         return self._attributes
 
     def update(self):
-        self._client.run_main_processes()
-        active_or_pending_events = self._client.active_or_pending_events
-        self._state = self._client.is_event_in_progress
-        _LOGGER.info("Event in progress? %s", self._client.is_event_in_progress)
+        self._agent.tick()
+        active_or_pending_events = self._agent.active_or_pending_events
+        self._state = self._agent.is_event_in_progress
+        _LOGGER.info("Event in progress? %s", self._agent.is_event_in_progress)
         self.hass.states.set(f"{const.DOMAIN}.last_hass_update", datetime.utcnow())
 
         _LOGGER.info("ACTIVE EVENTS:::::")
-        for event in self._client.active_events:
+        for event in self._agent.active_events:
             _LOGGER.info(str(event))
         _LOGGER.info("NEAR EVENTS:::::")
-        for event in self._client.near_events:
+        for event in self._agent.near_events:
             _LOGGER.info(str(event))
         _LOGGER.info("FAR EVENTS:::::")
-        for event in self._client.far_events:
+        for event in self._agent.far_events:
             _LOGGER.info(str(event))
         _LOGGER.info("UNRESPONDED EVENTS:::::")
-        for event in self._client.unresponded_events:
+        for event in self._agent.unresponded_events:
             _LOGGER.info(str(event))
         _LOGGER.info("ACTIVE OR PENDING EVENTS:::::")
         for event in active_or_pending_events:

@@ -32,15 +32,6 @@ class OAdrFlowHandler(config_entries.ConfigFlow):
         return self.async_create_entry(
             title="OpenADRVen", data={"config_worked": "yes"}
         )
-        # return self.async_create_entry()
-
-    #     return await self.async_create_openadr_client()
-
-    # async def async_create_openadr_client(self):
-    #     """Initialises an OpenADRVenAgent and stores it in hass data"""
-    #     config = self.hass.data[const.DOMAIN][const.DATA_CONFIG]
-
-    #     return self.async_create_entry(title="client", data={"client": "yes"})
 
     async def async_step_user(self, user_input):
         """Handle a flow initialized by the user."""
