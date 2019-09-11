@@ -1,7 +1,7 @@
 - alias: 'Turn off demand side response appliances/assets if oadr event in progress'
   trigger:
     platform: state
-    entity_id: binary_sensor.binary_ven_sensor
+    entity_id: binary_sensor.dr_event_in_progress
     to: 'on'
   action:
     service: homeassistant.turn_off
