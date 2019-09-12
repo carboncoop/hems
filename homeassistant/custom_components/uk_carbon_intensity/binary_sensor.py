@@ -11,7 +11,7 @@ from homeassistant.helpers.typing import HomeAssistantType
 
 _LOGGER = logging.getLogger(__name__)
 
-SCAN_INTERVAL = timedelta(minutes=30)
+SCAN_INTERVAL = timedelta(minutes=1)
 
 
 async def async_setup_entry(
@@ -26,7 +26,6 @@ class UkCarbonIntensitySensor(BinarySensorDevice):
         self._name = const.BINARY_SENSOR_NAME
         self._state = False
         self._attributes = {}
-        self.update()
 
     @property
     def name(self):
@@ -41,7 +40,7 @@ class UkCarbonIntensitySensor(BinarySensorDevice):
         return self._attributes
 
     def update(self):
-        outcode = self.hass.data[const.DOMAIN][const.OUTCODE]
+        outcode = self.hass.data.get(const.DOMAIN).get(const.OUTCODE)
         if not outcode:
             _LOGGER.warning("Can't find your outcode so giving national details")
             response = requests.get("https://api.carbonintensity.org.uk/intensity")
