@@ -100,3 +100,5 @@ switch:
   - platform: mqtt
     name: "OpenEVSE Enable/Sleep"
     command_topic: openevse/enable
+
+uk_carbon_intensity:
