@@ -1,17 +1,12 @@
-homeassistant:
-  # Name of the location where Home Assistant is running
-  name: Home
-  # Location required to calculate the time the sun rises and sets
-  latitude: 52.5575
-  longitude: -3.8393
-  # Impacts weather/sunrise data (altitude above sea level in meters)
-  elevation: 0
-  # metric for Metric, imperial for Imperial
-  unit_system: metric
-  # Pick yours from here: http://en.wikipedia.org/wiki/List_of_tz_database_time_zones
-  time_zone: Europe/London
-  # Customization file
-  customize: !include customize.yaml
+# homeassistant:
+#   # Name of the location where Home Assistant is running
+#   name: Home
+#   # metric for Metric, imperial for Imperial
+#   unit_system: metric
+#   # Pick yours from here: http://en.wikipedia.org/wiki/List_of_tz_database_time_zones
+#   time_zone: Europe/London
+#   # Customization file
+#   customize: !include customize.yaml
 
 default_config:
 automation: !include automations.yaml
@@ -28,8 +23,6 @@ logger:
     default: warning
     logs:
         custom_components.openadr_ven: debug
-        custom_components.shelly: warning
-        pyoadr_ven: debug
 
 mqtt:
     broker: 10.42.0.1
@@ -47,7 +40,7 @@ openadr_ven:
     vtn_address: "https://openadr-staging.carbon.coop"
     security_level: "standard"
     poll_interval_secs: 15
-    log_xml: True
+    log_xml: False
     opt_timeout_secs: 0 # everything will be opted in straight away
     opt_default_decision: "optIn"
     request_events_on_startup: False
