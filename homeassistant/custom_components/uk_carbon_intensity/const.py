@@ -1,6 +1,6 @@
 """Constants for Uk Carbon Intensity."""
 DOMAIN = "uk_carbon_intensity"
-BINARY_SENSOR_NAME = "Low Carbon Electricty?"
+BINARY_SENSOR_NAME = "Low Carbon Electricity?"
 OUTCODE = "outcode"
 FORECAST = "forecast"
 INDEX = "index"
