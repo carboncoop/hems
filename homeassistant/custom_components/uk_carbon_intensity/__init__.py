@@ -18,7 +18,6 @@ async def async_setup(hass: HomeAssistantType, config: ConfigEntry) -> bool:
 
 async def async_setup_entry(hass: HomeAssistantType, entry: ConfigEntry) -> bool:
     """Setup UK carbon intensity integration from a config flow entry"""
-
     hass.async_add_job(
         hass.config_entries.async_forward_entry_setup(entry, "binary_sensor")
     )
@@ -30,5 +29,5 @@ async def async_setup_entry(hass: HomeAssistantType, entry: ConfigEntry) -> bool
 
 async def async_unload_entry(hass, entry):
     """Unload a config entry."""
-    bridge = hass.data[const.DOMAIN].pop(entry.data["binary_sensor"])
-    return await bridge.async_reset()
+    carbon_sensor = hass.data[const.DOMAIN].pop(entry.data["outcode"])
+    return await carbon_sensor.async_reset()

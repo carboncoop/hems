@@ -22,10 +22,7 @@ class UkCarbonIntensityFlowHandler(config_entries.ConfigFlow):
         outcode = _get_outcode_for_coords(latitude, longitude)
         self.hass.data[const.DOMAIN] = {}
         self.hass.data[const.DOMAIN][const.OUTCODE] = outcode
-        return self.async_create_entry(
-            title=const.BINARY_SENSOR_NAME,
-            data={"carbon_intensity_outcode_used": outcode},
-        )
+        return self.async_create_entry(title=const.DOMAIN, data={"outcode": outcode})
 
 
 def _get_outcode_for_coords(lat, lon):

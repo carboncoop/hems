@@ -15,17 +15,19 @@ SCAN_INTERVAL = timedelta(minutes=1)
 
 
 async def async_setup_entry(
-    hass: HomeAssistantType, config: ConfigEntry, async_add_devices
+    hass: HomeAssistantType, entry: ConfigEntry, async_add_devices
 ) -> bool:
-    async_add_devices([UkCarbonIntensitySensor(hass)])
+    outcode = entry.data["outcode"]
+    async_add_devices([UkCarbonIntensitySensor(hass, outcode)])
     return True
 
 
 class UkCarbonIntensitySensor(BinarySensorDevice):
-    def __init__(self, hass):
+    def __init__(self, hass, outcode):
         self._name = const.BINARY_SENSOR_NAME
         self._state = False
         self._attributes = {}
+        self._outcode = outcode
 
     @property
     def name(self):
@@ -40,23 +42,23 @@ class UkCarbonIntensitySensor(BinarySensorDevice):
         return self._attributes
 
     def update(self):
-        outcode = self.hass.data.get(const.DOMAIN).get(const.OUTCODE)
-        if not outcode:
-            _LOGGER.warning("Can't find your outcode so giving national details")
-            response = requests.get("https://api.carbonintensity.org.uk/intensity")
-            response.raise_for_status()
-            intensity = response.json()["data"][0]["intensity"]
-        else:
-
+        _LOGGER.info(f"outcode is {self._outcode}")
+        if self._outcode:
             response = requests.get(
-                f"https://api.carbonintensity.org.uk/regional/postcode/{outcode}"
+                f"https://api.carbonintensity.org.uk/regional/postcode/{self._outcode}"
             )
             response.raise_for_status()
             intensity = response.json()["data"][0]["data"][0]["intensity"]
 
+        else:
+            _LOGGER.warning("Can't find your outcode so giving national details")
+            response = requests.get("https://api.carbonintensity.org.uk/intensity")
+            response.raise_for_status()
+            intensity = response.json()["data"][0]["intensity"]
+
         index = intensity[const.INDEX]
         self._attributes = {
-            const.OUTCODE: outcode,
+            const.OUTCODE: self._outcode,
             const.INDEX: index,
             const.FORECAST: intensity[const.FORECAST],
         }
