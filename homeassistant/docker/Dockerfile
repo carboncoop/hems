@@ -1,7 +1,8 @@
-ARG ha_machine_name=intel-nuc
+ARG ha_machine_name=amd64
+ARG ha_version
 
 FROM carboncoop/${ha_machine_name}-hems-ha-build:latest as builder
-FROM homeassistant/${ha_machine_name}-homeassistant
+FROM homeassistant/${ha_machine_name}-homeassistant:${ha_version}
 
 WORKDIR /usr/src/app
 

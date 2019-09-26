@@ -11,6 +11,7 @@ services:
             context: ./homeassistant
             args:
                 ha_machine_name: raspberrypi3
+                ha_version: 0.99.3
         image: carboncoop/raspberrypi3-hems-ha:latest
         ports:
             - "80:8123"
