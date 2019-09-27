@@ -10,41 +10,6 @@ variables:
 # The tasks.
 #
 
-build base amd64:
-    stage: buildintel
-    image: docker:latest
-    services:
-        - docker:dind
-    only:
-        refs:
-            - dev
-        changes:
-            - "homeassistant/requirements/requirements.in"
-            - "homeassistant/docker/buildDockerfile"
-    
-    script:
-        - echo "$DOCKER_HUB_PASS" | docker login -u "$DOCKER_HUB_USER" --password-stdin
-        - docker build -f homeassistant/docker/buildDockerfile --tag carboncoop/intel-nuc-hems-ha-build:latest --tag carboncoop/intel-nuc-hems-ha-build:${CI_COMMIT_SHORT_SHA} ./homeassistant
-        - docker push carboncoop/intel-nuc-hems-ha-build:latest
-        - docker push carboncoop/intel-nuc-hems-ha-build:${CI_COMMIT_SHORT_SHA}
-
-build base arm:
-    stage: buildarm
-    tags:
-        - arm
-    only:
-        refs:
-            - dev
-        changes:
-            - ".gitlab-ci.yml"
-            - "homeassistant/requirements/requirements.in"
-            - "homeassistant/docker/buildDockerfile"
-    script:
-        - echo "$DOCKER_HUB_PASS" | docker login -u "$DOCKER_HUB_USER" --password-stdin
-        - docker build -f homeassistant/docker/buildDockerfile --tag carboncoop/raspberrypi3-hems-ha-build:latest --tag carboncoop/raspberrypi3-hems-ha-build:${CI_COMMIT_SHORT_SHA} ./homeassistant --build-arg ha_machine_name=raspberrypi3 --build-arg build_machine_arch=armv7hf
-        - docker push carboncoop/raspberrypi3-hems-ha-build:latest
-        - docker push carboncoop/raspberrypi3-hems-ha-build:${CI_COMMIT_SHORT_SHA}
-
 deploy staging:
     stage: deploy
     tags:
@@ -64,7 +29,12 @@ build img:
     script:
         - /home/ubuntu/balena-cli/balena login --token ${BALENA_DEPLOY_API_KEY}
         - /home/ubuntu/balena-cli/balena os download raspberrypi3 -o carboncoop-raspberrypi3-hems-sdcard.img --version recommended #dl the latest balenaOS for rpi3
+        - /home/ubuntu/balena-cli/balena os download raspberrypi4 -o carboncoop-raspberrypi4-hems-sdcard.img --version recommended 
         - /home/ubuntu/balena-cli/balena preload carboncoop-raspberrypi3-hems-sdcard.img -c "current" --app carboncoop-hems-staging --dont-check-arch --splash-image ./provisioning/ccoop_logo.png #preload application
+        - /home/ubuntu/balena-cli/balena preload carboncoop-raspberrypi4-hems-sdcard.img -c "current" --app carboncoop-hems-staging --dont-check-arch --splash-image ./provisioning/ccoop_logo.png #preload application
         - zip -r carboncoop-raspberrypi3-hems-sdcard.img.zip carboncoop-raspberrypi3-hems-sdcard.img
+        - zip -r carboncoop-raspberrypi4-hems-sdcard.img.zip carboncoop-raspberrypi4-hems-sdcard.img
         - aws s3 cp carboncoop-raspberrypi3-hems-sdcard.img.zip s3://opendsr-sdimg/carboncoop-raspberrypi3-hems-sdcard.img.zip
+        - aws s3 cp carboncoop-raspberrypi4-hems-sdcard.img.zip s3://opendsr-sdimg/carboncoop-raspberrypi4-hems-sdcard.img.zip
         - aws s3api put-object-tagging --bucket opendsr-sdimg --key carboncoop-raspberrypi3-hems-sdcard.img.zip --tagging "TagSet=[{Key=commitid,Value=${CI_COMMIT_SHORT_SHA}}]"
+        - aws s3api put-object-tagging --bucket opendsr-sdimg --key carboncoop-raspberrypi4-hems-sdcard.img.zip --tagging "TagSet=[{Key=commitid,Value=${CI_COMMIT_SHORT_SHA}}]"
