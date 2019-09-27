@@ -1,21 +1,22 @@
 ARG ha_machine_name=amd64
-ARG ha_version
 
-FROM carboncoop/${ha_machine_name}-hems-ha-build:latest as builder
+ARG ha_version
 FROM homeassistant/${ha_machine_name}-homeassistant:${ha_version}
 
-WORKDIR /usr/src/app
+#Redundant ARG required for using in both FROM statements and build commands
+ARG ha_version
 
-COPY --from=builder /wheels /wheels
-COPY --from=builder /wheels/requirements.txt ./requirements.txt
+WORKDIR /wheels
+RUN apk add --no-cache --virtual=build-dependencies git ca-certificates libffi-dev openssl-dev nmap iputils build-base linux-headers tzdata gcc musl-dev libxml2-dev libxslt-dev mariadb-dev postgresql-dev
 
-RUN apk add --no-cache ca-certificates nmap iputils libxslt && apk add --no-cache --virtual=build-dependencies gcc musl-dev libffi-dev openssl-dev git make libxml2-dev libxslt-dev
-RUN pip3 install --upgrade pip && pip3 install --no-cache-dir -r ./requirements.txt -f /wheels && rm -rf /wheels
+# Install hass and ven custom component dependencies
+RUN pip3 install --no-cache-dir --upgrade pip-tools pip wheel
 RUN apk del build-dependencies && rm -rf /tmp/* /var/tmp/* /var/cache/apk/*
+
+RUN pip3 install pyoadr_ven==0.3.1 pem
 
 # Copy the config files that configuration.yaml includes
 COPY config /config
 COPY custom_components /config/custom_components
 
-# Copy 
-#CMD [ "python3", "-m", "homeassistant", "--config", "/config" ]
+CMD [ "python3", "-m", "homeassistant", "--config", "/config" ]

@@ -20,9 +20,14 @@ recorder:
     entities:
       - sun.sun
 logger:
-    default: warning
-    logs:
-        custom_components.openadr_ven: debug
+  default: critical
+  logs:
+    custom_components.openadr_ven: debug
+
+history:
+  exclude:
+    entities:
+      - openadr_ven.last_hass_update
 
 mqtt:
     broker: 10.42.0.1
@@ -32,6 +37,14 @@ mqtt:
     password: ''
 
 python_script:
+
+frontend:
+  themes:
+    carboncoop:
+      primary-color: '#f42434'
+
+lovelace:
+  mode: yaml
 
 balena:
 
@@ -123,10 +136,12 @@ sensor:
     value_template: >-
       {{- value|int -}}
 
-# Switches
+# OpenEVSE mannual config - can be removed once auto-config enabled
 switch:
   - platform: mqtt
     name: "OpenEVSE Enable/Sleep"
     command_topic: openevse/enable
 
 uk_carbon_intensity:
+
+

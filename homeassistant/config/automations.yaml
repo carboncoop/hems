@@ -79,3 +79,13 @@
     data:
         topic: "openevse/rapi/in/$FS"
         payload: ""
+
+# Set carboncoop theme on startup
+- alias: 'Set theme at startup'
+  trigger:
+    - platform: homeassistant
+      event: start
+  action:
+    service: frontend.set_theme
+    data:
+      name: carboncoop
