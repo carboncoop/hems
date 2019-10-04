@@ -1,4 +1,4 @@
-"""Binary sensor for the OpenAdrVEN.
+"""Binary sensor for the PowerShaper service.
    If True, an OpenADR event is in progress
 """
 import logging
@@ -75,9 +75,11 @@ class VENConnectedSensor(BinarySensorDevice):
         self._agent.tick()
         active_or_pending_events = self._agent.active_or_pending_events
         self._state = self._agent.is_event_in_progress
+        self._attributes={"events":active_or_pending_events}
+        
         _LOGGER.info("Event in progress? %s", self._agent.is_event_in_progress)
         self.hass.states.set(f"{const.DOMAIN}.last_hass_update", datetime.utcnow())
-
+        
         _LOGGER.info("ACTIVE EVENTS:::::")
         for event in self._agent.active_events:
             _LOGGER.info(str(event))
@@ -91,11 +93,22 @@ class VENConnectedSensor(BinarySensorDevice):
         for event in self._agent.unresponded_events:
             _LOGGER.info(str(event))
         _LOGGER.info("ACTIVE OR PENDING EVENTS:::::")
-        for event in active_or_pending_events:
-            _LOGGER.info(str(event))
+        
+        
+        if active_or_pending_events:
+            def event_time_min(event):
+                return event.start_time
+            next_event=min(active_or_pending_events,key=event_time_min)
             self.hass.states.set(
-                f"{const.DOMAIN}.{event.event_id}_starts", event.start_time
+                f"{const.DOMAIN}.next_event", f"{event.start_time}"
             )
-            self.hass.states.set(
-                f"{const.DOMAIN}.{event.event_id}_ends", event.end_time
-            )
+
+            for event in active_or_pending_events:
+                _LOGGER.info(str(event))
+                self.hass.states.set(
+                    f"{const.DOMAIN}.{event.event_id}_starts", event.start_time
+                )
+                self.hass.states.set(
+                    f"{const.DOMAIN}.{event.event_id}_ends", event.end_time
+                )
+    

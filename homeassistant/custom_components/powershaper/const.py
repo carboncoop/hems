@@ -1,5 +1,5 @@
 """Define constants for the OpenADR VEN component."""
-DOMAIN = "openadr_ven"
+DOMAIN = "powershaper"
 ATTR_LAST_DATA = "last_data"
 CONF_APP_KEY = "app_key"
 DATA_CLIENT = "data_client"

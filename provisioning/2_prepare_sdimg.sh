@@ -48,7 +48,7 @@ mac-address-randomization=0
 mode=ap
 seen-bssids=
 ssid=ccoop-hems-$BALENA_UUID_SHORT
-powersave=0
+powersave=2
 
 [wifi-security]
 group=

@@ -11,7 +11,7 @@ _LOGGER = logging.getLogger(__name__)
 
 
 @config_entries.HANDLERS.register(const.DOMAIN)
-class OAdrFlowHandler(config_entries.ConfigFlow):
+class PowerShaperFlowHandler(config_entries.ConfigFlow):
     """Configuration flow for the openadr ven component"""
 
     async def async_step_get_ca(self):
@@ -30,7 +30,7 @@ class OAdrFlowHandler(config_entries.ConfigFlow):
             raise IOError
 
         return self.async_create_entry(
-            title="OpenADRVen", data={"config_worked": "yes"}
+            title="PowerShaper", data={"config_worked": "yes"}
         )
 
     async def async_step_user(self, user_input):

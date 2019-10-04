@@ -1,12 +1,7 @@
-# homeassistant:
-#   # Name of the location where Home Assistant is running
-#   name: Home
-#   # metric for Metric, imperial for Imperial
-#   unit_system: metric
-#   # Pick yours from here: http://en.wikipedia.org/wiki/List_of_tz_database_time_zones
-#   time_zone: Europe/London
-#   # Customization file
-#   customize: !include customize.yaml
+homeassistant:
+  name: Home Energy Management System
+  unit_system: metric
+  time_zone: Europe/London
 
 default_config:
 automation: !include automations.yaml
@@ -19,6 +14,8 @@ recorder:
     domains:
     entities:
       - sun.sun
+      - openadr_ven.last_hass_update
+
 logger:
   default: critical
   logs:
@@ -46,9 +43,7 @@ frontend:
 lovelace:
   mode: yaml
 
-balena:
-
-openadr_ven:
+powershaper:
     vtn_id: "ccoopvtn01"
     vtn_address: "https://openadr-staging.carbon.coop"
     security_level: "standard"
@@ -99,7 +94,7 @@ openadr_ven:
     hub_hems_registration_url: "https://hub-staging.carbon.coop/api/dsr/register-hems"
     db_filepath: "/carboncoop-hems-shared-data/pyoadr_ven.db"
 
-# This is a temporary fixed configuration for the emonEVSE until discovery starts working
+# This is a temporary fixed configuration for the emonEVSE until discovery is implemented
 #Sensors
 sensor:
   - platform: mqtt
@@ -136,7 +131,6 @@ sensor:
     value_template: >-
       {{- value|int -}}
 
-# OpenEVSE mannual config - can be removed once auto-config enabled
 switch:
   - platform: mqtt
     name: "OpenEVSE Enable/Sleep"

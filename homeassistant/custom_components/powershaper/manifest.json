@@ -1,6 +1,6 @@
 {
-  "domain": "openadr_ven",
-  "name": "OpenADR VEN",
+  "domain": "powershaper",
+  "name": "PowerShaper",
   "config_flow": true,
   "documentation": "https://carbon.coop",
   "dependencies": [],

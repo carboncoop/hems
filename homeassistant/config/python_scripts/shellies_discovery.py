@@ -157,6 +157,10 @@ ATTR_TRUE_FALSE_PAYLOAD = {ATTR_ON: 'true', ATTR_OFF: 'false'}
 ATTR_1_0_PAYLOAD = {ATTR_ON: '1', ATTR_OFF: '0'}
 ATTR_EXPIRE_AFTER = '7200'
 
+RELAY_GROUP="dsr"
+ESA_GROUP="esa"
+add_relay_to_groups=[RELAY_GROUP,ESA_GROUP]
+
 develop = False
 retain = True
 qos = 0
@@ -242,81 +246,6 @@ else:
         bin_sensors_classes = [ATTR_HEAT]
         bin_sensors_payload = [ATTR_1_0_PAYLOAD]
 
-    if id[:-7] == 'shellyswitch':
-        model = ATTR_MODEL_SHELLY2
-        relays = 2
-        rollers = 1
-        relays_sensors = [ATTR_POWER, ATTR_ENERGY]
-        relays_sensors_units = [ATTR_UNIT_W, ATTR_UNIT_KWH]
-        relays_sensors_classes = [ATTR_POWER, ATTR_POWER]
-        relays_sensors_templates = [
-            ATTR_TEMPLATE_POWER,
-            ATTR_TEMPLATE_ENERGY
-        ]
-        relays_bin_sensors = [ATTR_INPUT, ATTR_LONGPUSH]
-        relays_bin_sensors_payload = [ATTR_1_0_PAYLOAD, ATTR_1_0_PAYLOAD]
-
-    if id[:-7] == 'shellyswitch25':
-        model = ATTR_MODEL_SHELLY25
-        relays = 2
-        rollers = 1
-        relays_sensors = [ATTR_POWER, ATTR_ENERGY]
-        relays_sensors_units = [ATTR_UNIT_W, ATTR_UNIT_KWH]
-        relays_sensors_classes = [ATTR_POWER, ATTR_POWER]
-        relays_sensors_templates = [
-            ATTR_TEMPLATE_POWER,
-            ATTR_TEMPLATE_ENERGY
-        ]
-        relays_bin_sensors = [ATTR_INPUT, ATTR_LONGPUSH]
-        relays_bin_sensors_payload = [ATTR_1_0_PAYLOAD, ATTR_1_0_PAYLOAD]
-        sensors = [ATTR_TEMPERATURE]
-        sensors_classes = sensors
-        sensors_units = [temp_unit]
-        sensors_templates = [ATTR_TEMPLATE_TEMPERATURE]
-        bin_sensors = [ATTR_OVERTEMPERATURE]
-        bin_sensors_classes = [ATTR_HEAT]
-        bin_sensors_payload = [ATTR_1_0_PAYLOAD]
-
-    if id[:-7] == 'shellyplug':
-        model = ATTR_MODEL_SHELLYPLUG
-        relays = 1
-        relays_sensors = [ATTR_POWER, ATTR_ENERGY]
-        relays_sensors_units = [ATTR_UNIT_W, ATTR_UNIT_KWH]
-        relays_sensors_classes = [ATTR_POWER, ATTR_POWER]
-        relays_sensors_templates = [
-            ATTR_TEMPLATE_POWER,
-            ATTR_TEMPLATE_ENERGY
-        ]
-
-    if id[:-7] == 'shellyplug-s':
-        model = ATTR_MODEL_SHELLYPLUG_S
-        relays = 1
-        relays_sensors = [ATTR_POWER, ATTR_ENERGY]
-        relays_sensors_units = [ATTR_UNIT_W, ATTR_UNIT_KWH]
-        relays_sensors_classes = [ATTR_POWER, ATTR_POWER]
-        relays_sensors_templates = [
-            ATTR_TEMPLATE_POWER,
-            ATTR_TEMPLATE_ENERGY
-        ]
-        sensors = [ATTR_TEMPERATURE]
-        sensors_classes = sensors
-        sensors_units = [temp_unit]
-        sensors_templates = [ATTR_TEMPLATE_TEMPERATURE]
-        bin_sensors = [ATTR_OVERTEMPERATURE]
-        bin_sensors_classes = [ATTR_HEAT]
-        bin_sensors_payload = [ATTR_1_0_PAYLOAD]
-
-    if id[:-7] == 'shelly4pro':
-        model = ATTR_MODEL_SHELLY4PRO
-        relays = 4
-        relays_sensors = [ATTR_POWER, ATTR_ENERGY]
-        relays_sensors_units = [ATTR_UNIT_W, ATTR_UNIT_KWH]
-        relays_sensors_classes = [ATTR_POWER, ATTR_POWER]
-        relays_sensors_templates = [
-            ATTR_TEMPLATE_POWER,
-            ATTR_TEMPLATE_ENERGY
-        ]
-
     if id[:-7] == 'shellyht':
         model = ATTR_MODEL_SHELLYHT
         sensors = [ATTR_TEMPERATURE, ATTR_HUMIDITY, ATTR_BATTERY]
@@ -329,58 +258,7 @@ else:
         ]
         battery_powered = True
 
-    if id[:-7] == 'shellysmoke':
-        model = ATTR_MODEL_SHELLYSMOKE
-        sensors = [ATTR_TEMPERATURE, ATTR_BATTERY]
-        sensors_classes = sensors
-        sensors_units = [temp_unit, ATTR_UNIT_PERCENT]
-        sensors_templates = [
-            ATTR_TEMPLATE_TEMPERATURE,
-            ATTR_TEMPLATE_BATTERY
-        ]
-        bin_sensors = [ATTR_SMOKE]
-        bin_sensors_classes = bin_sensors
-        bin_sensors_payload = [ATTR_TRUE_FALSE_PAYLOAD]
-        battery_powered = True
-
-    if id[:-7] == 'shellysense':
-        model = ATTR_MODEL_SHELLYSENSE
-        sensors = [ATTR_TEMPERATURE, ATTR_HUMIDITY, ATTR_LUX, ATTR_BATTERY]
-        sensors_classes = [
-            ATTR_TEMPERATURE,
-            ATTR_HUMIDITY,
-            ATTR_ILLUMINANCE,
-            ATTR_BATTERY
-        ]
-        sensors_units = [
-            temp_unit,
-            ATTR_UNIT_PERCENT,
-            ATTR_UNIT_LUX,
-            ATTR_UNIT_PERCENT
-        ]
-        sensors_templates = [
-            ATTR_TEMPLATE_TEMPERATURE,
-            ATTR_TEMPLATE_HUMIDITY,
-            ATTR_TEMPLATE_LUX,
-            ATTR_TEMPLATE_BATTERY
-        ]
-        bin_sensors = [ATTR_MOTION, ATTR_CHARGER]
-        bin_sensors_classes = [ATTR_MOTION, ATTR_POWER]
-        bin_sensors_payload = [
-            ATTR_TRUE_FALSE_PAYLOAD,
-            ATTR_TRUE_FALSE_PAYLOAD
-        ]
-        battery_powered = True
-
-    if id[:-7] == 'shellyrgbw2':
-        model = ATTR_MODEL_SHELLYRGBW2
-        rgbw_lights = 1
-        white_lights = 4
-        lights_bin_sensors = [ATTR_OVERPOWER]
-        lights_bin_sensors_classes = [ATTR_POWER]
-        lights_bin_sensors_templates = [ATTR_TEMPALATE_OVERPOWER]
-        lights_bin_sensors_payload = [ATTR_TRUE_FALSE_PAYLOAD]
-
+    # Add relay to shelly EM
     if id[:-7] == 'shellyem':
         model = ATTR_MODEL_SHELLYEM
         meters = 2
@@ -392,58 +270,6 @@ else:
             ATTR_TEMPLATE_REACTIVE_POWER,
             ATTR_TEMPLATE_VOLTAGE
         ]
-
-    for roller_id in range(0, rollers):
-        device_name = '{} {}'.format(model, id.split('-')[-1])
-        roller_name = '{} Roller {}'.format(device_name, roller_id)
-        default_topic = 'shellies/{}/'.format(id)
-        state_topic = '~roller/{}'.format(roller_id)
-        command_topic = '{}/command'.format(state_topic)
-        position_topic = '{}/pos'.format(state_topic)
-        set_position_topic = '{}/command/pos'.format(state_topic)
-        availability_topic = '~online'
-        unique_id = '{}-roller-{}'.format(id, roller_id)
-        if data.get(id):
-            config_component = data.get(id)
-        elif data.get(id.lower()):
-            config_component = data.get(id.lower())
-        component = ATTR_COVER
-        config_topic = '{}/{}/{}-roller-{}/config'.format(
-            disc_prefix,
-            component,
-            id,
-            roller_id
-        )
-        if config_component == component:
-            roller_mode = True
-            payload = '{\"name\":\"' + roller_name + '\",' \
-                '\"cmd_t\":\"' + command_topic + '\",' \
-                '\"pos_t\":\"' + position_topic + '\",' \
-                '\"set_pos_t\":\"' + set_position_topic + '\",' \
-                '\"pl_open\":\"open\",' \
-                '\"pl_cls\":\"close\",' \
-                '\"pl_stop\":\"stop\",' \
-                '\"opt\":\"false\",' \
-                '\"avty_t\":\"' + availability_topic + '\",' \
-                '\"pl_avail\":\"true\",' \
-                '\"pl_not_avail\":\"false\",' \
-                '\"uniq_id\":\"' + unique_id + '\",' \
-                '\"qos\":\"' + str(qos) + '\",' \
-                '\"dev\": {\"ids\": [\"' + mac + '\"],' \
-                '\"name\":\"' + device_name + '\",' \
-                '\"mdl\":\"' + model + '\",' \
-                '\"sw\":\"' + fw_ver + '\",' \
-                '\"mf\":\"' + ATTR_MANUFACTURER + '\"},' \
-                '\"~\":\"' + default_topic + '\"}'
-        else:
-            payload = ''
-        service_data = {
-            'topic': config_topic,
-            'payload': payload,
-            'retain': retain,
-            'qos': qos
-        }
-        hass.services.call('mqtt', 'publish', service_data, False)
 
     for relay_id in range(0, relays):
         device_name = '{} {}'.format(model, id.split('-')[-1])
@@ -490,6 +316,10 @@ else:
                 'qos': qos
             }
             hass.services.call('mqtt', 'publish', service_data, False)
+            
+            # Add the Shelly relay to the DSR group.
+            for group in add_relay_to_groups:
+                hass.services.call('group', 'set',{"object_id":group,"add_entities":'switch.'+unique_id.replace('-','_'),},False)
 
         if relay_id == relays-1:
             for sensor_id in range(0, len(relays_sensors)):
@@ -533,6 +363,10 @@ else:
                     'qos': qos
                 }
                 hass.services.call('mqtt', 'publish', service_data, False)
+                # Add the Shelly relay to the DSR group.
+                for group in add_relay_to_groups:
+                    hass.services.call('group', 'set',{"object_id":group,"add_entities":'sensor.'+unique_id.replace('-','_'),},False)
+
 
         for sensor_id in range(0, len(relays_sensors)):
             unique_id = '{}-relay-{}-{}'.format(
@@ -581,6 +415,11 @@ else:
                 'qos': qos
             }
             hass.services.call('mqtt', 'publish', service_data, False)
+            
+            # Add the Shelly to specific group.
+            for group in add_relay_to_groups:
+                hass.services.call('group', 'set',{"object_id":group,"add_entities":'sensor.'+unique_id.replace('-','_'),},False)
+
 
         for bin_sensor_id in range(0, len(relays_bin_sensors)):
             unique_id = '{}-{}-{}'.format(
@@ -628,6 +467,10 @@ else:
                 'qos': qos
             }
             hass.services.call('mqtt', 'publish', service_data, False)
+            # Add the Shelly to specific group.
+            for group in add_relay_to_groups:
+                hass.services.call('group', 'set',{"object_id":group,"add_entities":'binary_sensor.'+unique_id.replace('-','_'),},False)
+
 
     for sensor_id in range(0, len(sensors)):
         device_name = '{} {}'.format(model, id.split('-')[-1])
@@ -686,6 +529,14 @@ else:
             'qos': qos
         }
         hass.services.call('mqtt', 'publish', service_data, False)
+        # Add the Shelly to specific group.
+        for group in add_relay_to_groups:
+            hass.services.call('group', 'set',{"object_id":group,"add_entities":'switch.'+unique_id.replace('-','_'),},False)
+        
+        # Add the Shelly to specific group.
+        for group in add_relay_to_groups:
+            hass.services.call('group', 'set',{"object_id":group,"add_entities":'sensor.'+unique_id.replace('-','_'),},False)
+
 
     for bin_sensor_id in range(0, len(bin_sensors)):
         device_name = '{} {}'.format(model, id.split('-')[-1])
@@ -743,191 +594,10 @@ else:
             'qos': qos
         }
         hass.services.call('mqtt', 'publish', service_data, False)
+        # Add the Shelly to specific group.
+        for group in add_relay_to_groups:
+            hass.services.call('group', 'set',{"object_id":group,"add_entities":'binary_sensor.'+unique_id.replace('-','_'),},False)
 
-    for light_id in range(0, rgbw_lights):
-        device_name = '{} {}'.format(model, id.split('-')[-1])
-        light_name = '{} Light {}'.format(device_name, light_id)
-        default_topic = 'shellies/{}/'.format(id)
-        state_topic = '~color/{}/status'.format(light_id)
-        command_topic = '~color/{}/set'.format(light_id)
-        availability_topic = '~online'
-        unique_id = '{}-light-{}'.format(id, light_id)
-        config_topic = '{}/light/{}-{}/config'.format(
-            disc_prefix, id, light_id)
-        if data.get(id):
-            config_light = data.get(id)
-        elif data.get(id.lower()):
-            config_light = data.get(id.lower())
-        if config_light == ATTR_RGBW:
-            payload = '{\"schema\":\"template\",' \
-                '\"name\":\"' + light_name + '\",' \
-                '\"cmd_t\":\"' + command_topic + '\",' \
-                '\"stat_t\":\"' + state_topic + '\",' \
-                '\"avty_t\":\"' + availability_topic + '\",' \
-                '\"pl_avail\":\"true\",' \
-                '\"pl_not_avail\":\"false\",' \
-                '\"fx_list\":[0, 1, 2, 3, 4, 5, 5],' \
-                '\"cmd_on_tpl\":\"{\\"turn\\":\\"on\\"{% if brightness is defined %},\\"gain\\":{{ brightness | float | multiply(0.3922) | round(0) }}{% endif %}{% if red is defined and green is defined and blue is defined %},\\"red\\":{{ red }},\\"green\\":{{ green }},\\"blue\\":{{ blue }}{% endif %}{% if white_value is defined %},\\"white\\":{{ white_value }}{% endif %}{% if effect is defined %},\\"effect\\":{{ effect }}{% endif %}}\",' \
-                '\"cmd_off_tpl\":\"{\\"turn\\":\\"off\\"}\",' \
-                '\"stat_tpl\":\"{% if value_json.ison %}on{% else %}off{% endif %}\",' \
-                '\"bri_tpl\":\"{{ value_json.gain | float | multiply(2.55) | round(0) }}\",' \
-                '\"r_tpl\":\"{{ value_json.red }}\",' \
-                '\"g_tpl\":\"{{ value_json.green }}\",' \
-                '\"b_tpl\":\"{{ value_json.blue }}\",' \
-                '\"whit_val_tpl\":\"{{ value_json.white }}\",' \
-                '\"fx_tpl\":\"{{ value_json.effect }}\",' \
-                '\"uniq_id\":\"' + unique_id + '\",' \
-                '\"qos\":\"' + str(qos) + '\",' \
-                '\"dev\": {\"ids\": [\"' + mac + '\"],' \
-                '\"name\":\"' + device_name + '\",' \
-                '\"mdl\":\"' + model + '\",' \
-                '\"sw\":\"' + fw_ver + '\",' \
-                '\"mf\":\"' + ATTR_MANUFACTURER + '\"},' \
-                '\"~\":\"' + default_topic + '\"}'
-        else:
-            payload = ''
-        service_data = {
-            'topic': config_topic,
-            'payload': payload,
-            'retain': retain,
-            'qos': qos
-        }
-        hass.services.call('mqtt', 'publish', service_data, False)
-
-        for bin_sensor_id in range(0, len(lights_bin_sensors)):
-            unique_id = '{}-color-{}-{}'.format(
-                id,
-                lights_bin_sensors[bin_sensor_id],
-                light_id
-            )
-            config_topic = '{}/binary_sensor/{}-{}-{}/config'.format(
-                disc_prefix,
-                id,
-                lights_bin_sensors[bin_sensor_id],
-                light_id
-            )
-            sensor_name = '{} {} {}'.format(
-                device_name,
-                lights_bin_sensors[bin_sensor_id].capitalize(),
-                light_id
-            )
-            state_topic = '~color/{}/status'.format(light_id)
-            if config_light == ATTR_RGBW:
-                payload = '{\"name\":\"' + sensor_name + '\",' \
-                    '\"stat_t\":\"' + state_topic + '\",' \
-                    '\"val_tpl\":\"' + lights_bin_sensors_templates[bin_sensor_id] + '\",' \
-                    '\"pl_on\":\"' + lights_bin_sensors_payload[bin_sensor_id][ATTR_ON] + '\",' \
-                    '\"pl_off\":\"' + lights_bin_sensors_payload[bin_sensor_id][ATTR_OFF] + '\",' \
-                    '\"avty_t\":\"' + availability_topic + '\",' \
-                    '\"pl_avail\":\"true\",' \
-                    '\"pl_not_avail\":\"false\",' \
-                    '\"uniq_id\":\"' + unique_id + '\",' \
-                    '\"qos\":\"' + str(qos) + '\",' \
-                    '\"dev\": {\"ids\": [\"' + mac + '\"],' \
-                    '\"name\":\"' + device_name + '\",' \
-                    '\"mdl\":\"' + model + '\",' \
-                    '\"sw\":\"' + fw_ver + '\",' \
-                    '\"mf\":\"' + ATTR_MANUFACTURER + '\"},' \
-                    '\"~\":\"' + default_topic + '\"}'
-            else:
-                payload = ''
-            service_data = {
-                'topic': config_topic,
-                'payload': payload,
-                'retain': retain,
-                'qos': qos
-            }
-            hass.services.call('mqtt', 'publish', service_data, False)
-
-
-    for light_id in range(0, white_lights):
-        device_name = '{} {}'.format(model, id.split('-')[-1])
-        light_name = '{} Light {}'.format(device_name, light_id)
-        default_topic = 'shellies/{}/'.format(id)
-        state_topic = '~white/{}/status'.format(light_id)
-        command_topic = '~white/{}/set'.format(light_id)
-        availability_topic = '~online'
-        unique_id = '{}-light-white-{}'.format(id, light_id)
-        config_topic = '{}/light/{}-white-{}/config'.format(
-            disc_prefix, id, light_id)
-        if data.get(id):
-            config_light = data.get(id)
-        elif data.get(id.lower()):
-            config_light = data.get(id.lower())
-        if config_light == ATTR_WHITE:
-            payload = '{\"schema\":\"template\",' \
-                '\"name\":\"' + light_name + '\",' \
-                '\"cmd_t\":\"' + command_topic + '\",' \
-                '\"stat_t\":\"' + state_topic + '\",' \
-                '\"avty_t\":\"' + availability_topic + '\",' \
-                '\"pl_avail\":\"true\",' \
-                '\"pl_not_avail\":\"false\",' \
-                '\"cmd_on_tpl\":\"{\\"turn\\":\\"on\\"{% if brightness is defined %},\\"brightness\\":{{brightness | float | multiply(0.3922) | round(0)}}{% endif %}{% if red is defined and green is defined and blue is defined %},\\"red\\":{{ red }},\\"green\\":{{ green }},\\"blue\\":{{ blue }}{% endif %}{% if white_value is defined %},\\"white\\":{{ white_value }}{% endif %}{% if effect is defined %},\\"effect\\":{{ effect }}{% endif %}}\",' \
-                '\"cmd_off_tpl\":\"{\\"turn\\":\\"off\\"}\",' \
-                '\"stat_tpl\":\"{% if value_json.ison %}on{% else %}off{% endif %}\",' \
-                '\"bri_tpl\":\"{{ value_json.brightness | float | multiply(2.55) | round(0) }}\",' \
-                '\"uniq_id\":\"' + unique_id + '\",' \
-                '\"qos\":\"' + str(qos) + '\",' \
-                '\"dev\": {\"ids\": [\"' + mac + '\"],' \
-                '\"name\":\"' + device_name + '\",' \
-                '\"mdl\":\"' + model + '\",' \
-                '\"sw\":\"' + fw_ver + '\",' \
-                '\"mf\":\"' + ATTR_MANUFACTURER + '\"},' \
-                '\"~\":\"' + default_topic + '\"}'
-        else:
-            payload = ''
-        service_data = {
-            'topic': config_topic,
-            'payload': payload,
-            'retain': retain,
-            'qos': qos
-        }
-        hass.services.call('mqtt', 'publish', service_data, False)
-
-        for bin_sensor_id in range(0, len(lights_bin_sensors)):
-            unique_id = '{}-white-{}-{}'.format(
-                id,
-                lights_bin_sensors[bin_sensor_id],
-                light_id
-            )
-            config_topic = '{}/binary_sensor/{}-{}-{}/config'.format(
-                disc_prefix,
-                id,
-                lights_bin_sensors[bin_sensor_id],
-                light_id
-            )
-            sensor_name = '{} {} {}'.format(
-                device_name,
-                lights_bin_sensors[bin_sensor_id].capitalize(),
-                light_id
-            )
-            state_topic = '~white/{}/status'.format(light_id)
-            if config_light != ATTR_RGBW:
-                payload = '{\"name\":\"' + sensor_name + '\",' \
-                    '\"stat_t\":\"' + state_topic + '\",' \
-                    '\"val_tpl\":\"' + lights_bin_sensors_templates[bin_sensor_id] + '\",' \
-                    '\"pl_on\":\"' + lights_bin_sensors_payload[bin_sensor_id][ATTR_ON] + '\",' \
-                    '\"pl_off\":\"' + lights_bin_sensors_payload[bin_sensor_id][ATTR_OFF] + '\",' \
-                    '\"avty_t\":\"' + availability_topic + '\",' \
-                    '\"pl_avail\":\"true\",' \
-                    '\"pl_not_avail\":\"false\",' \
-                    '\"uniq_id\":\"' + unique_id + '\",' \
-                    '\"qos\":\"' + str(qos) + '\",' \
-                    '\"dev\": {\"ids\": [\"' + mac + '\"],' \
-                    '\"name\":\"' + device_name + '\",' \
-                    '\"mdl\":\"' + model + '\",' \
-                    '\"sw\":\"' + fw_ver + '\",' \
-                    '\"mf\":\"' + ATTR_MANUFACTURER + '\"},' \
-                    '\"~\":\"' + default_topic + '\"}'
-            else:
-                payload = ''
-            service_data = {
-                'topic': config_topic,
-                'payload': payload,
-                'retain': retain,
-                'qos': qos
-            }
-            hass.services.call('mqtt', 'publish', service_data, False)
 
     for meter_id in range(0, meters):
         device_name = '{} {}'.format(model, id.split('-')[-1])

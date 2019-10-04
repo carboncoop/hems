@@ -1,3 +1,5 @@
+# Basic DSR automation - turn off all switches during OpenADR event.
+
 - alias: 'Turn off demand side response appliances/assets if oadr event in progress'
   trigger:
     platform: state
@@ -5,12 +7,23 @@
     to: 'on'
   action:
     service: homeassistant.turn_off
-    entity_id: group.all_switches
+    entity_id: group.dsr
 
 # shelly MQTT discovery
 
-- id: shellies_announce
-  alias: 'Shellies Announce'
+- id: shellies_announce_1
+  alias: 'Shellies Announce (periodic)'
+  trigger:
+    - platform: time_pattern
+      minutes: "/1"
+  action:
+    service: mqtt.publish
+    data:
+      topic: shellies/command
+      payload: announce
+
+- id: shellies_announce_2
+  alias: 'Shellies Announce (startup)'
   trigger:
     - platform: homeassistant
       event: start
@@ -32,29 +45,7 @@
       mac: '{{ trigger.payload_json.mac }}'
       fw_ver: '{{ trigger.payload_json.fw_ver }}'
 
-# emonEVSE MQTT discovery and topic mapping
-# This can be enabled once the controller has been updated with new MQTT API
-
-#- id: openevse_announce
-  #alias: 'OpenEVSE Announce'
-  #trigger:
-    #- platform: homeassistant
-      #event: start
-  #action:
-    #service: mqtt.publish
-    #data:
-      #topic: openevse/command
-      #payload: announce
-
-#- id: 'openevse_discovery'
-  #alias: 'OpenEVSE Discovery'
-  #trigger:
-  #- platform: mqtt
-    #topic: openevse/announce
-  #action:
-    #service: python_script.openevse_discovery
-    #data_template:
-      #id: '{{ trigger.payload_json }}'
+# Map OpenEVSE RAPI commands topics - can be removed once v2 MQTT API released.
 
 - id: 'openevse_turn_on_to_rapi_enable'
   alias: 'OpenEVSE map on command to RAPI enable'
@@ -79,6 +70,30 @@
     data:
         topic: "openevse/rapi/in/$FS"
         payload: ""
+
+# emonEVSE MQTT discovery and topic mapping
+# This can be enabled once the controller has been updated with new MQTT API
+
+#- id: openevse_announce
+  #alias: 'OpenEVSE Announce'
+  #trigger:
+    #- platform: homeassistant
+      #event: start
+  #action:
+    #service: mqtt.publish
+    #data:
+      #topic: openevse/command
+      #payload: announce
+
+#- id: 'openevse_discovery'
+  #alias: 'OpenEVSE Discovery'
+  #trigger:
+  #- platform: mqtt
+    #topic: openevse/announce
+  #action:
+    #service: python_script.openevse_discovery
+    #data_template:
+      #id: '{{ trigger.payload_json }}'
 
 # Set carboncoop theme on startup
 - alias: 'Set theme at startup'

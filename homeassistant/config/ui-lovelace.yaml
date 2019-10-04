@@ -3,16 +3,21 @@ views:
   - title: Control Panel
     cards:
       - type: markdown
-        title: About
         content: >
-          Information and settings to control connected devices.
-      - title: Switch
-        entities:
-          - switch.openevse_enable_sleep
-        type: entities
+          Information and settings to control connected smart energy devices.
       - entity: weather.home
         type: weather-forecast
+      - type: sensor
+        entity: group.dsr
+        name: DSR
+      - type: history-graph
+        title: 'DR Events Timeline'
+        hours_to_show: 80
+        entities:
+          - 
+          
     path: default_view
+  
   - title: Advanced
     badges:
       - sensor.openevse_charging_current
@@ -22,15 +27,13 @@ views:
       - sensor.openevse_state
     cards:
       - type: markdown
-        title: About
         content: >
-          Advanced settings for controlling connected devices. Beware!
+          Advanced information and settings for controlling connected smart energy devices. Changing these settings may disrupt the operation of your connected devices!
       - entities:
           - automation.shellies_discovery
-          - automation.openevse_map_on_command_to_rapi_enable
           - automation.turn_off_demand_side_response_appliances_assets_if_oadr_event_in_progress
-          - automation.openevse_map_off_command_to_rapi_enable
-          - automation.shellies_announce
+          - automation.shellies_announce_periodic
+          - automation.shellies_announce_startup
         title: Automation
         type: entities
       - entities:
@@ -38,7 +41,8 @@ views:
           - balena.balena_device_name_at_init
         title: 'Balena Cloud'
         type: entities
+        show_header_toggle: False
       - entities:
-          - switch.openevse_enable_sleep
-        title: Switch
+          - group.dsr
+        title: DSR state
         type: entities

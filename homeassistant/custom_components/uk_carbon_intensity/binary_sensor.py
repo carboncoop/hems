@@ -18,11 +18,11 @@ async def async_setup_entry(
     hass: HomeAssistantType, entry: ConfigEntry, async_add_devices
 ) -> bool:
     outcode = entry.data["outcode"]
-    async_add_devices([UkCarbonIntensitySensor(hass, outcode)])
+    async_add_devices([UkCarbonIntensityBinarySensor(hass, outcode)])
     return True
 
 
-class UkCarbonIntensitySensor(BinarySensorDevice):
+class UkCarbonIntensityBinarySensor(BinarySensorDevice):
     def __init__(self, hass, outcode):
         self._name = const.BINARY_SENSOR_NAME
         self._state = False
