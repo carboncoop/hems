@@ -2,9 +2,9 @@ import logging
 
 import requests
 import voluptuous as vol
-from custom_components import balena
 
 from . import const
+from . import balena
 from homeassistant import config_entries
 
 _LOGGER = logging.getLogger(__name__)

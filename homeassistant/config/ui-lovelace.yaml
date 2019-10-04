@@ -7,9 +7,6 @@ views:
           Information and settings to control connected smart energy devices.
       - entity: weather.home
         type: weather-forecast
-      - type: sensor
-        entity: group.dsr
-        name: DSR
       - type: history-graph
         title: 'DR Events Timeline'
         hours_to_show: 80

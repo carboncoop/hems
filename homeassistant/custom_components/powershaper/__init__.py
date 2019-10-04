@@ -6,6 +6,8 @@ import uuid
 import voluptuous as vol
 
 from . import const
+from . import balena
+
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import HomeAssistantType
@@ -36,30 +38,6 @@ CONFIG_SCHEMA = vol.Schema(
     extra=vol.ALLOW_EXTRA,
 )
 
-
-def get_device_uuid():
-    """
-    Returns the balena uuid of the device,
-    if running a local docker build,
-    run before starting docker:
-    export BALENA_DEVICE_UUID="chosen_uuid"
-    """
-    balena_uuid = os.environ["BALENA_DEVICE_UUID"]
-    canonical_uuid = uuid.UUID(balena_uuid)
-    return str(canonical_uuid)
-
-
-def get_device_name():
-    """
-    Returns the balena name of the device,
-    if running a local docker build,
-    run before starting docker:
-    export BALENA_DEVICE_NAME_AT_INIT="chosen_name"
-    """
-    return os.environ["BALENA_DEVICE_NAME_AT_INIT"]
-
-
-
 async def async_setup(hass: HomeAssistantType, config: ConfigEntry) -> bool:
     """ Set up the OpenADR Ven client"""
 
@@ -72,8 +50,8 @@ async def async_setup(hass: HomeAssistantType, config: ConfigEntry) -> bool:
     # Store config for use during entry setup:
     hass.data[const.DOMAIN][const.DATA_CONFIG] = config
     
-    hass.states.set("powershaper.BALENA_DEVICE_UUID", get_device_uuid())
-    hass.states.set("powershaper.BALENA_DEVICE_NAME_AT_INIT", get_device_name())
+    #hass.states.set("powershaper.BALENA_DEVICE_UUID", balena.get_device_uuid())
+    #hass.states.set("powershaper.BALENA_DEVICE_NAME_AT_INIT", balena.get_device_name())
 
     # Return boolean to indicate that initialization was successful.
     _LOGGER.info("PowerShaper setup complete")

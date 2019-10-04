@@ -5,9 +5,9 @@ import logging
 from datetime import datetime
 from datetime import timedelta
 
-from custom_components import balena
-
+from . import balena
 from . import const
+
 from homeassistant.components.binary_sensor import BinarySensorDevice
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers.typing import HomeAssistantType
@@ -78,7 +78,7 @@ class VENConnectedSensor(BinarySensorDevice):
         self._attributes={"events":active_or_pending_events}
         
         _LOGGER.info("Event in progress? %s", self._agent.is_event_in_progress)
-        self.hass.states.set(f"{const.DOMAIN}.last_hass_update", datetime.utcnow())
+        #self.hass.states.set(f"{const.DOMAIN}.last_hass_update", datetime.utcnow())
         
         _LOGGER.info("ACTIVE EVENTS:::::")
         for event in self._agent.active_events:
