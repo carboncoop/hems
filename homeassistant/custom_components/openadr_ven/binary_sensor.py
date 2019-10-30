@@ -67,6 +67,11 @@ class VENConnectedSensor(BinarySensorDevice):
         return self._attributes
 
     def update(self):
+        # self._agent.add_telemetry_json(
+        #     report_specifier_id="ccoop_telemetry_evse_status",
+        #     values={"state": 21, "amp": 240, "wh": 250},
+        # )
+
         self._agent.tick()
         active_or_pending_events = self._agent.active_or_pending_events
         self._state = self._agent.is_event_in_progress

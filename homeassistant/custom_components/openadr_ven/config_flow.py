@@ -41,17 +41,17 @@ class OAdrFlowHandler(config_entries.ConfigFlow):
                 await self._call_hub_for_certificate(
                     balena.get_device_uuid, user_input[const.INSTALLATION_SHORTCODE]
                 )
-            except IOError:
-                return self.async_abort(reason="problem_saving_client_pem")
             except requests.HTTPError:
                 return self.async_abort(reason="problem_getting_client_pem")
+            except IOError:
+                return self.async_abort(reason="problem_saving_client_pem")
 
             try:
                 return await self.async_step_get_ca()
-            except IOError:
-                return self.async_abort(reason="problem_saving_CA_cert")
             except requests.HTTPError:
                 return self.async_abort(reason="problem_getting_CA_cert")
+            except IOError:
+                return self.async_abort(reason="problem_saving_CA_cert")
 
         return await self._show_pem_input_form()
 

@@ -44,7 +44,42 @@ openadr_ven:
     opt_timeout_secs: 0 # everything will be opted in straight away
     opt_default_decision: "optIn"
     request_events_on_startup: False
-    report_parameters: {}
+    report_parameters: {
+                "ccoop_telemetry_evse_status":{
+                    "report_name_metadata":"ccoop_telemetry_evse_status",
+                    "report_interval_secs_default":30,
+                    "telemetry_parameters":{
+                        "state":{
+                            "r_id":"evse state",
+                            "units":"NA",
+                            "min_frequency":30,
+                            "max_frequency":30,
+                            "report_type":"",
+                            "reading_type":"",
+                            "method_name":"state",
+                        },
+                        "amp":{
+                            "r_id":"evse charging current",
+                            "units":"A",
+                            "min_frequency":30,
+                            "max_frequency":30,
+                            "report_type":"",
+                            "reading_type":"",
+                            "method_name":"amp",
+                        },
+                        "wh":{
+                            "r_id":"evse energy used in session",
+                            "units":"Wh",
+                            "min_frequency":30,
+                            "max_frequency":30,
+                            "report_type":"",
+                            "reading_type":"",
+                            "method_name":"wh",
+                        },
+                    },
+                }
+            }
+
     client_pem_bundle_filepath: "/carboncoop-hems-shared-data/client.pem"
     ca_cert_filepath: "/carboncoop-hems-shared-data/ca.crt"
     ca_cert_url: "http://openadr-staging.carbon.coop/api/ca/certificate"
