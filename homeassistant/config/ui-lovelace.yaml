@@ -34,8 +34,8 @@ views:
         title: Automation
         type: entities
       - entities:
-          - balena.balena_device_uuid
-          - balena.balena_device_name_at_init
+          - powershaper.balena_device_uuid
+          - powershaper.balena_device_name_at_init
         title: 'Balena Cloud'
         type: entities
         show_header_toggle: False

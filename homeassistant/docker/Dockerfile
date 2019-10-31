@@ -13,7 +13,7 @@ RUN apk add --no-cache --virtual=build-dependencies git ca-certificates libffi-d
 RUN pip3 install --no-cache-dir --upgrade pip-tools pip wheel
 RUN apk del build-dependencies && rm -rf /tmp/* /var/tmp/* /var/cache/apk/*
 
-RUN pip3 install pyoadr_ven==0.3.1 pem
+RUN pip3 install pyoadr_ven==0.4.1 pem
 
 # Copy the config files that configuration.yaml includes
 COPY config /config
