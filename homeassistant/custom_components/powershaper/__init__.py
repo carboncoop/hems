@@ -50,8 +50,8 @@ async def async_setup(hass: HomeAssistantType, config: ConfigEntry) -> bool:
     # Store config for use during entry setup:
     hass.data[const.DOMAIN][const.DATA_CONFIG] = config
     
-    #hass.states.set("powershaper.BALENA_DEVICE_UUID", balena.get_device_uuid())
-    #hass.states.set("powershaper.BALENA_DEVICE_NAME_AT_INIT", balena.get_device_name())
+    hass.states.async_set("powershaper.BALENA_DEVICE_UUID", balena.get_device_uuid())
+    hass.states.async_set("powershaper.BALENA_DEVICE_NAME_AT_INIT", balena.get_device_name())
 
     # Return boolean to indicate that initialization was successful.
     _LOGGER.info("PowerShaper setup complete")

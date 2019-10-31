@@ -165,7 +165,7 @@ else:
     model = ATTR_MODEL_EMONEVSE_1
     # Relay configuration
     relays = 1
-    relays_sensors = [ATTR_CURRENT, ATTR_ENERGY]
+    relays_sensors = []#[ATTR_CURRENT, ATTR_ENERGY]
     relays_sensors_units = [ATTR_UNIT_A, ATTR_UNIT_WH]
     relays_sensors_classes = [ATTR_POWER, ATTR_POWER]
     relays_sensors_templates = [

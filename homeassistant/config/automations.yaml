@@ -72,18 +72,17 @@
         payload: ""
 
 # emonEVSE MQTT discovery and topic mapping
-# This can be enabled once the controller has been updated with new MQTT API
 
-#- id: openevse_announce
-  #alias: 'OpenEVSE Announce'
-  #trigger:
-    #- platform: homeassistant
-      #event: start
-  #action:
-    #service: mqtt.publish
-    #data:
-      #topic: openevse/command
-      #payload: announce
+- id: openevse_announce
+  alias: 'OpenEVSE Announce'
+  trigger:
+    - platform: homeassistant
+      event: start
+  action:
+    service: mqtt.publish
+    data:
+      topic: openevse/command
+      payload: announce
 
 #- id: 'openevse_discovery'
   #alias: 'OpenEVSE Discovery'
