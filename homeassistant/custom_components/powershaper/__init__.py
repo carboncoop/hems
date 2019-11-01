@@ -51,12 +51,31 @@ async def async_setup(hass: HomeAssistantType, config: ConfigEntry) -> bool:
     # Store config for use during entry setup:
     hass.data[const.DOMAIN][const.DATA_CONFIG] = config
     
+    from pyoadr_ven import OpenADRVenAgent
+
+    ven_config = config.get(const.DOMAIN)
+    oadr_agent = OpenADRVenAgent(
+        ven_id=balena.get_device_uuid(),
+        vtn_id=ven_config.get(const.VTN_ID),
+        vtn_address=ven_config.get(const.VTN_ADDRESS),
+        poll_interval_secs=ven_config.get(const.POLL_INTERVAL_SECS),
+        log_xml=ven_config.get(const.LOG_XML),
+        opt_timeout_secs=ven_config.get(const.OPT_TIMEOUT_SECS),
+        opt_default_decision=ven_config.get(const.OPT_DEFAULT_DECISION),
+        report_parameters=ven_config.get(const.REPORT_PARAMETERS),
+        client_pem_bundle=ven_config.get(const.CLIENT_PEM_BUNDLE_FILEPATH),
+        vtn_ca_cert=ven_config.get(const.CA_CERT_FILEPATH),
+        db_filepath=ven_config.get(const.DB_FILEPATH),
+    )
+    
+    hass.data[const.DOMAIN][const.OADR_AGENT]=oadr_agent
+
     # Report information about the Balena environment
     hass.states.async_set("powershaper.BALENA_DEVICE_UUID", balena.get_device_uuid())
     hass.states.async_set("powershaper.BALENA_DEVICE_NAME_AT_INIT", balena.get_device_name())
 
     # Register services defined in services.py
-    services.async_setup_services(hass)
+    #await services.async_setup_services(hass)
 
     # Return boolean to indicate that initialization was successful.
     _LOGGER.info("PowerShaper setup complete")

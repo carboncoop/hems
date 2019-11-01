@@ -16,7 +16,7 @@ recorder:
       - powershaper.last_hass_update
 
 logger:
-  default: debug
+  default: critical
   logs:
     custom_components.powershaper: debug
 
