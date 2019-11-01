@@ -52,7 +52,8 @@ class PowerShaperFlowHandler(config_entries.ConfigFlow):
                 return self.async_abort(reason="problem_getting_CA_cert")
             except IOError:
                 return self.async_abort(reason="problem_saving_CA_cert")
-
+        
+        await self._create_agent()
         return await self._show_pem_input_form()
 
     async def _show_pem_input_form(self):
@@ -85,3 +86,26 @@ class PowerShaperFlowHandler(config_entries.ConfigFlow):
             _LOGGER.info("file error: %s", error)
             raise IOError
         return
+    
+    async def _create_agent(self):
+        from pyoadr_ven import OpenADRVenAgent
+
+        dom_data = self.hass.data.get(const.DOMAIN)
+        config = dom_data.get(const.DATA_CONFIG)
+        ven_config = config.get(const.DOMAIN)
+        oadr_agent = OpenADRVenAgent(
+            ven_id=balena.get_device_uuid(),
+            vtn_id=ven_config.get(const.VTN_ID),
+            vtn_address=ven_config.get(const.VTN_ADDRESS),
+            poll_interval_secs=ven_config.get(const.POLL_INTERVAL_SECS),
+            log_xml=ven_config.get(const.LOG_XML),
+            opt_timeout_secs=ven_config.get(const.OPT_TIMEOUT_SECS),
+            opt_default_decision=ven_config.get(const.OPT_DEFAULT_DECISION),
+            report_parameters=ven_config.get(const.REPORT_PARAMETERS),
+            client_pem_bundle=ven_config.get(const.CLIENT_PEM_BUNDLE_FILEPATH),
+            vtn_ca_cert=ven_config.get(const.CA_CERT_FILEPATH),
+            db_filepath=ven_config.get(const.DB_FILEPATH),
+        )
+        
+        self.hass.data[const.DOMAIN][const.OADR_AGENT]=oadr_agent
+    

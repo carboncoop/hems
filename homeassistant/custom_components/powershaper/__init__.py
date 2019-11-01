@@ -7,6 +7,7 @@ import voluptuous as vol
 
 from . import const
 from . import balena
+from . import services
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers import config_validation as cv
@@ -50,8 +51,12 @@ async def async_setup(hass: HomeAssistantType, config: ConfigEntry) -> bool:
     # Store config for use during entry setup:
     hass.data[const.DOMAIN][const.DATA_CONFIG] = config
     
+    # Report information about the Balena environment
     hass.states.async_set("powershaper.BALENA_DEVICE_UUID", balena.get_device_uuid())
     hass.states.async_set("powershaper.BALENA_DEVICE_NAME_AT_INIT", balena.get_device_name())
+
+    # Register services defined in services.py
+    services.async_setup_services(hass)
 
     # Return boolean to indicate that initialization was successful.
     _LOGGER.info("PowerShaper setup complete")

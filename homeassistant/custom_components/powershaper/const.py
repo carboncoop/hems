@@ -5,6 +5,7 @@ CONF_APP_KEY = "app_key"
 DATA_CLIENT = "data_client"
 TOPIC_UPDATE = "update"
 DATA_CONFIG = "config"
+OADR_AGENT="oadr_agent"
 
 VEN_ID = "ven_id"
 VEN_NAME = "ven_name"

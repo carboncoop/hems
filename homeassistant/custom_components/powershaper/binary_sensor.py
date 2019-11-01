@@ -7,6 +7,7 @@ from datetime import timedelta
 
 from . import balena
 from . import const
+from . import config_flow
 
 from homeassistant.components.binary_sensor import BinarySensorDevice
 from homeassistant.config_entries import ConfigEntry
@@ -20,24 +21,8 @@ SCAN_INTERVAL = timedelta(seconds=15)
 async def async_setup_entry(
     hass: HomeAssistantType, entry: ConfigEntry, async_add_devices
 ) -> bool:
-    from pyoadr_ven import OpenADRVenAgent
 
-    dom_data = hass.data.get(const.DOMAIN)
-    config = dom_data.get(const.DATA_CONFIG)
-    ven_config = config.get(const.DOMAIN)
-    oadr_agent = OpenADRVenAgent(
-        ven_id=balena.get_device_uuid(),
-        vtn_id=ven_config.get(const.VTN_ID),
-        vtn_address=ven_config.get(const.VTN_ADDRESS),
-        poll_interval_secs=ven_config.get(const.POLL_INTERVAL_SECS),
-        log_xml=ven_config.get(const.LOG_XML),
-        opt_timeout_secs=ven_config.get(const.OPT_TIMEOUT_SECS),
-        opt_default_decision=ven_config.get(const.OPT_DEFAULT_DECISION),
-        report_parameters=ven_config.get(const.REPORT_PARAMETERS),
-        client_pem_bundle=ven_config.get(const.CLIENT_PEM_BUNDLE_FILEPATH),
-        vtn_ca_cert=ven_config.get(const.CA_CERT_FILEPATH),
-        db_filepath=ven_config.get(const.DB_FILEPATH),
-    )
+    oadr_agent=hass.data[const.DOMAIN][const.OADR_AGENT]
 
     if oadr_agent:
         async_add_devices([VENConnectedSensor(hass, oadr_agent)])

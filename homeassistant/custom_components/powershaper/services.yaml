@@ -1,0 +1,2 @@
+add_openadr_telemetry:
+  description: Generate an OpenADR telemetry report and queue this to send to the server. Can be any arbitrary JSON but will not be sent unless it matches a report defined in the configuration
