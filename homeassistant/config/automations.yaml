@@ -1,5 +1,4 @@
 # Basic DSR automation - turn off all switches during OpenADR event.
-
 - alias: 'Turn off demand side response appliances/assets if oadr event in progress'
   trigger:
     platform: state
@@ -71,28 +70,16 @@
         topic: "openevse/rapi/in/$FS"
         payload: ""
 
-# emonEVSE MQTT discovery and topic mapping
-
-- id: openevse_announce
-  alias: 'OpenEVSE Announce'
+# emonEVSE MQTT discovery 
+- id: 'openevse_discovery'
+  alias: 'OpenEVSE Discovery'
   trigger:
-    - platform: homeassistant
-      event: start
+  - platform: mqtt
+    topic: openevse/announce
   action:
-    service: mqtt.publish
-    data:
-      topic: openevse/command
-      payload: announce
-
-#- id: 'openevse_discovery'
-  #alias: 'OpenEVSE Discovery'
-  #trigger:
-  #- platform: mqtt
-    #topic: openevse/announce
-  #action:
-    #service: python_script.openevse_discovery
-    #data_template:
-      #id: '{{ trigger.payload_json }}'
+    service: python_script.openevse_discovery
+    data_template:
+      id: '{{ trigger.payload_json }}'
 
 # Set carboncoop theme on startup
 - alias: 'Set theme at startup'
