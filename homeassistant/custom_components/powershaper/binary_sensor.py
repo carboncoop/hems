@@ -60,7 +60,7 @@ class VENConnectedSensor(BinarySensorDevice):
         self._agent.tick()
         active_or_pending_events = self._agent.active_or_pending_events
         self._state = self._agent.is_event_in_progress
-        self._attributes={"events":active_or_pending_events}
+        #self._attributes={"events":active_or_pending_events}
         
         _LOGGER.info("Event in progress? %s", self._agent.is_event_in_progress)
         #self.hass.states.set(f"{const.DOMAIN}.last_hass_update", datetime.utcnow())
