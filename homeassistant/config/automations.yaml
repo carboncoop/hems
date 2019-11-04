@@ -70,16 +70,18 @@
         topic: "openevse/rapi/in/$FS"
         payload: ""
 
-# emonEVSE MQTT discovery 
-- id: 'openevse_discovery'
-  alias: 'OpenEVSE Discovery'
+# Get emonEVSE telemetry using discovery IP and /status endpoint.
+- id: 'openevse_telmetry'
+  alias: 'OpenEVSE Telemetry'
   trigger:
-  - platform: mqtt
-    topic: openevse/announce
+    - platform: mqtt
+      topic: openevse/announce/#
   action:
-    service: python_script.openevse_discovery
+    service: powershaper.get_openadr_telemetry_json_from_endpoint
     data_template:
-      id: '{{ trigger.payload_json }}'
+      ip: '{{ trigger.payload_json.http}}'
+    data:
+      report_specifier_id: ccoop_telemetry_evse_status
 
 # Set carboncoop theme on startup
 - alias: 'Set theme at startup'

@@ -8,6 +8,7 @@ DATA_CONFIG = "config"
 OADR_AGENT="oadr_agent"
 POWERSHAPER_SERVICES = "powershaper_services"
 SERVICE_TELEMETRY = "add_openadr_telemetry"
+SERVICE_GET_TELEMETRY = "get_openadr_telemetry_json_from_endpoint"
 
 
 VEN_ID = "ven_id"
