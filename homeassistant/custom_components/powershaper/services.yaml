@@ -1,2 +1,10 @@
 add_openadr_telemetry:
   description: Generate an OpenADR telemetry report and queue this to send to the server. Can be any arbitrary JSON but will not be sent unless it matches a report defined in the configuration
+  fields:
+    report_specifier_id:
+      description: This is the 'name' of the OpenADR telemetry report as defined in the configuration.
+      example: ccoop_telemetry_evse_status
+    values:
+      description: This is a JSON array of telemetry values. Only field names which match ones defined in the configuration will be added to telemetry report.
+      example: "{\"state\": 21, \"amp\": 240, \"wh\": 250}"
+    
