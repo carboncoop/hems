@@ -9,8 +9,8 @@ consists of
   * Custom automations (homeassistant/config/automations.yml).
   * Custom groups (homeassistant/config/groups.yaml).
   * Auto-discovery and configuration scripts for shelly and emonevse (homeassistant/config/python_scripts/*).
-  * OpenADR VEN integration (for connecting to DRMS/VTN) (homeassisstant/custom_components/openadr_ven).
-* Docker files for local builds (./docker) including configuration of MQTT broker.
+  * PowerShaper custom integration (for connecting to DRMS/VTN) (homeassisstant/custom_components/powershaper).
+* Docker files for local builds (./docker) including configuration of an MQTT broker for development.
 * Gitlab CI/CD file (.gitlab-ci.yml).
 * HEMS provisioning scripts (provisioning/*).
 * Documentation for hardware testing and installation can be found in the main OpenDSR docs.
@@ -21,11 +21,7 @@ There are several options for development which suit different workflows and dep
 
 Local development on laptop (run directly on your laptop)
 ---------------------------------------------------------------------------------------
-Build the base image (only needs to be done if the wheel build or non-python dependencies change):
-```
-docker-compose -f ./docker/build.yml build
-```
-Run a local version on your laptop:
+To run a local version on your laptop you need to make an env file (docker/local.env) containing dummy UUID and Balena name values. See docker/example.env for format.
 ```
 docker-compose -f ./docker/local.yml up --build
 ```
@@ -41,7 +37,7 @@ Balena local build & deploy to a single device (e.g. RPI3 on your desk)
 balena push $RPI_IP_ADDRESS`
 ```
 
-Balena remote build & deploy (e.g. all staging devices)
+Balena remote build & deploy (e.g. will stage for OTA update to remote devices)
 --------------------------------------------------------
 ```
 balena login
@@ -52,6 +48,6 @@ Pipeline build
 --------------
 A commit to the dev/master branch will trigger a pipeline build. In both cases an SD card image is produced containing the latest application version and archived on S3 for use in provisioning.
 
-Pushes to the 'dev' branch will goto all test setups. Pushes to 'master' will goto canary installations not the whole device fleet.
+Pushes to the 'dev' branch will goto all staged test setups. Pushes to 'master' will goto canary installations not the whole device fleet.
 
 Pipeline builds take about 5 minutes to be deployed to devices.
