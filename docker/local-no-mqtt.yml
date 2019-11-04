@@ -18,3 +18,4 @@ services:
         environment:
             - BALENA_DEVICE_UUID=b6364ec4-3a08-46a5-a0ef-9ef7a532f69f
             - BALENA_DEVICE_NAME_AT_INIT=wiley-fox
+            - PYTHONASYNCIODEBUG=1

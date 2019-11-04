@@ -19,4 +19,4 @@ RUN pip3 install pyoadr_ven==0.4.2 pem
 COPY config /config
 COPY custom_components /config/custom_components
 
-CMD [ "python3", "-m", "homeassistant", "--config", "/config","--debug" ]
+CMD ["python3", "-m", "homeassistant", "--config", "/config","--debug"]
