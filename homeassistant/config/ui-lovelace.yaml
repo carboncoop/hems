@@ -7,6 +7,11 @@ views:
           Information and settings to control connected smart energy devices.
       - entity: weather.home
         type: weather-forecast
+      - entity: binary_sensor.dr_event_in_progress
+        type: picture-entity
+        state_image:
+          "on": /local/img/on.png
+          "off": /local/img/off.png
 
     path: default_view
 
