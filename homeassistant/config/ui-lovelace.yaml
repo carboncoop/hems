@@ -7,9 +7,9 @@ views:
           Information and settings to control connected smart energy devices.
       - entity: weather.home
         type: weather-forecast
-          
+
     path: default_view
-  
+
   - title: Advanced
     badges:
       - sensor.openevse_charging_current
@@ -36,5 +36,6 @@ views:
         show_header_toggle: False
       - entities:
           - group.dsr
+          - binary_sensor.dr_event_in_progress
         title: DSR state
         type: entities
