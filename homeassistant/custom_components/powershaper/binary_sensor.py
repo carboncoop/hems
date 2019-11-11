@@ -63,7 +63,6 @@ class VENConnectedSensor(BinarySensorDevice):
         for event in self._agent.active_events:
             _LOGGER.info(str(event))
         if active_or_pending_events:
-            self.hass.states.set(f"{const.DOMAIN}.next_event", f"{event['start_time']}")
 
             for event in active_or_pending_events:
                 _LOGGER.info(str(event))
