@@ -79,7 +79,7 @@
   action:
     service: powershaper.get_openadr_telemetry_json_from_endpoint
     data_template:
-      ip: '{{ trigger.payload_json.http}}'
+      url: '{{ trigger.payload_json.http}}'
     data:
       report_specifier_id: ccoop_telemetry_evse_status
 

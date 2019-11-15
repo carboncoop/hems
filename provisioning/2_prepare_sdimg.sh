@@ -87,4 +87,6 @@ zip -r ./tmp/$BALENA_NAME.img.zip ./tmp/$BALENA_NAME.img
 rm ./tmp/$BALENA_NAME.img
 
 # Copy the image/device information to a file for use in labelling etc.
-echo $BALENA_UUID","$BALENA_NAME","
+if [ -f "./tmp/$BALENA_NAME.img.zip" ]; then
+    echo $BALENA_UUID","$BALENA_NAME","`date -Iseconds` >>./devices.log
+fi

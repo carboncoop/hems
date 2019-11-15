@@ -12,6 +12,6 @@ if [[ ! -f $LOCAL_PATH ]] ; then
 fi
 
 unzip carboncoop-raspberrypi3-hems-sdcard.img.zip
-
+rm carboncoop-raspberrypi3-hems-sdcard.img.zip
 # Creat a base config.json based on the provided image and device type
 balena os build-config $LOCAL_PATH raspberrypi3 --output config.json
