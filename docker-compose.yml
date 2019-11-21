@@ -11,7 +11,8 @@ services:
             context: ./homeassistant
             args:
                 ha_machine_name: raspberrypi3
-                ha_version: 0.101.0
+                ha_version: 0.101.4
+                ven_version: 0.4.2
         image: carboncoop/raspberrypi3-hems-ha:latest
         ports:
             - "80:8123"
@@ -27,4 +28,4 @@ services:
         restart: always
         volumes:
             - carboncoop-hems-shared-data:/carboncoop-hems-shared-data
-            - carboncoop-hems-mosquitto-data:/carboncoop-hems-mosquitto-data
+            - carboncoop-hems-mosquitto-data:/carboncoop-hems-mosquitto-data    
