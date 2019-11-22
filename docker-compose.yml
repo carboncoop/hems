@@ -4,6 +4,7 @@ volumes:
     carboncoop-hems-homeassistant-data:
     carboncoop-hems-homeassistant-config-storage:
     carboncoop-hems-mosquitto-data:
+    carboncoop-hems-supervisor-data:    
 services:
     homeassistant:
         build:
@@ -29,3 +30,10 @@ services:
         volumes:
             - carboncoop-hems-shared-data:/carboncoop-hems-shared-data
             - carboncoop-hems-mosquitto-data:/carboncoop-hems-mosquitto-data    
+    supervisor:
+        image: balenalib/raspberrypi3-alpine-python:3-latest-run
+        restart: always
+        volumes:
+            - carboncoop-hems-shared-data:/carboncoop-hems-shared-data
+            - carboncoop-hems-supervisor-data:/carboncoop-hems-supervisor-data    
+        command: "/bin/sh -c 'while :; do python /app/network.py; sleep 24h;done;'"
