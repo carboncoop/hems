@@ -1,7 +1,5 @@
 #!/bin/bash
-# Run as root to avoid any issues
 # You need to install the following dependencies:
-#  * losetup 
 #  * balena-cli (https://github.com/balena-io/balena-cli/blob/master/INSTALL.md)
 
 # Generate UUID for new Balena device
