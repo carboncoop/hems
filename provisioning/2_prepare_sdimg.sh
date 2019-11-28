@@ -6,7 +6,6 @@
 
 # Generate UUID for new Balena device
 BALENA_UUID=`uuidgen|tr -d '-'`
-BALENA_UUID_SHORT=`echo $BALENA_UUID|cut -c1-4`
 
 # Register (create) new Balena device
 balena device register carboncoop-hems-staging --uuid $BALENA_UUID
@@ -24,64 +23,6 @@ cp carboncoop-raspberrypi3-hems-sdcard.img tmp/$BALENA_NAME.img
 
 # Provision the disk image with a config.json
 balena os configure ./tmp/$BALENA_NAME.img --device $BALENA_UUID --config config.json
-
-# Create a UUID to use for the wifi interface
-WIFI_UUID=`uuidgen`
-
-# Create a connection profile for the wifi access point
-# ref: https://developer.gnome.org/NetworkManager/stable/nm-settings.html
-echo "[connection]
-id=balena-hotspot
-uuid=$WIFI_UUID
-type=wifi
-autoconnect=true
-autoconnect-retries=0
-interface-name=wlan0
-permissions=
-secondaries=
-mdns=yes
-
-[wifi]
-band=bg
-mac-address-blacklist=
-mac-address-randomization=0
-mode=ap
-seen-bssids=
-ssid=ccoop-hems-$BALENA_UUID_SHORT
-powersave=2
-
-[wifi-security]
-group=
-key-mgmt=wpa-psk
-pairwise=
-proto=rsn
-psk=$BALENA_NAME
-
-[ipv4]
-dns-search=
-method=shared
-
-[ipv6]
-addr-gen-mode=stable-privacy
-dns-search=
-method=auto">./balena-hotspot
-
-# Find an available loopback device
-AVAILABLE_LOOPBACK_DEVICE=`sudo losetup -f`
-
-# Make a folder to mount in
-sudo mkdir -p ./tmp/imgmnt
-
-# Mount the disk image on a loopback device 
-sudo losetup -P $AVAILABLE_LOOPBACK_DEVICE ./tmp/$BALENA_NAME.img
-sudo mount ${AVAILABLE_LOOPBACK_DEVICE}p1 ./tmp/imgmnt
-
-# Copy the Wifi AP connection profile to the disk image 
-sudo cp balena-hotspot ./tmp/imgmnt/system-connections/
-
-# Unmount the disk image
-sudo umount tmp/imgmnt
-sudo losetup -d /dev/loop0
 
 zip -r ./tmp/$BALENA_NAME.img.zip ./tmp/$BALENA_NAME.img
 rm ./tmp/$BALENA_NAME.img

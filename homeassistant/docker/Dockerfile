@@ -16,7 +16,7 @@ RUN apk del build-dependencies && rm -rf /tmp/* /var/tmp/* /var/cache/apk/*
 
 RUN pip3 install pyoadr_ven==${ven_version} pem
 
-# Copy the config files that configuration.yaml includes
+# Copy the config files that configuration.yaml includesz
 COPY config /config
 COPY custom_components /config/custom_components
 
