@@ -9,6 +9,9 @@ automation: !include automations.yaml
 recorder:
   purge_keep_days: 5
   db_url: sqlite:////carboncoop-hems-homeassistant-data/ha.db
+  include:
+    domains:
+      - powershaper
   exclude:
     domains:
     entities:
@@ -18,7 +21,7 @@ recorder:
 logger:
   default: warning
   logs:
-    custom_components.powershaper: debug
+    custom_components.powershaper: info
 
 history:
   exclude:
@@ -74,17 +77,77 @@ powershaper:
                             "reading_type":"",
                             "method_name":"amp",
                         },
-                        "wh":{
+                        "watthour":{
                             "r_id":"evse energy used in session",
                             "units":"Wh",
                             "min_frequency":30,
                             "max_frequency":30,
                             "report_type":"",
                             "reading_type":"",
-                            "method_name":"wh",
+                            "method_name":"watthour",
+                        },
+                        "temp1":{
+                            "r_id":"Internal temperature",
+                            "units":"K",
+                            "min_frequency":30,
+                            "max_frequency":30,
+                            "report_type":"",
+                            "reading_type":"",
+                            "method_name":"temp1",
                         },
                     },
-                }
+                },
+                "ccoop_telemetry_shelly1pm_status":{
+                    "report_name_metadata":"ccoop_telemetry_shelly_status",
+                    "report_interval_secs_default":30,
+                    "telemetry_parameters":{
+                        "power0":{
+                            "r_id":"Shelly 1PM power",
+                            "units":"W",
+                            "min_frequency":30,
+                            "max_frequency":30,
+                            "report_type":"",
+                            "reading_type":"",
+                            "method_name":"power0",
+                        },
+                        "energy0":{
+                            "r_id":"Shelly 1PM energy",
+                            "units":"Wh",
+                            "min_frequency":30,
+                            "max_frequency":30,
+                            "report_type":"",
+                            "reading_type":"",
+                            "method_name":"energy0",
+                        },
+                        "relay0":{
+                            "r_id":"relay status",
+                            "units":"NA",
+                            "min_frequency":30,
+                            "max_frequency":30,
+                            "report_type":"",
+                            "reading_type":"",
+                            "method_name":"relay0",
+                        },
+                        "temperature":{
+                            "r_id":"Internal temperature",
+                            "units":"K",
+                            "min_frequency":30,
+                            "max_frequency":30,
+                            "report_type":"",
+                            "reading_type":"",
+                            "method_name":"temp1",
+                        },
+                        "overtemperature":{
+                            "r_id":"Overtemperature status",
+                            "units":"NA",
+                            "min_frequency":30,
+                            "max_frequency":30,
+                            "report_type":"",
+                            "reading_type":"",
+                            "method_name":"overtemp1",
+                        },
+                    },
+                },
             }
 
     client_pem_bundle_filepath: "/carboncoop-hems-shared-data/client.pem"

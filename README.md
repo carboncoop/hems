@@ -10,6 +10,7 @@ consists of
   * Custom groups (homeassistant/config/groups.yaml).
   * Auto-discovery and configuration scripts for shelly and emonevse (homeassistant/config/python_scripts/*).
   * PowerShaper custom integration (for connecting to DRMS/VTN) (homeassisstant/custom_components/powershaper).
+* The HEMS supervisor; used for applying network settings at runtime and telemetry.
 * Docker files for local builds (./docker) including configuration of an MQTT broker for development.
 * Gitlab CI/CD file (.gitlab-ci.yml).
 * HEMS provisioning scripts (provisioning/*).
@@ -29,8 +30,9 @@ Run a local version on laptop connecting to the MQTT broker on a HEMS:
 ```
 docker-compose -f ./docker/local-no-mqtt.yml up --build
 ```
+Note that certain environment variables usually present in a Balena runtime environment must be set in the local.env file referenced in the compose file.
 
-Balena local build & deploy to a single device (e.g. RPI3 on your desk) 
+Balena local build & deploy to a local mode dev device (e.g. RPI3 on your desk) 
 -----------------------------------------------------------------------
 (Note! this doesn't seem to be working properly atm.)
 ```
@@ -50,4 +52,4 @@ A commit to the dev/master branch will trigger a pipeline build. In both cases a
 
 Pushes to the 'dev' branch will goto all staged test setups. Pushes to 'master' will goto canary installations not the whole device fleet.
 
-Pipeline builds take about 5 minutes to be deployed to devices.
+Pipeline builds take about 5 minutes to be deployed to devices (first they are built on gitlab runners, then the image is pushed to Balena, then they are dled to Balena devices, then the containers are restarted).
