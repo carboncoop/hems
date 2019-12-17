@@ -9,7 +9,6 @@
     entity_id: group.dsr
 
 # shelly MQTT discovery
-
 - id: shellies_announce_1
   alias: 'Shellies Announce (periodic)'
   trigger:
@@ -44,32 +43,6 @@
       mac: '{{ trigger.payload_json.mac }}'
       fw_ver: '{{ trigger.payload_json.fw_ver }}'
 
-# Map OpenEVSE RAPI commands topics - can be removed once v2 MQTT API released.
-
-- id: 'openevse_turn_on_to_rapi_enable'
-  alias: 'OpenEVSE map on command to RAPI enable'
-  trigger:
-    - platform: mqtt
-      topic: openevse/enable
-      payload: "ON"
-  action:
-    service: mqtt.publish
-    data:
-        topic: "openevse/rapi/in/$FE"
-        payload: ""
-
-- id: 'openevse_turn_off_to_rapi_sleep'
-  alias: 'OpenEVSE map off command to RAPI enable'
-  trigger:
-    - platform: mqtt
-      topic: openevse/enable
-      payload: "OFF"
-  action:
-    service: mqtt.publish
-    data:
-        topic: "openevse/rapi/in/$FS"
-        payload: ""
-
 # Get emonEVSE telemetry using discovery IP and /status endpoint.
 - id: 'openevse_telmetry'
   alias: 'OpenEVSE Telemetry'
@@ -82,6 +55,32 @@
       url: '{{ trigger.payload_json.http}}'
     data:
       report_specifier_id: ccoop_telemetry_evse_status
+
+# emonEVSE discovery trigger
+- id: 'openevse_discovery'
+  alias: 'OpenEVSE Discovery'
+  trigger:
+    - platform: mqtt
+      topic: openevse/announce/#
+  action:
+    service: python_script.openevse_discovery
+    data_template:
+      id: '{{ trigger.payload_json.id }}'
+      state: '{{ trigger.payload_json.state }}'
+      name: '{{ trigger.payload_json.name }}'
+
+# emonEVSE command topic
+- id: 'openevse_command'
+  alias: 'OpenEVSE Command Topic'
+  trigger:
+    - platform: mqtt
+      topic: openevse/command/#
+  action:
+    service: python_script.openevse_command
+    data_template:
+      openevse_id: '{{ trigger.payload_json.openevse_id }}'
+      openevse_command: '{{ trigger.payload_json.openevse_command}}'
+      openevse_command_params: '{{ trigger.payload_json.openevse_command_params }}'
 
 # Set carboncoop theme on startup
 - alias: 'Set theme at startup'

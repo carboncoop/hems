@@ -16,12 +16,6 @@ views:
     path: default_view
 
   - title: Advanced
-    badges:
-      - sensor.openevse_charging_current
-      - sensor.openevse_pilot_current
-      - sensor.openevse_total_energy
-      - sensor.openevse_temp_1
-      - sensor.openevse_state
     cards:
       - type: markdown
         content: >

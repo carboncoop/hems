@@ -31,22 +31,22 @@ Automations:
   alias: 'OpenEVSE Discovery'
   trigger:
   - platform: mqtt
-    topic: openevse/announce
+    topic: openevse/announce/#
   action:
     service: python_script.openevse_discovery
     data_template:
       id: '{{ trigger.payload_json }}'
 
 ** EVSE status updates look like
-openevse/amp 0
-openevse/wh 0
-openevse/temp1 260
-openevse/temp2 -2560
-openevse/temp3 -2560
-openevse/pilot 32
-openevse/state 1
-openevse/freeram 27352
-openevse/divertmode 1
+openevse-XXXX/amp 0
+openevse-XXXX/wh 0
+openevse-XXXX/temp1 260
+openevse-XXXX/temp2 -2560
+openevse-XXXX/temp3 -2560
+openevse-XXXX/pilot 32
+openevse-XXXX/state 1
+openevse-XXXX/freeram 27352
+openevse-XXXX/divertmode 1
 """
 
 VERSION = '0.1.0'
@@ -56,6 +56,10 @@ ATTR_DEVELOP = 'develop'
 ATTR_ID = 'id'
 ATTR_MAC = 'mac'
 ATTR_FW_VER = 'fw_ver'
+ATTR_STATE = 'state'
+ATTR_NAME= 'name'
+ATTR_HTTP= 'http'
+
 ATTR_DISCOVERY_PREFIX = 'discovery_prefix'
 ATTR_TEMP_UNIT = 'temp_unit'
 ATTR_QOS = 'qos'
@@ -73,7 +77,7 @@ ATTR_TEMPLATE_OVERPOWER = '{{ value_json.overpower }}'
 
 ATTR_MANUFACTURER = 'OpenEVSE'
 ATTR_MODEL_OPENEVSE_1 = 'OpenEVSE1'
-ATTR_MODEL_EMONEVSE_1 = 'emonEVSE1'
+ATTR_MODEL_EMONEVSE_1 = 'openevse'
 ATTR_OPENEVSE = 'OpenEVSE'
 ATTR_EMONEVSE = 'emonEVSE'
 ATTR_TEMPERATURE = 'temperature'
@@ -113,8 +117,16 @@ qos = 0
 roller_mode = False
 
 id = data.get(ATTR_ID)
-mac = data.get(ATTR_MAC)
-fw_ver = data.get(ATTR_FW_VER)
+state = data.get(ATTR_STATE)
+name = data.get(ATTR_NAME)
+http = data.get(ATTR_HTTP)
+mac = ''
+fw_ver=''
+
+RELAY_GROUP="dsr"
+ESA_GROUP="esa"
+add_relay_to_groups=[RELAY_GROUP,ESA_GROUP]
+
 try:
     if data.get(ATTR_QOS):
         if int(data.get(ATTR_QOS)) in [0, 1, 2]:
@@ -139,7 +151,7 @@ if develop:
     retain = False
     logger.error("DEVELOP MODE !!!")
 
-if id == '' or mac == '':
+if id == '':
     logger.error("Expected id and mac as arguments.")
 else:
     
@@ -163,6 +175,7 @@ else:
     battery_powered = False
 
     model = ATTR_MODEL_EMONEVSE_1
+    
     # Relay configuration
     relays = 1
     relays_sensors = []#[ATTR_CURRENT, ATTR_ENERGY]
@@ -176,7 +189,7 @@ else:
     relays_bin_sensors_payload = []
     
     # Sensor configuration
-    sensors = [ATTR_TEMPERATURE,ATTR_TEMPERATURE,ATTR_TEMPERATURE]
+    sensors = []
     sensors_classes = sensors
     sensors_units = [temp_unit,temp_unit,temp_unit]
     sensors_templates = [ATTR_TEMPLATE_TEMPERATURE,ATTR_TEMPLATE_TEMPERATURE,ATTR_TEMPLATE_TEMPERATURE]
@@ -199,12 +212,12 @@ else:
 
     # Add relay devices
     for relay_id in range(0, relays):
-        device_name = '{} {}'.format(model, id.split('-')[-1])
+        device_name = '{} {}'.format('openevse', id[-4:])
         relay_name = '{} OpenEVSE Enable/Sleep {}'.format(device_name, relay_id)
         default_topic = 'openevse/'
         state_topic = '~state'
         command_topic = '~sleep'
-        unique_id = '{}-relay-{}'.format(id, relay_id)
+        unique_id = '{}-relay-{}'.format('openevse-'+id[-4:], relay_id)
         if data.get(unique_id):
             config_component = data.get(unique_id)
         elif data.get(unique_id.lower()):
@@ -213,22 +226,21 @@ else:
             config_topic = '{}/{}/{}-relay-{}/config'.format(
                 disc_prefix,
                 component,
-                id,
+                'openevse-'+id[-4:],
                 relay_id
             )
             if component == config_component:
-                payload = '{\"name\":\"' + relay_name + '\",' \
-                    '\"cmd_t\":\"' + command_topic + '\",' \
-                    '\"pl_off\":\"OFF\",' \
-                    '\"pl_on\":\"ON\",' \
-                    '\"uniq_id\":\"' + unique_id + '\",' \
-                    '\"qos\":\"' + str(qos) + '\",' \
-                    '\"dev\": {\"ids\": [\"' + mac + '\"],' \
-                    '\"name\":\"' + device_name + '\",' \
-                    '\"mdl\":\"' + model + '\",' \
-                    '\"sw\":\"' + fw_ver + '\",' \
-                    '\"mf\":\"' + ATTR_MANUFACTURER + '\"},' \
-                    '\"~\":\"' + default_topic + '\"}'
+                payload = (
+                        '{"name":"' + relay_name + '",'
+                        '"cmd_t":"openevse/command",'
+                        '"pl_off":"{openevse_id:'+'openevse-'+id[-4:]+',openevse_command:FE,openevse_params:ENABLE}",'
+                        '"pl_on":"{openevse_id:'+'openevse-'+id[-4:]+',openevse_command:FS,openevse_params:SLEEP}",'
+                        '"uniq_id":"' + unique_id + '",'
+                        '"qos":"' + str(qos) + '",'
+                        '"name":"' + device_name + '",'
+                        '"~":"' + default_topic + '"}'
+                    )
+                    
             else:
                 payload = ''
             service_data = {
@@ -238,6 +250,9 @@ else:
                 'qos': qos
             }
             hass.services.call('mqtt', 'publish', service_data, False)
+            # Add the OpenEVSE to the DSR and ESA groups.
+            for group in add_relay_to_groups:
+                hass.services.call('group', 'set',{"object_id":group,"add_entities":'switch.'+unique_id.replace('-','_'),},False)
 
         # Add sensors associated with relay state
         for sensor_id in range(0, len(relays_sensors)):
@@ -272,9 +287,7 @@ else:
                 '\"qos\":\"' + str(qos) + '\",' \
                 '\"dev\": {\"ids\": [\"' + mac + '\"],' \
                 '\"name\":\"' + device_name + '\",' \
-                '\"mdl\":\"' + model + '\",' \
                 '\"sw\":\"' + fw_ver + '\",' \
-                '\"mf\":\"' + ATTR_MANUFACTURER + '\"},' \
                 '\"~\":\"' + default_topic + '\"}'
             
             service_data = {
@@ -316,9 +329,7 @@ else:
                 '\"qos\":\"' + str(qos) + '\",' \
                 '\"dev\": {\"ids\": [\"' + mac + '\"],' \
                 '\"name\":\"' + device_name + '\",' \
-                '\"mdl\":\"' + model + '\",' \
                 '\"sw\":\"' + fw_ver + '\",' \
-                '\"mf\":\"' + ATTR_MANUFACTURER + '\"},' \
                 '\"~\":\"' + default_topic + '\"}'
             service_data = {
                 'topic': config_topic,
@@ -330,7 +341,7 @@ else:
 
     # Add non-relay sensors
     for sensor_id in range(0, len(sensors)):
-        device_name = '{} {}'.format(model, id.split('-')[-1])
+        device_name = '{} {}'.format(model, id[-4:])
         unique_id = '{}-{}'.format(id, sensors[sensor_id])
         config_topic = '{}/sensor/{}-{}/config'.format(
             disc_prefix,
@@ -368,112 +379,3 @@ else:
             'qos': qos
         }
         hass.services.call('mqtt', 'publish', service_data, False)
-
-    # Add non-relay binary sensors
-    # for bin_sensor_id in range(0, len(bin_sensors)):
-        # device_name = '{} {}'.format(model, id.split('-')[-1])
-        # unique_id = '{}-{}'.format(id, bin_sensors[bin_sensor_id])
-        # config_topic = '{}/binary_sensor/{}-{}/config'.format(
-            # disc_prefix,
-            # id,
-            # bin_sensors[bin_sensor_id]
-        # )
-        # default_topic = 'openevse/{}/'.format(id)
-        # availability_topic = '~online'
-        # sensor_name = '{} {}'.format(
-            # device_name,
-            # bin_sensors[bin_sensor_id].capitalize()
-        # )
-        # if relays != 0:
-            # state_topic = '~{}'.format(bin_sensors[bin_sensor_id])
-        # else:
-            # state_topic = '~sensor/{}'.format(bin_sensors[bin_sensor_id])
-        # if battery_powered:
-            # payload = '{\"name\":\"' + sensor_name + '\",' \
-                # '\"stat_t\":\"' + state_topic + '\",' \
-                # '\"pl_on\":\"' + bin_sensors_payload[bin_sensor_id][ATTR_ON] + '\",' \
-                # '\"pl_off\":\"' + bin_sensors_payload[bin_sensor_id][ATTR_OFF] + '\",' \
-                # '\"dev_cla\":\"' + bin_sensors_classes[bin_sensor_id] + '\",' \
-                # '\"uniq_id\":\"' + unique_id + '\",' \
-                # '\"qos\":\"' + str(qos) + '\",' \
-                # '\"dev\": {\"ids\": [\"' + mac + '\"],' \
-                # '\"name\":\"' + device_name + '\",' \
-                # '\"mdl\":\"' + model + '\",' \
-                # '\"sw\":\"' + fw_ver + '\",' \
-                # '\"mf\":\"' + ATTR_MANUFACTURER + '\"},' \
-                # '\"~\":\"' + default_topic + '\"}'
-        # else:
-            # payload = '{\"name\":\"' + sensor_name + '\",' \
-                # '\"stat_t\":\"' + state_topic + '\",' \
-                # '\"pl_on\":\"' + bin_sensors_payload[bin_sensor_id][ATTR_ON] + '\",' \
-                # '\"pl_off\":\"' + bin_sensors_payload[bin_sensor_id][ATTR_OFF] + '\",' \
-                # '\"avty_t\":\"' + availability_topic + '\",' \
-                # '\"pl_avail\":\"true\",' \
-                # '\"pl_not_avail\":\"false\",' \
-                # '\"dev_cla\":\"' + bin_sensors_classes[bin_sensor_id] + '\",' \
-                # '\"uniq_id\":\"' + unique_id + '\",' \
-                # '\"qos\":\"' + str(qos) + '\",' \
-                # '\"dev\": {\"ids\": [\"' + mac + '\"],' \
-                # '\"name\":\"' + device_name + '\",' \
-                # '\"mdl\":\"' + model + '\",' \
-                # '\"sw\":\"' + fw_ver + '\",' \
-                # '\"mf\":\"' + ATTR_MANUFACTURER + '\"},' \
-                # '\"~\":\"' + default_topic + '\"}'
-        # service_data = {
-            # 'topic': config_topic,
-            # 'payload': payload,
-            # 'retain': retain,
-            # 'qos': qos
-        # }
-        # hass.services.call('mqtt', 'publish', service_data, False)
-
-    # for meter_id in range(0, meters):
-        # device_name = '{} {}'.format(model, id.split('-')[-1])
-        # meter_name = '{} Meter {}'.format(device_name, meter_id)
-        # default_topic = 'openevse/{}/'.format(id)
-        # state_topic = '~emeter/{}'.format(meter_id)
-        # availability_topic = '~online'
-        # for sensor_id in range(0, len(meters_sensors)):
-            # unique_id = '{}-emeter-{}-{}'.format(
-                # id,
-                # meters_sensors[sensor_id],
-                # meter_id
-            # )
-            # config_topic = '{}/sensor/{}-{}-{}/config'.format(
-                # disc_prefix,
-                # id,
-                # meters_sensors[sensor_id],
-                # meter_id
-            # )
-            # sensor_name = '{} {} {}'.format(
-                # device_name,
-                # meters_sensors[sensor_id].capitalize(),
-                # meter_id
-            # )
-            # state_topic = '~emeter/{}/{}'.format(
-                # meter_id,
-                # meters_sensors[sensor_id]
-            # )
-            # payload = '{\"name\":\"' + sensor_name + '\",' \
-                # '\"stat_t\":\"' + state_topic + '\",' \
-                # '\"unit_of_meas\":\"' + meters_sensors_units[sensor_id] + '\",' \
-                # '\"val_tpl\":\"' + meters_sensors_templates[sensor_id] + '\",' \
-                # '\"dev_cla\":\"' + meters_sensors_classes[sensor_id] + '\",' \
-                # '\"avty_t\":\"' + availability_topic + '\",' \
-                # '\"pl_avail\":\"true\",' \
-                # '\"pl_not_avail\":\"false\",' \
-                # '\"uniq_id\":\"' + unique_id + '\",' \
-                # '\"qos\":\"' + str(qos) + '\",' \
-                # '\"dev\": {\"ids\": [\"' + mac + '\"],' \
-                # '\"name\":\"' + device_name + '\",' \
-                # '\"mdl\":\"' + model + '\",' \
-                # '\"sw\":\"' + fw_ver + '\",' \
-                # '\"mf\":\"' + ATTR_MANUFACTURER + '\"},' \
-                # '\"~\":\"' + default_topic + '\"}'
-            # service_data = {
-                # 'topic': config_topic,
-                # 'payload': payload,
-                # 'retain': retain,
-                # 'qos': qos
-            # }
-            # hass.services.call('mqtt', 'publish', service_data, False)
