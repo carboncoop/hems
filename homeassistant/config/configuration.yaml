@@ -29,9 +29,11 @@ recorder:
       - powershaper.last_hass_update
 
 logger:
-  default: warning
+  default: warn
   logs:
     custom_components.powershaper: info
+    components.automation: info
+    helpers.script: info
 
 history:
   exclude:

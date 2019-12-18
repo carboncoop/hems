@@ -66,9 +66,9 @@
     service: python_script.openevse_discovery
     data_template:
       id: '{{ trigger.payload_json.id }}'
-      state: '{{ trigger.payload_json.state }}'
       name: '{{ trigger.payload_json.name }}'
-
+      http: '{{ trigger.payload_json.http }}'
+      
 # emonEVSE command topic
 - id: 'openevse_command'
   alias: 'OpenEVSE Command Topic'
@@ -78,9 +78,9 @@
   action:
     service: python_script.openevse_command
     data_template:
-      openevse_id: '{{ trigger.payload_json.openevse_id }}'
-      openevse_command: '{{ trigger.payload_json.openevse_command}}'
-      openevse_command_params: '{{ trigger.payload_json.openevse_command_params }}'
+      id: '{{ trigger.payload.id }}'
+      command: '{{ trigger.payload.command }}'
+      command_params: '{{ trigger.payload.command_params }}'
 
 # Set carboncoop theme on startup
 - alias: 'Set theme at startup'

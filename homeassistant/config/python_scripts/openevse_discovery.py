@@ -12,7 +12,7 @@ https://github.com/TonyApuzzo/home-assistant-config/blob/master/packages/openevs
 Arguments:
  - discovery_prefix:    - discovery prefix in HA, default 'homeassistant',
                           optional
- - id                   - OpenEVSE ESP hardware ID
+ - id                   - OpenEVSE ESP32 hardware ID
 
 Default configuration
 Automations:
@@ -63,6 +63,7 @@ ATTR_HTTP= 'http'
 ATTR_DISCOVERY_PREFIX = 'discovery_prefix'
 ATTR_TEMP_UNIT = 'temp_unit'
 ATTR_QOS = 'qos'
+ATTR_TRIGGER='trigger'
 
 ATTR_TEMPLATE_TEMPERATURE = '{{ value | float | round(1) }}'
 ATTR_TEMPLATE_HUMIDITY = '{{ value | float | round(1) }}'
@@ -116,12 +117,17 @@ retain = True
 qos = 0
 roller_mode = False
 
+logger.info(data)
+
 id = data.get(ATTR_ID)
-state = data.get(ATTR_STATE)
 name = data.get(ATTR_NAME)
 http = data.get(ATTR_HTTP)
-mac = ''
-fw_ver=''
+
+# state = data.get(ATTR_STATE)
+# name = data.get(ATTR_NAME)
+# http = data.get(ATTR_HTTP)
+# mac = ''
+# fw_ver=''
 
 RELAY_GROUP="dsr"
 ESA_GROUP="esa"
@@ -152,7 +158,7 @@ if develop:
     logger.error("DEVELOP MODE !!!")
 
 if id == '':
-    logger.error("Expected id and mac as arguments.")
+    logger.error("Expected non-empty id.")
 else:
     
     # Initialise 
@@ -212,11 +218,9 @@ else:
 
     # Add relay devices
     for relay_id in range(0, relays):
-        device_name = '{} {}'.format('openevse', id[-4:])
+        device_name = '{}-{}'.format('openevse', id[-4:])
         relay_name = '{} OpenEVSE Enable/Sleep {}'.format(device_name, relay_id)
         default_topic = 'openevse/'
-        state_topic = '~state'
-        command_topic = '~sleep'
         unique_id = '{}-relay-{}'.format('openevse-'+id[-4:], relay_id)
         if data.get(unique_id):
             config_component = data.get(unique_id)
@@ -233,8 +237,8 @@ else:
                 payload = (
                         '{"name":"' + relay_name + '",'
                         '"cmd_t":"openevse/command",'
-                        '"pl_off":"{openevse_id:'+'openevse-'+id[-4:]+',openevse_command:FE,openevse_params:ENABLE}",'
-                        '"pl_on":"{openevse_id:'+'openevse-'+id[-4:]+',openevse_command:FS,openevse_params:SLEEP}",'
+                        '"pl_off":{"openevse_id":'+'"openevse-'+id[-4:]+'","openevse_command":"FS","openevse_params":"SLEEP"},'
+                        '"pl_on":{"openevse_id":'+'"openevse-'+id[-4:]+'","openevse_command":"FE","openevse_params":"ENABLE"},'
                         '"uniq_id":"' + unique_id + '",'
                         '"qos":"' + str(qos) + '",'
                         '"name":"' + device_name + '",'

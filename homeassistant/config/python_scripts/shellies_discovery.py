@@ -362,12 +362,7 @@ else:
                     'retain': retain,
                     'qos': qos
                 }
-                hass.services.call('mqtt', 'publish', service_data, False)
-                # Add the Shelly relay to the DSR group.
-                for group in add_relay_to_groups:
-                    hass.services.call('group', 'set',{"object_id":group,"add_entities":'sensor.'+unique_id.replace('-','_'),},False)
-
-
+                
         for sensor_id in range(0, len(relays_sensors)):
             unique_id = '{}-relay-{}-{}'.format(
                 id,
@@ -416,10 +411,6 @@ else:
             }
             hass.services.call('mqtt', 'publish', service_data, False)
             
-            # Add the Shelly to specific group.
-            for group in add_relay_to_groups:
-                hass.services.call('group', 'set',{"object_id":group,"add_entities":'sensor.'+unique_id.replace('-','_'),},False)
-
 
         for bin_sensor_id in range(0, len(relays_bin_sensors)):
             unique_id = '{}-{}-{}'.format(
@@ -467,10 +458,6 @@ else:
                 'qos': qos
             }
             hass.services.call('mqtt', 'publish', service_data, False)
-            # Add the Shelly to specific group.
-            for group in add_relay_to_groups:
-                hass.services.call('group', 'set',{"object_id":group,"add_entities":'binary_sensor.'+unique_id.replace('-','_'),},False)
-
 
     for sensor_id in range(0, len(sensors)):
         device_name = '{} {}'.format(model, id.split('-')[-1])
@@ -529,13 +516,6 @@ else:
             'qos': qos
         }
         hass.services.call('mqtt', 'publish', service_data, False)
-        # Add the Shelly to specific group.
-        for group in add_relay_to_groups:
-            hass.services.call('group', 'set',{"object_id":group,"add_entities":'switch.'+unique_id.replace('-','_'),},False)
-        
-        # Add the Shelly to specific group.
-        for group in add_relay_to_groups:
-            hass.services.call('group', 'set',{"object_id":group,"add_entities":'sensor.'+unique_id.replace('-','_'),},False)
 
 
     for bin_sensor_id in range(0, len(bin_sensors)):
@@ -595,9 +575,6 @@ else:
         }
         hass.services.call('mqtt', 'publish', service_data, False)
         # Add the Shelly to specific group.
-        for group in add_relay_to_groups:
-            hass.services.call('group', 'set',{"object_id":group,"add_entities":'binary_sensor.'+unique_id.replace('-','_'),},False)
-
 
     for meter_id in range(0, meters):
         device_name = '{} {}'.format(model, id.split('-')[-1])
