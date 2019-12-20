@@ -78,9 +78,8 @@
   action:
     service: python_script.openevse_command
     data_template:
-      id: '{{ trigger.payload.id }}'
-      command: '{{ trigger.payload.command }}'
-      command_params: '{{ trigger.payload.command_params }}'
+      payload: '{{ trigger.payload }}'
+      topic: '{{ trigger.topic }}'
 
 # Set carboncoop theme on startup
 - alias: 'Set theme at startup'

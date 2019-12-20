@@ -1,4 +1,7 @@
 title: Home Energy Management System
+resources:
+  - url: /local/js/group-card.js
+    type: module
 views:
   - title: Control Panel
     cards:
@@ -12,7 +15,16 @@ views:
         state_image:
           "on": /local/img/on.png
           "off": /local/img/off.png
-
+      - type: custom:group-card
+        card:
+          type: entities
+          title: EV
+        group: group.ev
+      - type: custom:group-card
+        card:
+          type: entities
+          title: ESA
+        group: group.esa
     path: default_view
 
   - title: Advanced
