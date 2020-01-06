@@ -2,8 +2,16 @@ homeassistant:
   name: Home Energy Management System
   unit_system: metric
   time_zone: Europe/London
+  auth_providers:
+    - type: trusted_networks
+      trusted_networks:
+        - 10.42.0.0/24
+        - 127.0.0.1
+      allow_bypass_login: true
+    - type: homeassistant
 
 default_config:
+
 automation: !include automations.yaml
 
 recorder:
@@ -12,16 +20,20 @@ recorder:
   include:
     domains:
       - powershaper
+      - sensor
+      - binary_sensor
+      - switch
   exclude:
-    domains:
     entities:
       - sun.sun
       - powershaper.last_hass_update
 
 logger:
-  default: warning
+  default: warn
   logs:
     custom_components.powershaper: info
+    components.automation: info
+    helpers.script: info
 
 history:
   exclude:
@@ -155,47 +167,5 @@ powershaper:
     ca_cert_url: "http://openadr-staging.carbon.coop/api/ca/certificate"
     hub_hems_registration_url: "https://hub-staging.carbon.coop/api/dsr/register-hems"
     db_filepath: "/carboncoop-hems-shared-data/pyoadr_ven.db"
-
-# This is a temporary fixed configuration for the emonEVSE until discovery is implemented
-#Sensors
-sensor:
-  - platform: mqtt
-    name: "OpenEVSE Temp 1"
-    state_topic: "openevse/temp1"
-    unit_of_measurement: 'C'
-    device_class: temperature
-    value_template: >-
-      {{- value|float -}}
-  - platform: mqtt
-    name: "OpenEVSE Charging Current"
-    icon: mdi:current-ac
-    state_topic: "openevse/amp"
-    unit_of_measurement: "A"
-    value_template: >-
-      {{- (value|float / 1000.0) | round(1) -}}
-  - platform: mqtt
-    name: "OpenEVSE Pilot Current"
-    icon: mdi:current-ac
-    state_topic: "openevse/pilot"
-    unit_of_measurement: "A"
-    value_template: >-
-      {{- value|int -}}
-  - platform: mqtt
-    name: "OpenEVSE Total Energy"
-    icon: mdi:gauge-full
-    state_topic: "openevse/wh"
-    unit_of_measurement: "kWh"
-    value_template: >-
-      {{- value|float / 1000 | round(2) -}}
-  - platform: mqtt
-    name: "OpenEVSE State"
-    state_topic: "openevse/state"
-    value_template: >-
-      {{- value|int -}}
-
-switch:
-  - platform: mqtt
-    name: "OpenEVSE Enable/Sleep"
-    command_topic: openevse/enable
 
 uk_carbon_intensity:
