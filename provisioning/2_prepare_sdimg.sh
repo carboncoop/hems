@@ -12,8 +12,6 @@ balena device register carboncoop-hems-staging --uuid $BALENA_UUID
 BALENA_NAME=`balena device $BALENA_UUID|head -n 1|cut -c4-|tr ' ' '-'|tr A-Z a-z`
 
 # Make copy of base image for provisioning
-mkdir tmp -p
-mkdir tmp/imgmnt -p
 cp hems-sdcard.img tmp/$BALENA_NAME.img
 
 #** This line is no longer required but has been retained to show alternative way of configuring - its disadvantage is that the BalenaOS version needs to be determined from the image or otherwise

@@ -27,4 +27,4 @@ If an image exists already you can start at 2.
 
 Raspberry Pi 3/4
 ----------------
-To select Raspberry Pi 3 or 4 change the ARCH_NAME in the 1_download_sdimg.sh script (default is 3).
+To select Raspberry Pi 3 or 4 change the ARCH_NAME in the 1_download_sdimg.sh script (default is RPI3).
