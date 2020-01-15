@@ -6,6 +6,11 @@ Requirements
 * Install Balena CLI
 * Install AWS S3 CLI
 
+Prerequisites
+-------------
+* A Balena Cloud account connected with the appopriate application.
+* An AWS account with permissions to access the S3 bucket containing the images.
+
 Instructions
 ------------
 
@@ -19,3 +24,7 @@ If an image exists already you can start at 2.
 #. Modify the command found in 3_write_sdcard.sh to use balena local flash to burn the image to an SD card.
 #. 4_cleanup.sh will clean up temporary files. This can be run to reset the session.
 ```
+
+Raspberry Pi 3/4
+----------------
+To select Raspberry Pi 3 or 4 change the ARCH_NAME in the 1_download_sdimg.sh script (default is RPI3).
