@@ -41,131 +41,145 @@ history:
       - powershaper.last_hass_update
 
 mqtt:
-    broker: 10.42.0.1
-    discovery: true
-    discovery_prefix: homeassistant
-    username: ''
-    password: ''
+  broker: mosquitto
+  discovery: true
+  discovery_prefix: homeassistant
+  username: ""
+  password: ""
 
 python_script:
 
 frontend:
   themes:
     carboncoop:
-      primary-color: '#f42434'
+      primary-color: "#f42434"
 
 lovelace:
   mode: yaml
 
 powershaper:
-    vtn_id: "ccoopvtn01"
-    vtn_address: "https://openadr-staging.carbon.coop"
-    security_level: "standard"
-    poll_interval_secs: 15
-    log_xml: False
-    opt_timeout_secs: 0 # everything will be opted in straight away
-    opt_default_decision: "optIn"
-    request_events_on_startup: False
-    report_parameters: {
-                "ccoop_telemetry_evse_status":{
-                    "report_name_metadata":"ccoop_telemetry_evse_status",
-                    "report_interval_secs_default":30,
-                    "telemetry_parameters":{
-                        "state":{
-                            "r_id":"evse state",
-                            "units":"NA",
-                            "min_frequency":30,
-                            "max_frequency":30,
-                            "report_type":"",
-                            "reading_type":"",
-                            "method_name":"state",
-                        },
-                        "amp":{
-                            "r_id":"evse charging current",
-                            "units":"A",
-                            "min_frequency":30,
-                            "max_frequency":30,
-                            "report_type":"",
-                            "reading_type":"",
-                            "method_name":"amp",
-                        },
-                        "watthour":{
-                            "r_id":"evse energy used in session",
-                            "units":"Wh",
-                            "min_frequency":30,
-                            "max_frequency":30,
-                            "report_type":"",
-                            "reading_type":"",
-                            "method_name":"watthour",
-                        },
-                        "temp1":{
-                            "r_id":"Internal temperature",
-                            "units":"K",
-                            "min_frequency":30,
-                            "max_frequency":30,
-                            "report_type":"",
-                            "reading_type":"",
-                            "method_name":"temp1",
-                        },
-                    },
+  vtn_id: "ccoopvtn01"
+  vtn_address: "https://openadr-staging.carbon.coop"
+  security_level: "standard"
+  poll_interval_secs: 15
+  log_xml: False
+  opt_timeout_secs: 0 # everything will be opted in straight away
+  opt_default_decision: "optIn"
+  request_events_on_startup: False
+  report_parameters:
+    {
+      "ccoop_telemetry_evse_status":
+        {
+          "report_name_metadata": "ccoop_telemetry_evse_status",
+          "report_interval_secs_default": 30,
+          "telemetry_parameters":
+            {
+              "state":
+                {
+                  "r_id": "evse state",
+                  "units": "NA",
+                  "min_frequency": 30,
+                  "max_frequency": 30,
+                  "report_type": "",
+                  "reading_type": "",
+                  "method_name": "state",
                 },
-                "ccoop_telemetry_shelly1pm_status":{
-                    "report_name_metadata":"ccoop_telemetry_shelly_status",
-                    "report_interval_secs_default":30,
-                    "telemetry_parameters":{
-                        "power0":{
-                            "r_id":"Shelly 1PM power",
-                            "units":"W",
-                            "min_frequency":30,
-                            "max_frequency":30,
-                            "report_type":"",
-                            "reading_type":"",
-                            "method_name":"power0",
-                        },
-                        "energy0":{
-                            "r_id":"Shelly 1PM energy",
-                            "units":"Wh",
-                            "min_frequency":30,
-                            "max_frequency":30,
-                            "report_type":"",
-                            "reading_type":"",
-                            "method_name":"energy0",
-                        },
-                        "relay0":{
-                            "r_id":"relay status",
-                            "units":"NA",
-                            "min_frequency":30,
-                            "max_frequency":30,
-                            "report_type":"",
-                            "reading_type":"",
-                            "method_name":"relay0",
-                        },
-                        "temperature":{
-                            "r_id":"Internal temperature",
-                            "units":"K",
-                            "min_frequency":30,
-                            "max_frequency":30,
-                            "report_type":"",
-                            "reading_type":"",
-                            "method_name":"temp1",
-                        },
-                        "overtemperature":{
-                            "r_id":"Overtemperature status",
-                            "units":"NA",
-                            "min_frequency":30,
-                            "max_frequency":30,
-                            "report_type":"",
-                            "reading_type":"",
-                            "method_name":"overtemp1",
-                        },
-                    },
+              "amp":
+                {
+                  "r_id": "evse charging current",
+                  "units": "A",
+                  "min_frequency": 30,
+                  "max_frequency": 30,
+                  "report_type": "",
+                  "reading_type": "",
+                  "method_name": "amp",
                 },
-            }
+              "watthour":
+                {
+                  "r_id": "evse energy used in session",
+                  "units": "Wh",
+                  "min_frequency": 30,
+                  "max_frequency": 30,
+                  "report_type": "",
+                  "reading_type": "",
+                  "method_name": "watthour",
+                },
+              "temp1":
+                {
+                  "r_id": "Internal temperature",
+                  "units": "K",
+                  "min_frequency": 30,
+                  "max_frequency": 30,
+                  "report_type": "",
+                  "reading_type": "",
+                  "method_name": "temp1",
+                },
+            },
+        },
+      "ccoop_telemetry_shelly1pm_status":
+        {
+          "report_name_metadata": "ccoop_telemetry_shelly_status",
+          "report_interval_secs_default": 30,
+          "telemetry_parameters":
+            {
+              "power0":
+                {
+                  "r_id": "Shelly 1PM power",
+                  "units": "W",
+                  "min_frequency": 30,
+                  "max_frequency": 30,
+                  "report_type": "",
+                  "reading_type": "",
+                  "method_name": "power0",
+                },
+              "energy0":
+                {
+                  "r_id": "Shelly 1PM energy",
+                  "units": "Wh",
+                  "min_frequency": 30,
+                  "max_frequency": 30,
+                  "report_type": "",
+                  "reading_type": "",
+                  "method_name": "energy0",
+                },
+              "relay0":
+                {
+                  "r_id": "relay status",
+                  "units": "NA",
+                  "min_frequency": 30,
+                  "max_frequency": 30,
+                  "report_type": "",
+                  "reading_type": "",
+                  "method_name": "relay0",
+                },
+              "temperature":
+                {
+                  "r_id": "Internal temperature",
+                  "units": "K",
+                  "min_frequency": 30,
+                  "max_frequency": 30,
+                  "report_type": "",
+                  "reading_type": "",
+                  "method_name": "temp1",
+                },
+              "overtemperature":
+                {
+                  "r_id": "Overtemperature status",
+                  "units": "NA",
+                  "min_frequency": 30,
+                  "max_frequency": 30,
+                  "report_type": "",
+                  "reading_type": "",
+                  "method_name": "overtemp1",
+                },
+            },
+        },
+    }
 
-    client_pem_bundle_filepath: "/carboncoop-hems-shared-data/client.pem"
-    ca_cert_filepath: "/carboncoop-hems-shared-data/ca.crt"
-    ca_cert_url: "http://openadr-staging.carbon.coop/api/ca/certificate"
-    hub_hems_registration_url: "https://hub-staging.carbon.coop/api/dsr/register-hems"
-    db_filepath: "/carboncoop-hems-shared-data/pyoadr_ven.db"
+  client_pem_bundle_filepath: "/carboncoop-hems-shared-data/client.pem"
+  ca_cert_filepath: "/carboncoop-hems-shared-data/ca.crt"
+  ca_cert_url: "http://openadr-staging.carbon.coop/api/ca/certificate"
+  hub_hems_registration_url: "https://hub-staging.carbon.coop/api/dsr/register-hems"
+  db_filepath: "/carboncoop-hems-shared-data/pyoadr_ven.db"
 
 uk_carbon_intensity:
