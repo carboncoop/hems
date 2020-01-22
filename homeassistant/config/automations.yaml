@@ -8,6 +8,16 @@
     service: homeassistant.turn_off
     entity_id: group.dsr
 
+# Basic DSR automation - turn them on again afterward
+- alias: 'Turn on demand side response appliances/assets once oadr event not longer in progress'
+  trigger:
+    platform: state
+    entity_id: binary_sensor.dr_event_in_progress
+    to: 'off'
+  action:
+    service: homeassistant.turn_on
+    entity_id: group.dsr
+
 # shelly MQTT discovery
 - id: shellies_announce_1
   alias: 'Shellies Announce (periodic)'
@@ -68,7 +78,7 @@
       id: '{{ trigger.payload_json.id }}'
       name: '{{ trigger.payload_json.name }}'
       http: '{{ trigger.payload_json.http }}'
-      
+
 # emonEVSE command topic
 - id: 'openevse_command'
   alias: 'OpenEVSE Command Topic'
