@@ -30,7 +30,7 @@ Run a local version on laptop connecting to the MQTT broker on a HEMS:
 ```
 docker-compose -f ./docker/local-no-mqtt.yml up --build
 ```
-Note that certain environment variables usually present in a Balena runtime environment must be set in the local.env file referenced in the compose file.
+Note that certain environment variables usually present in a Balena runtime environment must be set in the local.env file referenced in the compose file. If you want to connect to a VTN instance also running on localhost you will need to add a ```network_mode: host``` directive to both the homeassistant and mosquitto services in your local yml.
 
 Balena local build & deploy to a local mode dev device (e.g. RPI3 on your desk) 
 -----------------------------------------------------------------------
