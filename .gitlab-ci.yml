@@ -32,7 +32,8 @@ preload sd card img for provisioning:
         - source .archlist
     script:
         - /home/ubuntu/balena-cli/balena login --token ${BALENA_DEPLOY_API_KEY}
-        -> for ARCH in ${ARCHLIST[@]}; do
+        - > 
+           for ARCH in ${ARCHLIST[@]}; do
              /home/ubuntu/balena-cli/balena os download $ARCH -o carboncoop-${ARCH}-hems-sdcard.img --version recommended
              /home/ubuntu/balena-cli/balena preload carboncoop-${ARCH}-hems-sdcard.img -c "current" --app carboncoop-hems-${RELEASE} --dont-check-arch --splash-image ./provisioning/ccoop_logo.png #preload application 
              zip -r carboncoop-${ARCH}-hems-${RELEASE}-sdcard.img.zip carboncoop-$ARCH-hems-sdcard.img
