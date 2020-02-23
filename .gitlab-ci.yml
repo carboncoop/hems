@@ -1,24 +1,24 @@
 stages:
-    - buildarm
     - deploy
     - buildimg
-    - buildintel
 variables:
     AWSREGION: eu-west-2
-
 #
 # The tasks.
 #
 
-deploy staging:
+deploy production:
     stage: deploy
     tags:
         - arm
     only:
+        - master
         - dev
+    before_script:
+        - source .${CI_COMMIT_REF_NAME}.env
     script:
         - balena login --token ${BALENA_DEPLOY_API_KEY}
-        - balena deploy carboncoop-hems-staging --build --nocache
+        - balena deploy carboncoop-hems-${RELEASE} --build --nocache
 
 build img:
     stage: buildimg
@@ -26,17 +26,20 @@ build img:
         - aws
     only:
         - dev
+        - master
+    before_script:
+        - source .${CI_COMMIT_REF_NAME}.env
     script:
         - /home/ubuntu/balena-cli/balena login --token ${BALENA_DEPLOY_API_KEY}
         - /home/ubuntu/balena-cli/balena os download raspberrypi3 -o carboncoop-raspberrypi3-hems-sdcard.img --version recommended #dl the latest balenaOS for rpi3
         - /home/ubuntu/balena-cli/balena os download raspberrypi4-64 -o carboncoop-raspberrypi4-hems-sdcard.img --version recommended 
         - /home/ubuntu/balena-cli/balena preload carboncoop-raspberrypi3-hems-sdcard.img -c "current" --app carboncoop-hems-staging --dont-check-arch --splash-image ./provisioning/ccoop_logo.png #preload application
         - /home/ubuntu/balena-cli/balena preload carboncoop-raspberrypi4-hems-sdcard.img -c "current" --app carboncoop-hems-staging --dont-check-arch --splash-image ./provisioning/ccoop_logo.png #preload application
-        - zip -r carboncoop-raspberrypi3-hems-sdcard.img.zip carboncoop-raspberrypi3-hems-sdcard.img
-        - zip -r carboncoop-raspberrypi4-hems-sdcard.img.zip carboncoop-raspberrypi4-hems-sdcard.img
+        - zip -r carboncoop-raspberrypi3-hems-${RELEASE}-sdcard.img.zip carboncoop-raspberrypi3-hems-sdcard.img
+        - zip -r carboncoop-raspberrypi4-hems-${RELEASE}-sdcard.img.zip carboncoop-raspberrypi4-hems-sdcard.img
         - rm carboncoop-raspberrypi4-hems-sdcard.img
         - rm carboncoop-raspberrypi3-hems-sdcard.img
-        - aws s3 cp carboncoop-raspberrypi3-hems-sdcard.img.zip s3://opendsr-sdimg/carboncoop-raspberrypi3-hems-sdcard.img.zip
-        - aws s3 cp carboncoop-raspberrypi4-hems-sdcard.img.zip s3://opendsr-sdimg/carboncoop-raspberrypi4-hems-sdcard.img.zip
-        - aws s3api put-object-tagging --bucket opendsr-sdimg --key carboncoop-raspberrypi3-hems-sdcard.img.zip --tagging "TagSet=[{Key=commitid,Value=${CI_COMMIT_SHORT_SHA}}]"
-        - aws s3api put-object-tagging --bucket opendsr-sdimg --key carboncoop-raspberrypi4-hems-sdcard.img.zip --tagging "TagSet=[{Key=commitid,Value=${CI_COMMIT_SHORT_SHA}}]"
+        - aws s3 cp carboncoop-raspberrypi3-hems-${RELEASE}-sdcard.img.zip s3://opendsr-sdimg/carboncoop-raspberrypi3-hems-${RELEASE}-sdcard.img.zip
+        - aws s3 cp carboncoop-raspberrypi4-hems-${RELEASE}-sdcard.img.zip s3://opendsr-sdimg/carboncoop-raspberrypi4-hems-${RELEASE}-sdcard.img.zip
+        - aws s3api put-object-tagging --bucket opendsr-sdimg --key carboncoop-raspberrypi3-hems-${RELEASE}-sdcard.img.zip --tagging "TagSet=[{Key=commitid,Value=${CI_COMMIT_SHORT_SHA}}]"
+        - aws s3api put-object-tagging --bucket opendsr-sdimg --key carboncoop-raspberrypi4-hems-${RELEASE}-sdcard.img.zip --tagging "TagSet=[{Key=commitid,Value=${CI_COMMIT_SHORT_SHA}}]"
