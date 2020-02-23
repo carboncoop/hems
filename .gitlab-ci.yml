@@ -32,7 +32,8 @@ preload sd card img for provisioning:
     only:
         - dev
         - master
-    needs: ["deploy to balena"]
+    dependencies: 
+        - deploy to balena
     before_script:
         - source .${CI_COMMIT_REF_NAME}.env
         - source .archbuild
