@@ -1,7 +1,7 @@
 #!/bin/bash
 ARCH_NAME=raspberrypi3
 RELEASE=staging
-IMAGE_NAME="carboncoop-"$ARCH_NAME"-"$RELEASE"-hems-sdcard.img"
+IMAGE_NAME="carboncoop-"$ARCH_NAME"-hems-"$RELEASE"-sdcard.img"
 
 # Copy the SD image from S3
 aws s3 cp s3://opendsr-sdimg/${IMAGE_NAME}.zip ./
