@@ -29,7 +29,7 @@ preload sd card img for provisioning:
         - master
     before_script:
         - source .${CI_COMMIT_REF_NAME}.env
-        - source .archlist
+        - source .archbuild
     script:
         - /home/ubuntu/balena-cli/balena login --token ${BALENA_DEPLOY_API_KEY}
         - > 
