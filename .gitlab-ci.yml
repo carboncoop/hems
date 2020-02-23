@@ -30,8 +30,13 @@ preload sd card img for provisioning:
     tags:
         - aws
     only:
-        - dev
-        - master
+        refs:
+            - master
+            - dev
+        changes:
+            - docker-compose.yml
+            - homeassistant/*
+            - supervisor/*
     dependencies: 
         - deploy to balena
     before_script:
