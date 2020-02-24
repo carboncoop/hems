@@ -180,3 +180,5 @@ provisioning/config.json
 provisioning/balena-hotspot
 
 docker/local.env
+node_modules/*
+package-lock.json

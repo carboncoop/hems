@@ -2,13 +2,14 @@ homeassistant:
   name: Home Energy Management System
   unit_system: metric
   time_zone: Europe/London
-  auth_providers:
-    - type: trusted_networks
-      trusted_networks:
-        - 10.42.0.0/24
-        - 127.0.0.1
-      allow_bypass_login: true
-    - type: homeassistant
+  #auth_providers:
+    #- type: trusted_networks
+      #trusted_networks:
+        #- 10.42.0.0/24
+        #- 127.0.0.1
+        #- ::1
+      #allow_bypass_login: true
+    #- type: homeassistant
 
 default_config:
 
@@ -59,7 +60,7 @@ lovelace:
 
 powershaper:
   vtn_id: "ccoopvtn01"
-  vtn_address: "https://openadr-staging.carbon.coop"
+  vtn_address: !env_var CCOOP_HEMS_VTN_ADDRESS
   security_level: "standard"
   poll_interval_secs: 15
   log_xml: False
@@ -178,8 +179,8 @@ powershaper:
 
   client_pem_bundle_filepath: "/carboncoop-hems-shared-data/client.pem"
   ca_cert_filepath: "/carboncoop-hems-shared-data/ca.crt"
-  ca_cert_url: "http://openadr-staging.carbon.coop/api/ca/certificate"
-  hub_hems_registration_url: "https://hub-staging.carbon.coop/api/dsr/register-hems"
+  ca_cert_url: !env_var CCOOP_HEMS_CA_CERT_URL
+  hub_hems_registration_url: !env_var CCOOP_HEMS_HUB_REG_URL
   db_filepath: "/carboncoop-hems-shared-data/pyoadr_ven.db"
 
 uk_carbon_intensity:

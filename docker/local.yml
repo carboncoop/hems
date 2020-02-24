@@ -19,6 +19,9 @@ services:
         environment:
             - BALENA_DEVICE_UUID=b6364ec4-3a08-46a5-a0ef-9ef7a532f69f
             - BALENA_DEVICE_NAME_AT_INIT=wiley-fox
+            - CCOOP_HEMS_CA_CERT_URL=http://openadr.carbon.coop/api/ca/certificate
+            - CCOOP_HEMS_HUB_REG_URL=https://hub.carbon.coop/api/dsr/register-hems
+            - CCOOP_HEMS_VTN_ADDRESS=https://openadr.carbon.coop
         depends_on:
             - mosquitto
     mosquitto:

@@ -7,13 +7,12 @@ variables:
 # The tasks.
 #
 
-deploy to balena:
+deploy to balena staging:
     stage: deploy
     tags:
         - arm
     only:
         refs:
-            - master
             - dev
         changes:
             - docker-compose.yml
@@ -22,8 +21,27 @@ deploy to balena:
     before_script:
         - source .${CI_COMMIT_REF_NAME}.env
     script:
+        - source ~/nodeenv/bin/activate
         - balena login --token ${BALENA_DEPLOY_API_KEY}
-        - balena deploy carboncoop-hems-${RELEASE} --build --nocache
+        - balena deploy carboncoop-hems-${RELEASE} --build --nocache --dockerfile ./balena-staging.yml 
+
+deploy to balena production:
+    stage: deploy
+    tags:
+        - arm
+    only:
+        refs:
+            - master
+        changes:
+            - docker-compose.yml
+            - homeassistant/*
+            - supervisor/*
+    before_script:
+        - source .${CI_COMMIT_REF_NAME}.env
+    script:
+        - source ~/nodeenv/bin/activate
+        - balena login --token ${BALENA_DEPLOY_API_KEY}
+        - balena deploy carboncoop-hems-${RELEASE} --build --nocache --dockerfile ./balena-production.yml
 
 preload sd card img for provisioning:
     stage: buildimg
