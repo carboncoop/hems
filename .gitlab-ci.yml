@@ -15,7 +15,8 @@ deploy to balena staging:
         refs:
             - dev
         changes:
-            - docker-compose.yml
+            - balena-production.yml
+            - balena-staging.yml
             - homeassistant/*
             - supervisor/*
     before_script:
@@ -23,7 +24,7 @@ deploy to balena staging:
     script:
         - source ~/nodeenv/bin/activate
         - balena login --token ${BALENA_DEPLOY_API_KEY}
-        - balena deploy carboncoop-hems-${RELEASE} --build --nocache --dockerfile ./balena-staging.yml 
+        - balena deploy carboncoop-hems-staging --build --nocache --dockerfile ./balena-staging.yml 
 
 deploy to balena production:
     stage: deploy
@@ -33,7 +34,8 @@ deploy to balena production:
         refs:
             - master
         changes:
-            - docker-compose.yml
+            - balena-production.yml
+            - balena-staging.yml
             - homeassistant/*
             - supervisor/*
     before_script:
@@ -41,7 +43,7 @@ deploy to balena production:
     script:
         - source ~/nodeenv/bin/activate
         - balena login --token ${BALENA_DEPLOY_API_KEY}
-        - balena deploy carboncoop-hems-${RELEASE} --build --nocache --dockerfile ./balena-production.yml
+        - balena deploy carboncoop-hems-production --build --nocache --dockerfile ./balena-production.yml
 
 preload sd card img for provisioning:
     stage: buildimg
@@ -56,7 +58,7 @@ preload sd card img for provisioning:
             - homeassistant/*
             - supervisor/*
     dependencies: 
-        - deploy to balena
+        - deploy to balena staging
     before_script:
         - source .${CI_COMMIT_REF_NAME}.env
         - source .archbuild
