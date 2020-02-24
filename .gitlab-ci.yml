@@ -64,7 +64,7 @@ preload sd card img for provisioning:
         - source .archbuild
         - source ~/nodeenv/bin/activate
     script:
-        - /home/ubuntu/balena-cli/balena login --token ${BALENA_DEPLOY_API_KEY}
+        - balena login --token ${BALENA_DEPLOY_API_KEY}
         - > 
            for ARCH in ${ARCHLIST[@]}; do
              balena os download $ARCH -o carboncoop-${ARCH}-hems-sdcard.img --version recommended

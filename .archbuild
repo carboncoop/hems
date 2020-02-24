@@ -1,1 +1,1 @@
-export ARCHLIST=(beaglebone-black raspberrypi3 raspberrypi3-64 raspberrypi4-64)
+export ARCHLIST=(raspberrypi3)
