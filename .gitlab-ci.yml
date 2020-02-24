@@ -24,7 +24,7 @@ deploy to balena staging:
         - source ~/nodeenv/bin/activate
     script:
         - balena login --token ${BALENA_DEPLOY_API_KEY}
-        - yes | cp -rf ./balena/balena-staging.yml ./docker-compose.yml
+        - cp -rf ./balena/balena-staging.yml ./docker-compose.yml
         - DEBUG=1 balena deploy carboncoop-hems-staging --build --nocache --dockerfile ./balena-staging.yml 
 
 deploy to balena production:
@@ -44,7 +44,7 @@ deploy to balena production:
         - source ~/nodeenv/bin/activate
     script:
         - balena login --token ${BALENA_DEPLOY_API_KEY}
-        - yes | cp -rf ./balena/balena-production.yml ./docker-compose.yml
+        - cp -rf ./balena/balena-production.yml ./docker-compose.yml
         - DEBUG=1 balena deploy carboncoop-hems-production --build --nocache --dockerfile ./balena-production.yml
 
 preload sd card img for provisioning:
