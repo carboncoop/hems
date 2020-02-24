@@ -21,10 +21,11 @@ deploy to balena staging:
             - supervisor/*
     before_script:
         - source .${CI_COMMIT_REF_NAME}.env
-    script:
         - source ~/nodeenv/bin/activate
+    script:
         - balena login --token ${BALENA_DEPLOY_API_KEY}
-        - balena deploy carboncoop-hems-staging --build --nocache --dockerfile ./balena-staging.yml 
+        - yes | cp -rf ./balena/balena-staging.yml ./docker-compose.yml
+        - DEBUG=1 balena deploy carboncoop-hems-staging --build --nocache --dockerfile ./balena-staging.yml 
 
 deploy to balena production:
     stage: deploy
@@ -40,10 +41,11 @@ deploy to balena production:
             - supervisor/*
     before_script:
         - source .${CI_COMMIT_REF_NAME}.env
-    script:
         - source ~/nodeenv/bin/activate
+    script:
         - balena login --token ${BALENA_DEPLOY_API_KEY}
-        - balena deploy carboncoop-hems-production --build --nocache --dockerfile ./balena-production.yml
+        - yes | cp -rf ./balena/balena-production.yml ./docker-compose.yml
+        - DEBUG=1 balena deploy carboncoop-hems-production --build --nocache --dockerfile ./balena-production.yml
 
 preload sd card img for provisioning:
     stage: buildimg
@@ -57,17 +59,16 @@ preload sd card img for provisioning:
             - docker-compose.yml
             - homeassistant/*
             - supervisor/*
-    dependencies: 
-        - deploy to balena staging
     before_script:
         - source .${CI_COMMIT_REF_NAME}.env
         - source .archbuild
+        - source ~/nodeenv/bin/activate
     script:
         - /home/ubuntu/balena-cli/balena login --token ${BALENA_DEPLOY_API_KEY}
         - > 
            for ARCH in ${ARCHLIST[@]}; do
-             /home/ubuntu/balena-cli/balena os download $ARCH -o carboncoop-${ARCH}-hems-sdcard.img --version recommended
-             /home/ubuntu/balena-cli/balena preload carboncoop-${ARCH}-hems-sdcard.img -c "current" --app carboncoop-hems-${RELEASE} --dont-check-arch --splash-image ./provisioning/ccoop_logo.png #preload application 
+             balena os download $ARCH -o carboncoop-${ARCH}-hems-sdcard.img --version recommended
+             balena preload carboncoop-${ARCH}-hems-sdcard.img -c "current" --app carboncoop-hems-${RELEASE} --dont-check-arch --splash-image ./provisioning/ccoop_logo.png #preload application 
              zip -r carboncoop-${ARCH}-hems-${RELEASE}-sdcard.img.zip carboncoop-$ARCH-hems-sdcard.img
              rm carboncoop-$ARCH-hems-sdcard.img
              aws s3 cp carboncoop-${ARCH}-hems-${RELEASE}-sdcard.img.zip s3://opendsr-sdimg/carboncoop-${ARCH}-hems-${RELEASE}-sdcard.img.zip

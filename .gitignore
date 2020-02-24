@@ -182,3 +182,4 @@ provisioning/balena-hotspot
 docker/local.env
 node_modules/*
 package-lock.json
+docker-compose.yml
