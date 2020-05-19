@@ -23,7 +23,7 @@ services:
             - carboncoop-hems-homeassistant-data:/carboncoop-hems-homeassistant-data
             - carboncoop-hems-homeassistant-config-storage:/config/.storage
         environment:
-            CCOOP_HEMS_CA_CERT_URL: "http://openadr.carbon.coop/api/ca/certificate"
+            CCOOP_HEMS_CA_CERT_URL: "http://openadr-ca.carbon.coop/certificate"
             CCOOP_HEMS_HUB_REG_URL: "https://hub.carbon.coop/api/dsr/register-hems"
             CCOOP_HEMS_VTN_ADDRESS: "https://openadr.carbon.coop"
     mosquitto:
