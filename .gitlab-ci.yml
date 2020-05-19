@@ -15,8 +15,8 @@ deploy to balena staging:
         refs:
             - dev
         changes:
-            - balena-production.yml
-            - balena-staging.yml
+            - balena/balena-production.yml
+            - balena/balena-staging.yml
             - homeassistant/**/*
             - supervisor/**/*
     before_script:
