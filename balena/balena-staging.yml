@@ -48,3 +48,10 @@ services:
             - DBUS_SYSTEM_BUS_ADDRESS=unix:path=/host/run/dbus/system_bus_socket
         labels:
             io.balena.features.dbus: '1'
+    telegraf:
+        image: telegraf:latest
+        volumes:
+            - ./telegraf.conf:/etc/telegraf/telegraf.conf:ro
+        restart: always
+        volumes:
+            - carboncoop-hems-shared-data:/carboncoop-hems-shared-data 

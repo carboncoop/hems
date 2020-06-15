@@ -28,3 +28,7 @@ If an image exists already you can start at 2.
 Raspberry Pi 3/4
 ----------------
 To select Raspberry Pi 3 or 4 change the ARCH_NAME in the 1_download_sdimg.sh script (default is RPI3).
+
+Tips for installing Balena CLI
+-------------------------------
+I would strongly recommend using nodeenv to create a node environment and install balena-cli. Like pyenv it allows you to select a version of node and isolate dependencies. It also integrates with python virtualenv so you can sync your python/node environments at same time.
