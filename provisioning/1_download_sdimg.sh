@@ -22,5 +22,5 @@ mv $IMAGE_NAME hems-sdcard.img
 rm ${IMAGE_NAME}.zip
 
 # Creat a base config.json based on the provided image and device type
-export BALENA_OS_VERSION=`aws s3api get-object-tagging --bucket opendsr-sdimg --key carboncoop-raspberrypi4-64-hems-staging-sdcard.img.zip|jq '.TagSet|.[]|select(.Key=="BALENA_OS_VERSION")|.Value'
+export BALENA_OS_VERSION=`aws s3api get-object-tagging --bucket opendsr-sdimg --key carboncoop-raspberrypi4-64-hems-staging-sdcard.img.zip|jq -r '.TagSet|.[]|select(.Key=="BALENA_OS_VERSION")|.Value'`
 echo $BALENA_OS_VERSION

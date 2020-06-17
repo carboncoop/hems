@@ -2,6 +2,8 @@
 # You need to install the following dependencies:
 #  * balena-cli (https://github.com/balena-io/balena-cli/blob/master/INSTALL.md)
 
+mkdir -p tmp
+
 # Generate UUID for new Balena device
 BALENA_UUID=`uuidgen|tr -d '-'`
 
