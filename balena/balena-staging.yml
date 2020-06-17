@@ -49,7 +49,7 @@ services:
         labels:
             io.balena.features.dbus: '1'
     telegraf:
-	    build:
+        build:
             dockerfile: ./docker/Dockerfile
             context: ./telegraf
         restart: always
