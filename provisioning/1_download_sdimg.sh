@@ -1,5 +1,10 @@
+#You need to install:
+# aws-cli
+# jq
+
 #!/bin/bash
-ARCH_NAME=raspberrypi3
+
+export ARCH_NAME=raspberrypi3
 RELEASE=staging
 IMAGE_NAME="carboncoop-"$ARCH_NAME"-hems-"$RELEASE"-sdcard.img"
 
@@ -15,5 +20,7 @@ fi
 unzip ${IMAGE_NAME}.zip
 mv $IMAGE_NAME hems-sdcard.img
 rm ${IMAGE_NAME}.zip
+
 # Creat a base config.json based on the provided image and device type
-balena os build-config hems-sdcard.img $ARCH_NAME --output config.json --config-network=ethernet
+export BALENA_OS_VERSION=`aws s3api get-object-tagging --bucket opendsr-sdimg --key carboncoop-raspberrypi4-64-hems-staging-sdcard.img.zip|jq '.TagSet|.[]|select(.Key=="BALENA_OS_VERSION")|.Value'
+echo $BALENA_OS_VERSION

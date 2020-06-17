@@ -15,7 +15,7 @@ BALENA_NAME=`balena device $BALENA_UUID|head -n 1|cut -c4-|tr ' ' '-'|tr A-Z a-z
 cp hems-sdcard.img tmp/$BALENA_NAME.img
 
 #** This line is no longer required but has been retained to show alternative way of configuring - its disadvantage is that the BalenaOS version needs to be determined from the image or otherwise
-#** balena config generate --device $BALENA_UUID --version $BALENAOS_VERSION -a carboncoop-hems-staging --deviceType raspberrypi3 --network ethernet --appUpdatePollInterval 10 -o config.json
+balena config generate --device $BALENA_UUID --version $BALENA_OS_VERSION -a carboncoop-hems-staging --deviceType raspberrypi3 --network ethernet --appUpdatePollInterval 10 -o config.json
 
 # Provision the disk image with a config.json
 balena os configure ./tmp/$BALENA_NAME.img --device $BALENA_UUID --config config.json
