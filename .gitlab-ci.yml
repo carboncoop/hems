@@ -48,10 +48,10 @@ preload sd card img for provisioning:
         - balena login --token ${BALENA_DEPLOY_API_KEY}
         - > 
            for ARCH in ${ARCHLIST[@]}; do
-             balena os download $ARCH -o carboncoop-${ARCH}-hems-sdcard.img --version $BALENA_OS_VERSION
-             balena preload carboncoop-${ARCH}-hems-sdcard.img -c "current" --app carboncoop-hems-${RELEASE} --dont-check-arch --splash-image ./provisioning/ccoop_logo.png #preload application 
-             zip -r carboncoop-${ARCH}-hems-${RELEASE}-sdcard.img.zip carboncoop-$ARCH-hems-sdcard.img
-             rm carboncoop-$ARCH-hems-sdcard.img
+             balena os download $ARCH -o carboncoop-${ARCH}-hems-${RELEASE}-sdcard.img --version $BALENA_OS_VERSION
+             balena preload carboncoop-${ARCH}-hems-${RELEASE}-sdcard.img -c "current" --app carboncoop-hems-${RELEASE} --dont-check-arch --splash-image ./provisioning/ccoop_logo.png #preload application 
+             zip -r carboncoop-${ARCH}-hems-${RELEASE}-sdcard.img.zip carboncoop-$ARCH-hems-${RELEASE}-sdcard.img
+             rm carboncoop-$ARCH-hems-${RELEASE}-sdcard.img
              aws s3 cp carboncoop-${ARCH}-hems-${RELEASE}-sdcard.img.zip s3://opendsr-sdimg/carboncoop-${ARCH}-hems-${RELEASE}-sdcard.img.zip
              aws s3api put-object-tagging --bucket opendsr-sdimg --key carboncoop-${ARCH}-hems-${RELEASE}-sdcard.img.zip --tagging "TagSet=[{Key=commitid,Value=${CI_COMMIT_SHORT_SHA}},{Key=BALENA_OS_VERSION,Value=${BALENA_OS_VERSION}},{Key=BALENA_ARCH,Value=${ARCH}}]"
            done
