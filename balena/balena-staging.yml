@@ -49,9 +49,9 @@ services:
         labels:
             io.balena.features.dbus: '1'
     telegraf:
-        image: telegraf:latest
-        volumes:
-            - ./telegraf.conf:/etc/telegraf/telegraf.conf:ro
+	    build:
+            dockerfile: ./docker/Dockerfile
+            context: ./telegraf
         restart: always
         volumes:
             - carboncoop-hems-shared-data:/carboncoop-hems-shared-data 
