@@ -55,3 +55,5 @@ services:
         restart: always
         volumes:
             - carboncoop-hems-shared-data:/carboncoop-hems-shared-data 
+        environment:
+            TELEMETRY_SERVER_URL: "https://telemetry-staging.carbon.coop"
