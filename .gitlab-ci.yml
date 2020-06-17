@@ -11,15 +11,15 @@ deploy to balena:
     stage: deploy
     tags:
         - arm
-    only:
-        refs:
-            - master
-            - dev
-        changes:
-            - balena-production.yml
-            - balena-staging.yml
-            - homeassistant/**/*
-            - supervisor/**/*
+    rules:
+        - if: "$CI_COMMIT_REF_NAME==dev || $CI_COMMIT_REF_NAME==master"
+          changes:
+          - balena-production.yml
+          - balena-staging.yml
+          - homeassistant/**/*
+          - supervisor/**/*
+          when: always
+        - when: manual
     before_script:
         - source .${CI_COMMIT_REF_NAME}.env
         - source ~/nodeenv/bin/activate
@@ -32,14 +32,15 @@ preload sd card img for provisioning:
     stage: buildimg
     tags:
         - aws
-    only:
-        refs:
-            - master
-            - dev
-        changes:
-            - docker-compose.yml
-            - homeassistant/**/*
-            - supervisor/**/*
+    rules:
+        - if: "$CI_COMMIT_REF_NAME==dev || $CI_COMMIT_REF_NAME==master"
+          changes:
+          - balena-production.yml
+          - balena-staging.yml
+          - homeassistant/**/*
+          - supervisor/**/*
+          when: always
+        - when: manual
     before_script:
         - source .${CI_COMMIT_REF_NAME}.env
         - source ~/nodeenv/bin/activate
