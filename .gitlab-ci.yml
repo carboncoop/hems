@@ -12,7 +12,7 @@ deploy to balena:
     tags:
         - arm
     rules:
-        - if: '$CI_COMMIT_REF_NAME==dev || $CI_COMMIT_REF_NAME==master'
+        - if: '$CI_COMMIT_REF_NAME=="dev" || $CI_COMMIT_REF_NAME=="master"'
           changes:
           - balena-production.yml
           - balena-staging.yml
@@ -33,7 +33,7 @@ preload sd card img for provisioning:
     tags:
         - aws
     rules:
-        - if: '$CI_COMMIT_REF_NAME==dev || $CI_COMMIT_REF_NAME==master'
+        - if: '$CI_COMMIT_REF_NAME=="dev" || $CI_COMMIT_REF_NAME=="master"'
           changes:
           - balena-production.yml
           - balena-staging.yml
