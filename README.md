@@ -34,13 +34,23 @@ Note that certain environment variables usually present in a Balena runtime envi
 
 Balena local build & deploy to a local mode dev device (e.g. RPI3 on your desk) 
 -----------------------------------------------------------------------
-(Note! this doesn't seem to be working properly atm.)
+This builds on a local device without going via cloud service. It is important to 
+install the standalone version of the balena-cli as the NPM package has bugs which
+prevent local push from working.
+
+balena push can only use compose files located in the root of the repository so 
+first you will need to copy the relevant compose file from the balena/ folder e.g.
 ```
-balena push $RPI_IP_ADDRESS`
+cp <project root>/balena/balena-staging.yml <project root>/docker-compose.yml
+```
+Then you can do a local push using:
+```
+balena push $DEVICE_IP_ADDRESS`
 ```
 
 Balena remote build & deploy (e.g. will stage for OTA update to remote devices)
 --------------------------------------------------------
+e.g.
 ```
 balena login
 balena push carboncoop-hems-staging
