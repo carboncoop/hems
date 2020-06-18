@@ -3,8 +3,9 @@ HEMS Provisioning
 
 Requirements
 ------------
-* Install Balena CLI
+* Install Balena CLI (use the standalone version)
 * Install AWS S3 CLI
+* Install jq
 
 Prerequisites
 -------------
@@ -25,10 +26,11 @@ If an image exists already you can start at 2.
 #. 4_cleanup.sh will clean up temporary files. This can be run to reset the session.
 ```
 
-Raspberry Pi 3/4
+Raspberry Pi 3/4 and 32/64 bit
 ----------------
-To select Raspberry Pi 3 or 4 change the ARCH_NAME in the 1_download_sdimg.sh script (default is RPI3).
+To select a different architecture edit `ARCH_NAME` in the `1_download_sdimg.sh` script (default is RPI3-32bit).
 
-Tips for installing Balena CLI
--------------------------------
-I would strongly recommend using nodeenv to create a node environment and install balena-cli. Like pyenv it allows you to select a version of node and isolate dependencies. It also integrates with python virtualenv so you can sync your python/node environments at same time.
+Possible choices are:
+* rapsberrypi3
+* rapsberrypi3-64
+* rapsberrypi4-64
