@@ -10,10 +10,12 @@ consists of
   * Custom groups (homeassistant/config/groups.yaml).
   * Auto-discovery and configuration scripts for shelly and emonevse (homeassistant/config/python_scripts/*).
   * PowerShaper custom integration (for connecting to DRMS/VTN) (homeassisstant/custom_components/powershaper).
-* The HEMS supervisor; used for applying network settings at runtime and telemetry.
-* Docker files for local builds (./docker) including configuration of an MQTT broker for development.
+* The HEMS supervisor; used for applying network settings at runtime (supervisor/).
+* A telegraf client used for telemetry (telemetry/).
+* Docker compose file examples for use of above container applications (./docker) including configuration of an MQTT broker for development. These are mainly used to copy configuration into containers as balena doesn't support mounting data into containers.
+* Balena compose files used for deployment using balena-push (balena/).
 * Gitlab CI/CD file (.gitlab-ci.yml).
-* HEMS provisioning scripts (provisioning/*).
+* HEMS provisioning scripts (provisioning/*). These are used to create HEMS for deployment in the field.
 * Documentation for hardware testing and installation can be found in the main OpenDSR docs.
 
 Build and Deploy
