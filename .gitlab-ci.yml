@@ -18,6 +18,7 @@ deploy to balena:
           - balena-staging.yml
           - homeassistant/**/*
           - supervisor/**/*
+          - telegraf/**/*
           when: always
         - when: manual
     before_script:
@@ -39,6 +40,7 @@ preload sd card img for provisioning:
           - balena-staging.yml
           - homeassistant/**/*
           - supervisor/**/*
+          - telegraf/**/*
           when: always
         - when: manual
     before_script:
