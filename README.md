@@ -1,11 +1,11 @@
 Carbon Co-op Home Energy Management System
 ==========================================
 
-This is the main repository for the HEMS software deployment. This currently 
-consists of 
+This is the main repository for the HEMS software deployment. This currently
+consists of
 
 * A Home Assistant build with custom components:
-  * Custom base configuration (homeassisstant/config/configuration.yml).  
+  * Custom base configuration (homeassisstant/config/configuration.yml).
   * Custom automations (homeassistant/config/automations.yml).
   * Custom groups (homeassistant/config/groups.yaml).
   * Auto-discovery and configuration scripts for shelly and emonevse (homeassistant/config/python_scripts/*).
@@ -34,17 +34,20 @@ docker-compose -f ./docker/local-no-mqtt.yml up --build
 ```
 Note that certain environment variables usually present in a Balena runtime environment must be set in the local.env file referenced in the compose file. If you want to connect to a VTN instance also running on localhost you will need to add a ```network_mode: host``` directive to both the homeassistant and mosquitto services in your local yml.
 
-Balena local build & deploy to a local mode dev device (e.g. RPI3 on your desk) 
+Balena local build & deploy to a local mode dev device (e.g. RPI3 on your desk)
 -----------------------------------------------------------------------
-This builds on a local device without going via cloud service. It is important to 
+This builds on a local device without going via cloud service. It is important to
 install the standalone version of the balena-cli as the NPM package has bugs which
 prevent local push from working.
 
-balena push can only use compose files located in the root of the repository so 
+balena push can only use compose files located in the root of the repository so
 first you will need to copy the relevant compose file from the balena/ folder e.g.
 ```
 cp <project root>/balena/balena-staging.yml <project root>/docker-compose.yml
 ```
+
+Remove the `image` tag references in the docker-compose.yml file as these interfere with the balena local deployment.
+
 Then you can do a local push using:
 ```
 balena push $DEVICE_IP_ADDRESS`
