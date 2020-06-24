@@ -54,4 +54,4 @@ services:
         volumes:
             - carboncoop-hems-shared-data:/carboncoop-hems-shared-data
         environment:
-            TELEMETRY_SERVER_URL: "https://telemetry-staging.carbon.coop"
+            TELEMETRY_SERVER_URL: "https://telemetry-staging.carbon.coop/api"
