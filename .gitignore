@@ -178,6 +178,7 @@ docker/data
 *.img.zip
 provisioning/config.json
 provisioning/balena-hotspot
+provisioning/tmp
 
 docker/local.env
 node_modules/*

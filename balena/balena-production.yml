@@ -46,3 +46,12 @@ services:
             - DBUS_SYSTEM_BUS_ADDRESS=unix:path=/host/run/dbus/system_bus_socket
         labels:
             io.balena.features.dbus: '1'
+    telegraf:
+        build:
+            dockerfile: ./docker/Dockerfile
+            context: ./telegraf
+        restart: always
+        volumes:
+            - carboncoop-hems-shared-data:/carboncoop-hems-shared-data
+        environment:
+            TELEMETRY_SERVER_URL: "https://telemetry.carbon.coop/api"
