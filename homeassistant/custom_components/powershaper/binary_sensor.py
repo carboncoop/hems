@@ -5,7 +5,7 @@ import logging
 from datetime import timedelta
 
 from . import const
-from homeassistant.components.binary_sensor import BinarySensorDevice
+from homeassistant.components.binary_sensor import BinarySensorEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers.typing import HomeAssistantType
 
@@ -24,7 +24,7 @@ async def async_setup_entry(
         async_add_devices([VENConnectedSensor(hass, oadr_agent)])
 
 
-class VENConnectedSensor(BinarySensorDevice):
+class VENConnectedSensor(BinarySensorEntity):
     def __init__(self, hass, agent):
         self._name = const.BINARY_SENSOR_NAME
         self._state = False
