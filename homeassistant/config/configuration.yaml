@@ -28,6 +28,8 @@ recorder:
     entities:
       - sun.sun
       - powershaper.last_hass_update
+      - powershaper.balena_device_name_at_init
+      - powershaper.balena_device_uuid
 
 logger:
   default: warn
@@ -40,6 +42,8 @@ history:
   exclude:
     entities:
       - powershaper.last_hass_update
+      - powershaper.balena_device_name_at_init
+      - powershaper.balena_device_uuid
 
 mqtt:
   broker: mosquitto

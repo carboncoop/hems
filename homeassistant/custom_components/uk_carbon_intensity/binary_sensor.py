@@ -13,7 +13,6 @@ _LOGGER = logging.getLogger(__name__)
 
 SCAN_INTERVAL = timedelta(minutes=1)
 
-
 async def async_setup_entry(
     hass: HomeAssistantType, entry: ConfigEntry, async_add_devices
 ) -> bool:
@@ -21,8 +20,7 @@ async def async_setup_entry(
     async_add_devices([UkCarbonIntensityBinarySensor(hass, outcode)])
     return True
 
-
-class UkCarbonIntensityBinarySensor(BinarySensorDevice):
+class UkCarbonIntensityBinarySensor(BinarySensorEntity):
     def __init__(self, hass, outcode):
         self._name = const.BINARY_SENSOR_NAME
         self._state = False
