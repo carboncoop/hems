@@ -11,16 +11,6 @@ deploy to balena:
     stage: deploy
     tags:
         - arm
-<<<<<<< HEAD
-    only:
-        refs:
-            - dev
-        changes:
-            - balena/balena-production.yml
-            - balena/balena-staging.yml
-            - homeassistant/**/*
-            - supervisor/**/*
-=======
     rules:
         - if: '$CI_COMMIT_REF_NAME=="dev" || $CI_COMMIT_REF_NAME=="master"'
           changes:
@@ -31,7 +21,6 @@ deploy to balena:
           - telegraf/**/*
           when: always
         - when: manual
->>>>>>> dev
     before_script:
         - source .${CI_COMMIT_REF_NAME}.env
         - source ~/nodeenv/bin/activate
