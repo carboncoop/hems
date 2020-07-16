@@ -4,7 +4,7 @@ volumes:
     carboncoop-hems-homeassistant-data:
     carboncoop-hems-homeassistant-config-storage:
     carboncoop-hems-mosquitto-data:
-    carboncoop-hems-supervisor-data:    
+    carboncoop-hems-supervisor-data:
 services:
     homeassistant:
         build:
@@ -12,9 +12,8 @@ services:
             context: ./homeassistant
             args:
                 ha_machine_name: raspberrypi3
-                ha_version: 0.103.0
+                ha_version: 0.111.4
                 ven_version: 0.4.4
-        image: carboncoop/raspberrypi3-hems-ha:latest
         ports:
             - "80:8123"
         restart: always
@@ -23,7 +22,7 @@ services:
             - carboncoop-hems-homeassistant-data:/carboncoop-hems-homeassistant-data
             - carboncoop-hems-homeassistant-config-storage:/config/.storage
         environment:
-            CCOOP_HEMS_CA_CERT_URL: "http://openadr-staging.carbon.coop/api/ca/certificate"
+            CCOOP_HEMS_CA_CERT_URL: "http://openadr-ca-staging.carbon.coop/certificate"
             CCOOP_HEMS_HUB_REG_URL: "https://hub-staging.carbon.coop/api/dsr/register-hems"
             CCOOP_HEMS_VTN_ADDRESS: "https://openadr-staging.carbon.coop"
     mosquitto:
@@ -33,18 +32,26 @@ services:
         restart: always
         volumes:
             - carboncoop-hems-shared-data:/carboncoop-hems-shared-data
-            - carboncoop-hems-mosquitto-data:/carboncoop-hems-mosquitto-data    
+            - carboncoop-hems-mosquitto-data:/carboncoop-hems-mosquitto-data
     hems-supervisor:
-        image: carboncoop/raspberrypi3-hems-supervisor:latest
         build:
             dockerfile: ./docker/Dockerfile
             context: ./supervisor
         restart: always
         volumes:
             - carboncoop-hems-shared-data:/carboncoop-hems-shared-data
-            - carboncoop-hems-supervisor-data:/carboncoop-hems-supervisor-data    
+            - carboncoop-hems-supervisor-data:/carboncoop-hems-supervisor-data
         command: "/bin/sh -c 'while :; do python /usr/src/app/network.py; sleep 24h;done;'"
-        environment: 
+        environment:
             - DBUS_SYSTEM_BUS_ADDRESS=unix:path=/host/run/dbus/system_bus_socket
         labels:
             io.balena.features.dbus: '1'
+    telegraf:
+        build:
+            dockerfile: ./docker/Dockerfile
+            context: ./telegraf
+        restart: always
+        volumes:
+            - carboncoop-hems-shared-data:/carboncoop-hems-shared-data
+        environment:
+            TELEMETRY_SERVER_URL: "https://telemetry-staging.carbon.coop/api"

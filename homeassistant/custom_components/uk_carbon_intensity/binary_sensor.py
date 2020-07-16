@@ -5,14 +5,13 @@ from datetime import timedelta
 import requests
 
 from . import const
-from homeassistant.components.binary_sensor import BinarySensorDevice
+from homeassistant.components.binary_sensor import BinarySensorEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers.typing import HomeAssistantType
 
 _LOGGER = logging.getLogger(__name__)
 
 SCAN_INTERVAL = timedelta(minutes=1)
-
 
 async def async_setup_entry(
     hass: HomeAssistantType, entry: ConfigEntry, async_add_devices
@@ -21,8 +20,7 @@ async def async_setup_entry(
     async_add_devices([UkCarbonIntensityBinarySensor(hass, outcode)])
     return True
 
-
-class UkCarbonIntensityBinarySensor(BinarySensorDevice):
+class UkCarbonIntensityBinarySensor(BinarySensorEntity):
     def __init__(self, hass, outcode):
         self._name = const.BINARY_SENSOR_NAME
         self._state = False

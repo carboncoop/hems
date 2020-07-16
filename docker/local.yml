@@ -32,3 +32,10 @@ services:
         volumes:
             - ./data/carboncoop-hems-shared-data:/carboncoop-hems-shared-data
             - ./data/carboncoop-hems-mosquitto-data:/carboncoop-hems-mosquitto-data
+    telegraf:
+        build:
+            dockerfile: ./docker/Dockerfile
+            context: ../telegraf
+        restart: always
+        volumes:
+            - ./data/carboncoop-hems-shared-data:/carboncoop-hems-shared-data

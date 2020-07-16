@@ -176,8 +176,12 @@ docker/data
 *.balena
 *.img
 *.img.zip
+
+# Ignore temp folders/files used in provisioning
 provisioning/config.json
-provisioning/balena-hotspot
+provisioning/balena-cli
+provisioning/tmp
+provisioning/provisioning.env
 
 docker/local.env
 node_modules/*

@@ -7,10 +7,11 @@ variables:
 # The tasks.
 #
 
-deploy to balena staging:
+deploy to balena:
     stage: deploy
     tags:
         - arm
+<<<<<<< HEAD
     only:
         refs:
             - dev
@@ -19,58 +20,51 @@ deploy to balena staging:
             - balena/balena-staging.yml
             - homeassistant/**/*
             - supervisor/**/*
+=======
+    rules:
+        - if: '$CI_COMMIT_REF_NAME=="dev" || $CI_COMMIT_REF_NAME=="master"'
+          changes:
+          - balena-production.yml
+          - balena-staging.yml
+          - homeassistant/**/*
+          - supervisor/**/*
+          - telegraf/**/*
+          when: always
+        - when: manual
+>>>>>>> dev
     before_script:
         - source .${CI_COMMIT_REF_NAME}.env
         - source ~/nodeenv/bin/activate
     script:
         - balena login --token ${BALENA_DEPLOY_API_KEY}
-        - cp -rf ./balena/balena-staging.yml ./docker-compose.yml
-        - DEBUG=1 balena deploy carboncoop-hems-staging --build --nocache --dockerfile  
-
-deploy to balena production:
-    stage: deploy
-    tags:
-        - arm
-    only:
-        refs:
-            - master
-        changes:
-            - balena-production.yml
-            - balena-staging.yml
-            - homeassistant/**/*
-            - supervisor/**/*
-    before_script:
-        - source .${CI_COMMIT_REF_NAME}.env
-        - source ~/nodeenv/bin/activate
-    script:
-        - balena login --token ${BALENA_DEPLOY_API_KEY}
-        - cp -rf ./balena/balena-production.yml ./docker-compose.yml
-        - DEBUG=1 balena deploy carboncoop-hems-production --build --nocache --dockerfile
+        - cp -rf ./balena/balena-${RELEASE}.yml ./docker-compose.yml
+        - DEBUG=1 balena deploy carboncoop-hems-${RELEASE} --build --nocache --dockerfile
 
 preload sd card img for provisioning:
     stage: buildimg
     tags:
         - aws
-    only:
-        refs:
-            - master
-            - dev
-        changes:
-            - docker-compose.yml
-            - homeassistant/**/*
-            - supervisor/**/*
+    rules:
+        - if: '$CI_COMMIT_REF_NAME=="dev" || $CI_COMMIT_REF_NAME=="master"'
+          changes:
+          - balena-production.yml
+          - balena-staging.yml
+          - homeassistant/**/*
+          - supervisor/**/*
+          - telegraf/**/*
+          when: always
+        - when: manual
     before_script:
         - source .${CI_COMMIT_REF_NAME}.env
-        - source .archbuild
         - source ~/nodeenv/bin/activate
     script:
         - balena login --token ${BALENA_DEPLOY_API_KEY}
         - > 
            for ARCH in ${ARCHLIST[@]}; do
-             balena os download $ARCH -o carboncoop-${ARCH}-hems-sdcard.img --version recommended
-             balena preload carboncoop-${ARCH}-hems-sdcard.img -c "current" --app carboncoop-hems-${RELEASE} --dont-check-arch --splash-image ./provisioning/ccoop_logo.png #preload application 
-             zip -r carboncoop-${ARCH}-hems-${RELEASE}-sdcard.img.zip carboncoop-$ARCH-hems-sdcard.img
-             rm carboncoop-$ARCH-hems-sdcard.img
+             balena os download $ARCH -o carboncoop-${ARCH}-hems-${RELEASE}-sdcard.img --version $BALENA_OS_VERSION
+             balena preload carboncoop-${ARCH}-hems-${RELEASE}-sdcard.img -c "current" --app carboncoop-hems-${RELEASE} --dont-check-arch --splash-image ./provisioning/ccoop_logo.png #preload application 
+             zip -r carboncoop-${ARCH}-hems-${RELEASE}-sdcard.img.zip carboncoop-$ARCH-hems-${RELEASE}-sdcard.img
+             rm carboncoop-$ARCH-hems-${RELEASE}-sdcard.img
              aws s3 cp carboncoop-${ARCH}-hems-${RELEASE}-sdcard.img.zip s3://opendsr-sdimg/carboncoop-${ARCH}-hems-${RELEASE}-sdcard.img.zip
-             aws s3api put-object-tagging --bucket opendsr-sdimg --key carboncoop-${ARCH}-hems-${RELEASE}-sdcard.img.zip --tagging "TagSet=[{Key=commitid,Value=${CI_COMMIT_SHORT_SHA}}]"
+             aws s3api put-object-tagging --bucket opendsr-sdimg --key carboncoop-${ARCH}-hems-${RELEASE}-sdcard.img.zip --tagging "TagSet=[{Key=commitid,Value=${CI_COMMIT_SHORT_SHA}},{Key=BALENA_OS_VERSION,Value=${BALENA_OS_VERSION}},{Key=BALENA_ARCH,Value=${ARCH}}]"
            done
