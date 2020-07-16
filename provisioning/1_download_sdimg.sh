@@ -4,8 +4,12 @@
 
 #!/bin/bash
 
-ARCH_NAME=raspberrypi3
-RELEASE=staging
+ARCH_NAME="${ARCH_NAME:-raspberrypi3}"
+#ARCH_NAME=raspberrypi3
+#RELEASE=staging
+RELEASE="${RELEASE:-staging}"
+
+# Construct IMAGE_NAME and BALENA_OS_VERSION based on above
 IMAGE_NAME="carboncoop-"$ARCH_NAME"-hems-"$RELEASE"-sdcard.img"
 BALENA_OS_VERSION=`aws s3api get-object-tagging --bucket opendsr-sdimg --key carboncoop-${ARCH_NAME}-hems-${RELEASE}-sdcard.img.zip|jq -r '.TagSet|.[]|select(.Key=="BALENA_OS_VERSION")|.Value'`
 
