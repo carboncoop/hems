@@ -1,115 +1,152 @@
 #!/usr/bin/env python
-import dbus, uuid, os
+import uuid
+import os
+import typing
 import logging
+import time
+
+import dbus
+import requests
 
 logging.basicConfig(level=logging.DEBUG)
 
-if 'BALENA_DEVICE_UUID' in os.environ:
-    BALENA_DEVICE_UUID_SHORT=os.environ['BALENA_DEVICE_UUID'][:4]
-else:
-    BALENA_DEVICE_UUID_SHORT='NOINIT'
-    logging.warning('$BALENA_DEVICE_UUID not set in environment! Is device provisioned? Wifi SSID will contain NOINIT.')
-    
-if 'BALENA_DEVICE_NAME_AT_INIT' in os.environ:
-    BALENA_DEVICE_NAME_AT_INIT=os.environ['BALENA_DEVICE_NAME_AT_INIT']
-else:
-    BALENA_DEVICE_NAME_AT_INIT='initmeplease'
-    logging.warning('$BALENA_DEVICE_NAME_AT_INIT not set in environment! Is device provisioned? Wirless password has been set to initmeplease.')
+DEBUG = False
 
-## Based on https://www.balena.io/docs/reference/OS/network/2.x/#changing-the-network-at-runtime
-def setup_network():
+
+def get_device_name_and_uuid() -> typing.Tuple[str, str]:
     """
-    This function configures the network on the host by sending messages to the host DBUS.
-    
-    It broadly maps onto the following nm-settings conf (ref: https://developer.gnome.org/NetworkManager/stable/nm-settings.html). 
-    
-    If changes are required: to infer DBUS signatures used for marshalling cross-reference nm-settings ref with type signatures defined in https://dbus.freedesktop.org/doc/api/html/group__DBusProtocol.html .
-    
-    [connection]
-    id=balena-hotspot
-    uuid=$WIFI_UUID
-    type=wifi
-    autoconnect=true
-    autoconnect-retries=0
-    interface-name=wlan0
-    permissions=
-    secondaries=
-    mdns=yes
-    [wifi]
-    band=bg
-    mac-address-blacklist=
-    mac-address-randomization=0
-    mode=ap
-    seen-bssids=
-    ssid=ccoop-hems-$BALENA_UUID_SHORT
-    powersave=2
-    [wifi-security]
-    group=
-    key-mgmt=wpa-psk
-    pairwise=
-    proto=rsn
-    psk=$BALENA_NAME
-    [ipv4]
-    dns-search=
-    method=shared
-    [ipv6]
-    addr-gen-mode=stable-privacy
-    dns-search=
-    method=auto
+    Get the Balena device name and UUID from environment variables.
     """
+    BALENA_DEVICE_NAME_AT_INIT = ""
+    BALENA_DEVICE_UUID = ""
+
+    if "BALENA_DEVICE_UUID" in os.environ.keys():
+        BALENA_DEVICE_UUID = os.environ["BALENA_DEVICE_UUID"]
+    else:
+        logging.warning("$BALENA_DEVICE_UUID not set in environment!")
+
+    if "BALENA_DEVICE_NAME_AT_INIT" in os.environ.keys():
+        BALENA_DEVICE_NAME_AT_INIT = os.environ["BALENA_DEVICE_NAME_AT_INIT"]
+    else:
+        logging.warning("$BALENA_DEVICE_NAME_AT_INIT not set in environment!")
+
+    logging.debug(
+        "BALENA_DEVICE_NAME_AT_INIT={},BALENA_DEVICE_UUID={}".format(
+            BALENA_DEVICE_NAME_AT_INIT, BALENA_DEVICE_UUID
+        )
+    )
+
+    return BALENA_DEVICE_NAME_AT_INIT, BALENA_DEVICE_UUID
+
+
+def setup_network(device_name: str, device_uuid: str):
+    """
+    This function configures the network on the host by sending a message to the host DBUS based on:
+    https://www.balena.io/docs/reference/OS/network/2.x/#changing-the-network-at-runtime
     
-    s_con = dbus.Dictionary({
-        'id': 'balena-hotspot',
-        'uuid': str(uuid.uuid4()),
-        'type': '802-11-wireless',
-        'autoconnect':dbus.Boolean(True),
-        'autoconnect-retries':dbus.types.Int32(0),
-        'interface-name':'wlan0',
-        'mdns':dbus.types.Int32(1),
-    })
+    It broadly maps onto nm-settings conf (ref: https://developer.gnome.org/NetworkManager/stable/nm-settings.html). 
     
-    
-    s_wifi = dbus.Dictionary({
-        'band':'bg',
-        'mac-address-randomization':dbus.types.UInt32(0),
-        'mode':'ap',
-        'ssid': dbus.ByteArray(str("ccoop-hems-{}".format(BALENA_DEVICE_UUID_SHORT)).encode('utf8')),
-        'powersave':dbus.types.UInt32(2),   
-    })
-    
-    
-    s_wsec = dbus.Dictionary({
-        'key-mgmt': 'wpa-psk',
-        'proto':dbus.types.Array(['rsn'.encode('utf8')],'s'),
-        'psk': BALENA_DEVICE_NAME_AT_INIT,
-    })
-    
-    
-    s_ip4 = dbus.Dictionary({
-        'method': 'shared'
-    })
-    
-    s_ip6 = dbus.Dictionary({
-        'addr-gen-mode':dbus.types.Int32(1),
-        'method':'auto',
-    })
-    
-    con = dbus.Dictionary({
-        'connection': s_con,
-        '802-11-wireless': s_wifi,
-        '802-11-wireless-security': s_wsec,
-        'ipv4': s_ip4,
-        'ipv6': s_ip6,
-    })
-    
-    
+    If changes are required: to infer DBUS signatures used for marshalling data you need to cross-reference nm-settings with DBUS type signatures defined in https://dbus.freedesktop.org/doc/api/html/group__DBusProtocol.html .
+    """
+
+    s_con = dbus.Dictionary(
+        {
+            "id": "balena-hotspot",
+            "type": "802-11-wireless",
+            "autoconnect": dbus.Boolean(True),
+            "autoconnect-retries": dbus.types.Int32(0),
+            "interface-name": "wlan0",
+            "mdns": dbus.types.Int32(1),
+        }
+    )
+
+    s_wifi = dbus.Dictionary(
+        {
+            "band": "bg",
+            "mode": "ap",
+            "ssid": dbus.ByteArray(
+                str("ccoop-hems-{}".format(device_uuid[:4])).encode("utf8")
+            ),
+            "powersave": dbus.types.UInt32(2),
+        }
+    )
+
+    s_wsec = dbus.Dictionary(
+        {
+            "key-mgmt": "wpa-psk",
+            "proto": dbus.types.Array(["rsn".encode("utf8")], "s"),
+            "psk": device_name,
+        }
+    )
+
+    s_ip4 = dbus.Dictionary({"method": "shared"})
+
+    s_ip6 = dbus.Dictionary({"method": "ignore",})
+
+    con = dbus.Dictionary(
+        {
+            "connection": s_con,
+            "802-11-wireless": s_wifi,
+            "802-11-wireless-security": s_wsec,
+            "ipv4": s_ip4,
+            "ipv6": s_ip6,
+        }
+    )
+
     bus = dbus.SystemBus()
-    
-    proxy = bus.get_object("org.freedesktop.NetworkManager", "/org/freedesktop/NetworkManager/Settings")
+
+    proxy = bus.get_object(
+        "org.freedesktop.NetworkManager", "/org/freedesktop/NetworkManager/Settings"
+    )
     settings = dbus.Interface(proxy, "org.freedesktop.NetworkManager.Settings")
     ##
-    logging.debug('Sending network config to host dbus:'+str(con))
+    logging.debug(
+        "Network initialisation successful. The following network config was sent to host dbus:"
+        + str(con)
+    )
+
     settings.AddConnection(con)
 
+
+def restart_supervisor_service():
+    """
+    Use balena supervisor API to restart the container in hope of BALENA_DEVICE_NAME_AT_INIT and BALENA_DEVICE_UUID being initialised next time!
+    """
+    logging.warning(
+        "BALENA_DEVICE_UUID and/or BALENA_NAME_AT_INIT is not set in environment!!! Attempting to restart hems-supervisor container..."
+    )
+    BALENA_SUPERVISOR_ADDRESS = os.environ["BALENA_SUPERVISOR_ADDRESS"]
+    BALENA_APP_ID = os.environ["BALENA_APP_ID"]
+    BALENA_SUPERVISOR_API_KEY = os.environ["BALENA_SUPERVISOR_API_KEY"]
+
+    request_url = "{}/v2/applications/{}/restart-service?apikey={}".format(
+        BALENA_SUPERVISOR_ADDRESS, BALENA_APP_ID, BALENA_SUPERVISOR_API_KEY
+    )
+    request_data = {"serviceName": "hems-supervisor"}
+    logging.debug(
+        "Attempting to restart supervisor ... url: {} data: {}".format(
+            request_url, request_data
+        )
+    )
+    response = requests.post(request_url, data=request_data)
+
+    logging.info("Response to hems-supervisor restart-service was: " + str(response))
+
+    return
+
+
 if __name__ == "__main__":
-    setup_network()
+
+    # Get device name and UUID from env variables
+    device_name, device_uuid = get_device_name_and_uuid()
+    if DEBUG:
+        device_name = ""
+        device_uuid = ""
+    logging.debug("device_name={},device_uuid={}".format(device_name, device_uuid))
+    # Check to see if device name and UUID initialised properly, if not restart container and hope for the best!
+    if device_name is "" or device_uuid is "":
+        time.sleep(3)  # delay restart
+        restart_supervisor_service()
+
+    # If name/UUID set start wifi
+    setup_network(device_name, device_uuid)
