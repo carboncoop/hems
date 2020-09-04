@@ -69,11 +69,7 @@ class PowerShaperFlowHandler(config_entries.ConfigFlow):
         _LOGGER.info("installation shortcode is %s", shortcode)
         config = self.hass.data[const.DOMAIN][const.DATA_CONFIG]
         ven_config = config.get(const.DOMAIN)
-        payload = {
-            "hems_id": balena.get_device_uuid(),
-            "hems_name": balena.get_device_name(),
-            "code": shortcode,
-        }
+        payload = {"hems_id": balena.get_device_uuid(), "code": shortcode, "hems_name":balena.get_device_name()}
         hub_response = requests.post(
             url=ven_config.get(const.HUB_HEMS_REGISTRATION_URL), data=payload
         )

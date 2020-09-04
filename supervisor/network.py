@@ -128,10 +128,13 @@ def restart_supervisor_service():
             request_url, request_data
         )
     )
-    response = requests.post(request_url, data=request_data)
+    while True:
+        try:
+            response = requests.post(request_url, data=request_data,timeout=10)
+        except:
+            logging.error('Whilst attempting to connect to supervisor API to restart an exception occured! Retrying... ')
 
-    logging.info("Response to hems-supervisor restart-service was: " + str(response))
-
+    # Should never get to here as the service should restart
     return
 
 

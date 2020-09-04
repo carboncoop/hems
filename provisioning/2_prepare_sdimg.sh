@@ -6,13 +6,13 @@
 mkdir -p tmp
 
 # Import env variables generated in last step
-. provisioning.env
+. create_env.sh
 
 # Generate UUID for new Balena device
 BALENA_UUID=`uuidgen|tr -d '-'`
 
 # Register (create) new Balena device
-balena device register carboncoop-hems-staging --uuid $BALENA_UUID
+balena device register carboncoop-hems-$RELEASE --uuid $BALENA_UUID
 
 # Extract balena device short name
 BALENA_NAME=`balena device $BALENA_UUID|head -n 1|cut -c4-|tr ' ' '-'|tr A-Z a-z`
@@ -31,5 +31,5 @@ rm ./tmp/$BALENA_NAME.img
 
 # Copy the image/device information to a file for use in labelling etc.
 if [ -f "./tmp/$BALENA_NAME.img.zip" ]; then
-    echo $BALENA_UUID","$BALENA_NAME","`date -Iseconds` >>./devices.log
+    echo $BALENA_UUID","$BALENA_NAME","`date -Iseconds`",ccoop-hems-"${BALENA_UUID:0:4} >>./devices.log
 fi

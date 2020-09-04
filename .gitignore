@@ -181,7 +181,11 @@ docker/data
 provisioning/config.json
 provisioning/balena-cli
 provisioning/tmp
+<<<<<<< HEAD
 provisioning/provisioning.env
+=======
+provisioning/create_env.sh
+>>>>>>> master
 
 docker/local.env
 node_modules/*
