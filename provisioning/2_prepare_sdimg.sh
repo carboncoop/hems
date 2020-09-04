@@ -31,5 +31,5 @@ rm ./tmp/$BALENA_NAME.img
 
 # Copy the image/device information to a file for use in labelling etc.
 if [ -f "./tmp/$BALENA_NAME.img.zip" ]; then
-    echo $BALENA_UUID","$BALENA_NAME","`date -Iseconds` >>./devices.log
+    echo $BALENA_UUID","$BALENA_NAME","`date -Iseconds`",ccoop-hems-"${BALENA_UUID:0:4} >>./devices.log
 fi

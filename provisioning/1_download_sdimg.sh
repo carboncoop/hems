@@ -5,8 +5,6 @@
 #!/bin/bash
 
 ARCH_NAME="${ARCH_NAME:-raspberrypi3}"
-#ARCH_NAME=raspberrypi3
-#RELEASE=staging
 RELEASE="${RELEASE:-staging}"
 
 # Construct IMAGE_NAME and BALENA_OS_VERSION based on above
@@ -17,6 +15,7 @@ echo "export ARCH_NAME=$ARCH_NAME">create_env.sh
 echo "export RELEASE=$RELEASE">>create_env.sh
 echo "export IMAGE_NAME=$IMAGE_NAME">>create_env.sh
 echo "export BALENA_OS_VERSION=$BALENA_OS_VERSION">>create_env.sh
+echo 'UUID0,Name0,Time0,SSID0' >devices.log
 
 # Copy the SD image from S3
 aws s3 cp s3://opendsr-sdimg/${IMAGE_NAME}.zip ./
