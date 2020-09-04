@@ -39,7 +39,7 @@ class PowerShaperFlowHandler(config_entries.ConfigFlow):
 
             try:
                 await self._call_hub_for_certificate(
-                    user_input[const.INSTALLATION_SHORTCODE]
+                    balena.get_device_uuid, user_input[const.INSTALLATION_SHORTCODE]
                 )
             except requests.HTTPError:
                 return self.async_abort(reason="problem_getting_client_pem")
@@ -52,7 +52,7 @@ class PowerShaperFlowHandler(config_entries.ConfigFlow):
                 return self.async_abort(reason="problem_getting_CA_cert")
             except IOError:
                 return self.async_abort(reason="problem_saving_CA_cert")
-
+        
         return await self._show_pem_input_form()
 
     async def _show_pem_input_form(self):
@@ -61,7 +61,7 @@ class PowerShaperFlowHandler(config_entries.ConfigFlow):
             data_schema=vol.Schema({vol.Required(const.INSTALLATION_SHORTCODE): str}),
         )
 
-    async def _call_hub_for_certificate(self, shortcode: str):
+    async def _call_hub_for_certificate(self, device_id: str, shortcode: str):
         """ use the shortcode to authenticate against a hub url.
             send the balena device uuid and shortcode
             get back a pem bundle and store it as a file in const.CLIENT_PEM_BUNDLE_FILEPATH
@@ -85,3 +85,4 @@ class PowerShaperFlowHandler(config_entries.ConfigFlow):
             _LOGGER.info("file error: %s", error)
             raise IOError
         return
+    
