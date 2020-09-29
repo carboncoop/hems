@@ -10,6 +10,7 @@ mkdir -p tmp
 
 # Generate UUID for new Balena device
 BALENA_UUID=`uuidgen|tr -d '-'`
+BALENA_UUID_SHORT=${BALENA_UUID:0:4}
 
 # Register (create) new Balena device
 balena device register carboncoop-hems-$RELEASE --uuid $BALENA_UUID
@@ -25,6 +26,9 @@ balena config generate --device $BALENA_UUID --version $BALENA_OS_VERSION --netw
 
 # Provision the disk image with a config.json
 balena os configure ./tmp/$BALENA_NAME.img --device $BALENA_UUID --config config.json
+
+# Set the hostname
+balena config write -t raspberrypi3 -d ./tmp/$BALENA_NAME.img hostname ccoop-hems-$BALENA_UUID_SHORT
 
 zip -r ./tmp/$BALENA_NAME.img.zip ./tmp/$BALENA_NAME.img
 rm ./tmp/$BALENA_NAME.img
