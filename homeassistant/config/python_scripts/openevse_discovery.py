@@ -75,13 +75,14 @@ ATTR_TEMP_UNIT = "temp_unit"
 ATTR_QOS = "qos"
 ATTR_TRIGGER = "trigger"
 
-ATTR_TEMPLATE_TEMPERATURE = "{{ value | float | round(1) }}"
+ATTR_TEMPLATE_TEMPERATURE = "{{ (value | float / 10) | round(1) }}"
 ATTR_TEMPLATE_HUMIDITY = "{{ value | float | round(1) }}"
 ATTR_TEMPLATE_LUX = "{{ value | float | round }}"
 ATTR_TEMPLATE_POWER = "{{ value | float | round(1) }}"
 ATTR_TEMPLATE_REACTIVE_POWER = "{{ value | float | round(1) }}"
 ATTR_TEMPLATE_VOLTAGE = "{{ value | float | round(1) }}"
-ATTR_TEMPLATE_CURRENT = "{{ value | float | round(1) }}"
+ATTR_TEMPLATE_CURRENT_PILOT = "{{ value | float | round(1) }}"
+ATTR_TEMPLATE_CURRENT = "{{ (value | float /1000) | round(1) }}"
 ATTR_TEMPLATE_ENERGY = "{{ (value | float / 60 / 1000) | round(2) }}"
 ATTR_TEMPLATE_BATTERY = "{{ value | float | round }}"
 #ATTR_TEMPLATE_STATE = "{{ value | int | round }}"
@@ -127,6 +128,7 @@ ATTR_TRUE_FALSE_PAYLOAD = {ATTR_ON: "true", ATTR_OFF: "false"}
 ATTR_1_0_PAYLOAD = {ATTR_ON: "1", ATTR_OFF: "0"}
 ATTR_EXPIRE_AFTER = "7200"
 
+
 def mqtt_publish(topic, payload, retain, qos):
     KEY_TOPIC = "topic"
     KEY_PAYLOAD = "payload"
@@ -140,6 +142,7 @@ def mqtt_publish(topic, payload, retain, qos):
     }
     logger.debug("Sending to MQTT broker: %s %s", topic, payload)
     hass.services.call("mqtt", "publish", service_data, False)
+
 
 develop = False
 retain = False
@@ -234,7 +237,7 @@ else:
     sensors_units = [ATTR_UNIT_A, ATTR_UNIT_A, ATTR_UNIT_WH, None, temp_unit]
     sensors_templates = [
         ATTR_TEMPLATE_CURRENT,
-        ATTR_TEMPLATE_CURRENT,
+        ATTR_TEMPLATE_CURRENT_PILOT,
         ATTR_TEMPLATE_ENERGY,
         ATTR_TEMPLATE_STATE,
         ATTR_TEMPLATE_TEMPERATURE,
@@ -287,15 +290,15 @@ else:
 
             else:
                 payload_str = ""
-            
-            mqtt_publish(config_topic,str(payload).replace("'", '"'), retain, qos)
 
-        ## Divert mode toggle
+            mqtt_publish(config_topic, str(payload).replace("'", '"'), retain, qos)
+
+        # Divert mode toggle
         device_name = "{}".format("openevse-" + attr_id[-4:])
         relay_name = "{} Divert {}".format(device_name, relay_id)
         default_topic = "openevse/"
         unique_id = "{}-divert-{}".format("openevse-" + attr_id[-4:], relay_id)
-        
+
         if data.get(unique_id):
             config_component = data.get(unique_id)
         elif data.get(unique_id.lower()):
@@ -305,11 +308,11 @@ else:
                 disc_prefix, component, "openevse-" + attr_id[-4:], relay_id
             )
             if component == config_component:
-            
+
                 payload = {
                     "name": relay_name,
-                    "stat_t":"openevse-"+attr_id[-4:]+"/divertmode",
-                    "cmd_t": "openevse-"+ attr_id[-4:]+"/divertmode/set",
+                    "stat_t": "openevse-" + attr_id[-4:] + "/divertmode",
+                    "cmd_t": "openevse-" + attr_id[-4:] + "/divertmode/set",
                     "val_tpl" : ATTR_TEMPLATE_DIVERT_MODE,
                     "uniq_id" : unique_id,
                     "qos": str(qos),
@@ -325,12 +328,11 @@ else:
                     },
                 }
                 payload_str = str(payload)
-            
+
             else:
                 payload_str = ""
 
-            
-            mqtt_publish(config_topic,str(payload).replace("'", '"'), retain, qos)
+            mqtt_publish(config_topic, str(payload).replace("'", '"'), retain, qos)
 
     # Add non-relay sensors
     for sensor_id in range(0, len(sensors)):
@@ -362,4 +364,4 @@ else:
             "mf": ATTR_MANUFACTURER,
         }
 
-        mqtt_publish(config_topic,str(payload).replace("'", '"'), retain, qos)
+        mqtt_publish(config_topic, str(payload).replace("'", '"'), retain, qos)

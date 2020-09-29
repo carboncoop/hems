@@ -20,4 +20,15 @@ RUN pip3 install pyoadr_ven==${ven_version} pem
 COPY config /config
 COPY custom_components /config/custom_components
 
-CMD ["python3", "-m", "homeassistant", "--config", "/config","--debug"]
+# Copy automations.yaml symlink
+COPY mylinks.tgz /
+WORKDIR /
+RUN tar xvzf mylinks.tgz
+
+# Copy start.sh script
+COPY start.sh /
+RUN chmod +x /start.sh
+
+CMD ["/start.sh"]
+
+#CMD ["python3", "-m", "homeassistant", "--config", "/config","--debug"]

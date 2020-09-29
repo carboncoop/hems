@@ -13,7 +13,10 @@ homeassistant:
 
 default_config:
 
+config:
+
 automation: !include automations.yaml
+automation old: !include_dir_merge_list automations
 
 recorder:
   purge_keep_days: 5
