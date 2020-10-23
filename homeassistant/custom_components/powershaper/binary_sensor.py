@@ -60,15 +60,27 @@ class VENConnectedSensor(BinarySensorEntity):
         for event in self._agent.active_events:
             _LOGGER.info(str(event))
         _LOGGER.info("ACTIVE OR PENDING EVENTS:::::")
-        for event in self._agent.active_events:
+        for event in active_or_pending_events:
             _LOGGER.info(str(event))
-        if active_or_pending_events:
 
+        # Add event information to attributes
+        if active_or_pending_events:
+            new_attributes = {}
             for event in active_or_pending_events:
-                _LOGGER.info(str(event))
-                self.hass.states.set(
-                    f"{const.DOMAIN}.{event['event_id']}_starts", event["start_time"]
-                )
-                self.hass.states.set(
-                    f"{const.DOMAIN}.{event['event_id']}_ends", event["end_time"]
-                )
+                new_attributes[event['event_id']] = {
+                    "start_time": event["start_time"],
+                    "end_time": event["end_time"],
+                    "request_id": event["request_id"],
+                    "created": event["created"],
+                    "signals": event["signals"],
+                    "status": event["status"],
+                    "opt_type": event["opt_type"],
+                    "priority": event["priority"],
+                    "modification_number": event["modification_number"],
+                    "test_event": event["test_event"],
+                }
+
+            # Do dance with self._attributes as its setter
+            attributes_dict = self._attributes.copy()
+            attributes_dict.update(new_attributes)
+            self._attributes = attributes_dict
