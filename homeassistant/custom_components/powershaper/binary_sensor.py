@@ -63,7 +63,7 @@ class VENConnectedSensor(BinarySensorEntity):
         for event in active_or_pending_events:
             _LOGGER.info(str(event))
 
-        # Add event information to attributes
+        # Create dictionary of active/pending events and add to attributes
         if active_or_pending_events:
             new_attributes = {}
             for event in active_or_pending_events:
@@ -80,7 +80,5 @@ class VENConnectedSensor(BinarySensorEntity):
                     "test_event": event["test_event"],
                 }
 
-            # Do dance with self._attributes as its setter
-            attributes_dict = self._attributes.copy()
-            attributes_dict.update(new_attributes)
-            self._attributes = attributes_dict
+            # Set attributes on this entity using setter
+            self._attributes = new_attributes

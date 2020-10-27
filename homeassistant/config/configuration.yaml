@@ -18,6 +18,29 @@ config:
 automation: !include automations.yaml
 automation old: !include_dir_merge_list automations
 
+mqtt_statestream:
+  base_topic: hastate
+  publish_attributes: true
+  publish_timestamps: true
+  include:
+    domains:
+      - powershaper
+      - sensor
+      - binary_sensor
+      - switch
+
+mqtt_eventstream:
+  publish_topic: haevent
+  ignore_event:
+    - state_changed
+    - call_service
+    - themes_updated
+    - service_registered
+    - component_loaded
+    - platform_discovered
+    - panels_updated
+    - core_config_updated
+
 recorder:
   purge_keep_days: 5
   db_url: sqlite:////carboncoop-hems-homeassistant-data/ha.db
