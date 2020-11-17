@@ -3,13 +3,13 @@ homeassistant:
   unit_system: metric
   time_zone: Europe/London
   #auth_providers:
-    #- type: trusted_networks
-      #trusted_networks:
-        #- 10.42.0.0/24
-        #- 127.0.0.1
-        #- ::1
-      #allow_bypass_login: true
-    #- type: homeassistant
+  #- type: trusted_networks
+  #trusted_networks:
+  #- 10.42.0.0/24
+  #- 127.0.0.1
+  #- ::1
+  #allow_bypass_login: true
+  #- type: homeassistant
 
 default_config:
 
@@ -102,3 +102,7 @@ powershaper:
   db_filepath: "/carboncoop-hems-shared-data/pyoadr_ven.db"
 
 uk_carbon_intensity:
+
+resources:
+  - url: /local/scheduler-card/scheduler-card.js?v=0
+    type: module
