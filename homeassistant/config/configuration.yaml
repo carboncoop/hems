@@ -84,6 +84,11 @@ frontend:
   themes:
     carboncoop:
       primary-color: "#f42434"
+lovelace:
+  mode: storage
+  resources:
+    - url: /local/scheduler-card/scheduler-card.js
+      type: module
 
 powershaper:
   vtn_id: "ccoopvtn01"
@@ -100,5 +105,3 @@ powershaper:
   ca_cert_url: !env_var CCOOP_HEMS_CA_CERT_URL
   hub_hems_registration_url: !env_var CCOOP_HEMS_HUB_REG_URL
   db_filepath: "/carboncoop-hems-shared-data/pyoadr_ven.db"
-
-uk_carbon_intensity:
