@@ -19,15 +19,16 @@ class UkCarbonIntensityFlowHandler(config_entries.ConfigFlow):
         _LOGGER.info(self.hass.config.longitude)
         latitude = self.hass.config.latitude
         longitude = self.hass.config.longitude
-        outcode = _get_outcode_for_coords(latitude, longitude)
+        outcode = await self._get_outcode_for_coords(latitude, longitude)
         self.hass.data[const.DOMAIN] = {}
         self.hass.data[const.DOMAIN][const.OUTCODE] = outcode
         return self.async_create_entry(title=const.DOMAIN, data={"outcode": outcode})
 
-
-def _get_outcode_for_coords(lat, lon):
-    response = requests.get(f"https://api.postcodes.io/outcodes?lon={lon}&lat={lat}")
-    response.raise_for_status()
-    if bool(response.json()["result"]):
-        outcode = response.json()["result"][0]["outcode"]
-        return outcode
+    async def _get_outcode_for_coords(self, lat, lon):
+        response = requests.get(
+            f"https://api.postcodes.io/outcodes?lon={lon}&lat={lat}"
+        )
+        response.raise_for_status()
+        if bool(response.json()["result"]):
+            outcode = response.json()["result"][0]["outcode"]
+            return outcode
