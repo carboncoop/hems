@@ -85,10 +85,11 @@ frontend:
     carboncoop:
       primary-color: "#f42434"
 lovelace:
-  mode: storage
+  mode: yaml
   resources:
     - url: /local/scheduler-card/scheduler-card.js
       type: module
+      
 
 powershaper:
   vtn_id: "ccoopvtn01"
