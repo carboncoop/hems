@@ -48,26 +48,20 @@ class VENConnectedSensor(BinarySensorEntity):
         return self._attributes
 
     def update(self):
-
         self._agent.tick()
         active_or_pending_events = self._agent.active_or_pending_events
         self._state = self._agent.is_event_in_progress
 
-        _LOGGER.info("Event in progress? %s", self._agent.is_event_in_progress)
-        # self.hass.states.set(f"{const.DOMAIN}.last_hass_update", datetime.utcnow())
-
-        _LOGGER.info("ACTIVE EVENTS:::::")
         for event in self._agent.active_events:
-            _LOGGER.info(str(event))
-        _LOGGER.info("ACTIVE OR PENDING EVENTS:::::")
+            _LOGGER.info(f"Event Active: {str(event)}")
         for event in active_or_pending_events:
-            _LOGGER.info(str(event))
+            _LOGGER.info(f"Event Active or Pending: {str(event)}")
 
         # Create dictionary of active/pending events and add to attributes
         if active_or_pending_events:
             new_attributes = {}
             for event in active_or_pending_events:
-                new_attributes[event['event_id']] = {
+                new_attributes[event["event_id"]] = {
                     "start_time": event["start_time"],
                     "end_time": event["end_time"],
                     "request_id": event["request_id"],
