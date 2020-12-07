@@ -43,9 +43,9 @@ def setup_network(device_name: str, device_uuid: str):
     """
     This function configures the network on the host by sending a message to the host DBUS based on:
     https://www.balena.io/docs/reference/OS/network/2.x/#changing-the-network-at-runtime
-    
-    It broadly maps onto nm-settings conf (ref: https://developer.gnome.org/NetworkManager/stable/nm-settings.html). 
-    
+
+    It broadly maps onto nm-settings conf (ref: https://developer.gnome.org/NetworkManager/stable/nm-settings.html).
+
     If changes are required: to infer DBUS signatures used for marshalling data you need to cross-reference nm-settings with DBUS type signatures defined in https://dbus.freedesktop.org/doc/api/html/group__DBusProtocol.html .
     """
 
@@ -81,7 +81,11 @@ def setup_network(device_name: str, device_uuid: str):
 
     s_ip4 = dbus.Dictionary({"method": "shared"})
 
-    s_ip6 = dbus.Dictionary({"method": "ignore",})
+    s_ip6 = dbus.Dictionary(
+        {
+            "method": "ignore",
+        }
+    )
 
     con = dbus.Dictionary(
         {
@@ -130,9 +134,11 @@ def restart_supervisor_service():
     )
     while True:
         try:
-            response = requests.post(request_url, data=request_data,timeout=10)
+            response = requests.post(request_url, data=request_data, timeout=10)
         except:
-            logging.error('Whilst attempting to connect to supervisor API to restart an exception occured! Retrying... ')
+            logging.error(
+                "Whilst attempting to connect to supervisor API to restart an exception occured! Retrying... "
+            )
 
     # Should never get to here as the service should restart
     return
@@ -147,7 +153,7 @@ if __name__ == "__main__":
         device_uuid = ""
     logging.debug("device_name={},device_uuid={}".format(device_name, device_uuid))
     # Check to see if device name and UUID initialised properly, if not restart container and hope for the best!
-    if device_name is "" or device_uuid is "":
+    if device_name == "" or device_uuid == "":
         time.sleep(3)  # delay restart
         restart_supervisor_service()
 
