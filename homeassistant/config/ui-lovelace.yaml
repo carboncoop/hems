@@ -3,9 +3,6 @@ views:
   - path: default_view
     badges:
       - entity: binary_sensor.dr_event_in_progress
-
-     
-
     cards:
       - type: vertical-stack
         cards:
@@ -68,8 +65,4 @@ views:
           You can add new automations to your Home Assistant via:
           
           `Configuration -> Automations`
-
-
-
-
 

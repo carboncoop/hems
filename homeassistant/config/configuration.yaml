@@ -58,12 +58,12 @@ recorder:
       - powershaper.balena_device_uuid
 
 logger:
-  default: warn
+  default: warning
   logs:
     custom_components.powershaper: info
     components.automation: info
     helpers.script: info
-
+    
 history:
   exclude:
     entities:
@@ -106,3 +106,4 @@ powershaper:
   ca_cert_url: !env_var CCOOP_HEMS_CA_CERT_URL
   hub_hems_registration_url: !env_var CCOOP_HEMS_HUB_REG_URL
   db_filepath: "/carboncoop-hems-shared-data/pyoadr_ven.db"
+

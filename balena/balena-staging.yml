@@ -56,3 +56,29 @@ services:
             - carboncoop-hems-shared-data:/carboncoop-hems-shared-data
         environment:
             TELEMETRY_SERVER_URL: "https://telemetry-staging.carbon.coop/api"
+
+    zigbee2mqtt:
+        image: koenkk/zigbee2mqtt
+        volumes:
+            - zigbee2mqtt_data:/app/data
+        devices:
+            - /dev/ttyACM0:/dev/ttyACM0
+        restart: always
+        privileged: true
+        environment:
+            TZ: Europe/London
+            ZIGBEE2MQTT_CONFIG_HOMEASSISTANT: "true"
+            ZIGBEE2MQTT_CONFIG_PERMIT_JOIN: "true"
+            ZIGBEE2MQTT_CONFIG_MQTT_SERVER: 'mqtt://mosquitto'
+            ZIGBEE2MQTT_CONFIG_MQTT_BASE_TOPIC: zigbee2mqtt
+
+        
+    zigbee2mqttassistant:
+        image: carldebilly/zigbee2mqttassistant
+        container_name: zigbee2mqttAssistant
+        environment:
+            - Z2MA_SETTINGS__MQTTSERVER=mosquitto
+            - TZ=Europe/London
+        ports:
+            - 8880:80
+        restart: unless-stopped
