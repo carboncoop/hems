@@ -24,7 +24,10 @@ class Agile:
             minute = 30
         return (t.replace(second=0, microsecond=0, minute=minute, hour=t.hour))
 
-    def __init__(self, area_code=None, auth=None, mpan=None, serial=None, gas=None):
+    def __init__(self, area_code=None, auth=None, mpan=None, serial=None):
+
+
+        _LOGGER.debug("Start of Agile init")
         self.base_url = 'https://api.octopus.energy/v1'
         self.meter_points_url = f'{self.base_url}/electricity-meter-points/'
         self.cost_url = f'{self.base_url}/products/AGILE-18-02-21/electricity-tariffs'
@@ -37,15 +40,9 @@ class Agile:
             self.area_code = self.find_region(self.MPAN)
         else:
             self.area_code = area_code
-        # self.region = area_code
+        self.region = area_code
         # print(f"{self.auth}, {self.MPAN}, {self.SERIAL}")
 
-        if gas:
-            gas_tariff = gas.get('gas_tariff', None)
-            MPRN = gas.get('mprn', None)
-            GASSERIAL = gas.get('gasserial', None)
-            gasstartdate = datetime.date.fromisoformat(
-                str(gas.get('gas_startdate')))
 
         # elecstartdate = datetime.date.fromisoformat(
         #     str(self.args['startdate']))
@@ -57,23 +54,12 @@ class Agile:
             'AGILE-18-02-21/electricity-tariffs/E-1R-AGILE-18-02-21-' + \
             str(area_code).upper() + '/standard-unit-rates/'
 
-        # self.area_code = area_code
+        self.area_code = area_code
 
 
-        if gas:
-            gasconsumptionurl = 'https://api.octopus.energy/' + \
-                'v1/gas-meter-points/' + str(MPRN) + '/meters/' + \
-                str(GASSERIAL) + '/consumption/'
-            gascosturl = 'https://api.octopus.energy/v1/products/' + \
-                gas_tariff + '/gas-tariffs/G-1R-' + gas_tariff + '-' + \
-                str(area_code).upper() + '/standard-unit-rates/'
 
         # self.run_in(self.cost_and_usage_callback, 5,
         #             use=consumptionurl, cost=costurl, date=elecstartdate)
-        # if gas:
-        #     self.run_in(self.cost_and_usage_callback, 65,
-        #                 use=gasconsumptionurl, cost=gascosturl,
-        #                 date=gasstartdate, gas=True)
 
         # for hour in [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22]:
         #     self.run_daily(self.cost_and_usage_callback,
@@ -82,13 +68,8 @@ class Agile:
         #                    cost=costurl,
         #                    date=elecstartdate)
 
-        #     if gas:
-        #         self.run_daily(self.cost_and_usage_callback,
-        #                        datetime.time(hour, 7, 0),
-        #                        use=gasconsumptionurl,
-        #                        cost=gascosturl,
-        #                        date=gasstartdate,
-        #                        gas=True)
+
+        _LOGGER.debug("End of Agile init")
 
     def get_times_below(self, in_d, limit):
         ret_d = {}

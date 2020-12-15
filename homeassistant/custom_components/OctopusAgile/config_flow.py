@@ -15,8 +15,6 @@ _LOGGER = logging.getLogger(__name__)
 # TODO adjust the data schema to the data that you need
 DATA_SCHEMA = vol.Schema({"host": str, "username": str, "password": str})
 
-_LOGGER.warning("Starting OctopusAgile config flow")
-
 # TODO: Work out if this class is used
 class PlaceholderHub:
     """Placeholder class to make tests pass.
@@ -63,15 +61,13 @@ async def validate_input(hass: core.HomeAssistant, data):
 class OctopusAgileConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Handle a config flow for mark."""
 
-    _LOGGER.warning("Starting OctopusAgile config flow Class")
-
     VERSION = 1
     # TODO pick one of the available connection classes in homeassistant/config_entries.py
     CONNECTION_CLASS = config_entries.CONN_CLASS_UNKNOWN
 
     async def async_step_user(self, user_input=None) -> Dict[str, Any]:
         """Handle the initial step."""
-        _LOGGER.warning("Setting up Octopus Agile integration")
+        _LOGGER.info("Setting up Octopus Agile integration")
 
         region_code = None
 

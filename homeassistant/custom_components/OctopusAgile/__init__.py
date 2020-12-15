@@ -33,7 +33,7 @@ from datetime import date, datetime, timedelta
 from homeassistant.config_entries import ConfigEntry
 import homeassistant.util.dt as dt_util
 from homeassistant.helpers.entity import Entity
-from homeassistant.helpers.event import track_point_in_time
+from homeassistant.helpers.event import async_track_point_in_time
 from homeassistant.helpers.typing import HomeAssistantType
 
 from .const import DOMAIN, REGION_CODE
@@ -42,7 +42,6 @@ from .OctopusAgile.Agile import Agile
 
 # DOMAIN = "octopusagile"
 _LOGGER = logging.getLogger(__name__)
-_LOGGER.warning("Starting OctopusAgile")
 datatorefile = ""
 
 def round_time(t):
@@ -58,19 +57,19 @@ async def async_setup(hass, config):
     first_run = True
     # datatorefile = hass.config.path(f"{DOMAIN}.json")
 
-    _LOGGER.warning(config.keys())
-
     if DOMAIN not in config or REGION_CODE not in config[DOMAIN]:
         region_code = hass.config_entries.async_entries(DOMAIN)[0].data['region_code']
     else:
         region_code = config[DOMAIN][REGION_CODE]
 
-    _LOGGER.warning("Region code loaded: " + region_code)
+    _LOGGER.info("Region code loaded: " + region_code)
 
     # auth = config["octopusagile"]["auth"]
     # mpan = config["octopusagile"]["mpan"]
     # serial = config["octopusagile"]["serial"]
-    # myrates = Agile(area_code=region_code, auth=auth, mpan=mpan, serial=serial)
+    myrates = Agile(area_code=region_code) #, auth=auth, mpan=mpan, serial=serial)
+    new_rates = myrates.get_new_rates()["date_rates"]
+    hass.states.async_set("octopusagile.rates", "", new_rates)
     # hass.states.set(f"octopusagile.region_code", region_code)
     # startdate = config["octopusagile"]["startdate"]
     # hass.states.set(f"octopusagile.startdate", startdate)
@@ -86,6 +85,106 @@ async def async_setup(hass, config):
     #         f.close()
     # except IOError:
     #     print(f"{datatorefile} does not exist")
+
+    def handle_half_hour_timer(call):
+        """Handle the service call."""
+        # Update the next days rates
+        new_rates = myrates.get_new_rates()["date_rates"]
+        hass.states.async_set("octopusagile.rates", "", new_rates)
+
+        # # Get next best time to run devices
+        # devices = config["octopusagile"]["run_devices"]
+        # device_times = {}
+        # for device in devices:
+        #     run_before = device["run_before"]
+        #     energy_time = device["energy_time"]
+        #     run_time = device["run_time"]
+        #     entity_id = device["entity_id"]
+        #     rounded_time = round_time(datetime.utcnow())
+        #     date_from = datetime.strftime(rounded_time, '%Y-%m-%dT%H:%M:%SZ')
+        #     date_to = datetime.strftime((rounded_time + timedelta(days=1)), f"%Y-%m-%dT{run_before}Z")
+        #     rates = myrates.get_rates(date_from, date_to)["date_rates"]
+        #     best_time = myrates.get_min_time_run(energy_time, rates)
+        #     start_time = next(iter(best_time))
+        #     start_time_obj = datetime.strptime(start_time, '%Y-%m-%dT%H:%M:%SZ')
+        #     rate = round(best_time[start_time], 2)
+        #     start_in = (start_time_obj - rounded_time).total_seconds()/3600
+        #     end_in = start_in + run_time
+        #     attribs = {"start_time": start_time, "start_in": start_in, "end_in": end_in, "rate": rate}
+        #     hass.states.set(f"octopusagile.{entity_id}", start_time, attribs)
+        #     device_times[entity_id] = {"start_time": start_time, "attribs": attribs}
+
+        # timers = hass.states.get("octopusagile.timers").attributes["timers"]
+
+
+        # now = datetime.utcnow()
+        # rounded_time = round_time(now)
+        # rounded_time_str = rounded_time.strftime(f"%Y-%m-%dT%H:%M:%SZ")
+        # for timer in timers:
+        #     entity_id = timer["entity_id"]
+        #     times = timer["times"]
+        #     if rounded_time_str in times.keys():
+        #         _LOGGER.warning(f"It's time to turn {entity_id} on!")
+        #         if entity_id.startswith("climate"):
+        #             if times[rounded_time_str]["params"] is not None:
+        #                 params = times[rounded_time_str]["params"]
+        #                 temp = params["temp"]
+        #                 _LOGGER.warning(temp)
+        #                 hass.services.call("climate", "set_temperature", {'entity_id': entity_id, "temperature": temp})
+        #             else:
+        #                 _LOGGER.error(f"{entity_id} does not have any params set, don't know what to do")
+        #         else:
+        #             if entity_id.startswith("input_boolean"):
+        #                 hass.services.call('input_boolean', 'turn_on', {'entity_id': entity_id})
+        #             else:
+        #                 hass.services.call('switch', 'turn_on', {'entity_id': entity_id})
+        #     else:
+        #         if entity_id.startswith("climate"):
+        #             hass.services.call("climate", "set_hvac_mode", {'entity_id': entity_id, "hvac_mode": "auto"})
+        #         else:
+        #             if entity_id.startswith("input_boolean"):
+        #                 hass.services.call('input_boolean', 'turn_off', {'entity_id': entity_id})
+        #             else:
+        #                 hass.services.call('switch', 'turn_off', {'entity_id': entity_id})
+
+        # try:
+        #     with open(datatorefile) as f:
+        #         data = json.load(f)
+        #         f.close()
+        # except IOError as e:
+        #     print(f"{datatorefile} does not exist here {e}")
+        # data["device_times"] = device_times
+        # jsonstr = json.dumps(data)
+        # f = open(datatorefile,"w")
+        # f.write(jsonstr)
+        # f.close()
+
+    async def async_half_hour_timer(nowtime):
+        roundedtime = myrates.round_time(nowtime)
+        nexttime = roundedtime + timedelta(minutes=30)
+        hass.states.async_set("octopusagile.half_hour_timer_nextupdate", nexttime.strftime("%Y-%m-%dT%H:%M:%SZ"))
+
+        try:
+            if first_run is False:
+                handle_half_hour_timer(None)
+                hass.states.async_set("octopusagile.half_hour_timer_lastupdate", nowtime.strftime("%Y-%m-%dT%H:%M:%SZ"))
+        except Exception as e:
+            _LOGGER.error(e)
+
+        # Setup timer to run again in 30
+        async_track_point_in_time(hass, async_half_hour_timer, nexttime)
+
+
+    #TODO: sort half hour sensors
+    # hass.services.register(DOMAIN, "update_timers", handle_update_timers)
+    hass.services.async_register(DOMAIN, "half_hour", handle_half_hour_timer)
+    # update_timers(dt_util.utcnow())
+    await async_half_hour_timer(dt_util.utcnow())
+    first_run = False
+
+    # Return boolean to indicate that initialization was successfully.
+    return True
+
 
     # def handle_update_timers(call):
     #     """Handle the service call."""
@@ -176,147 +275,6 @@ async def async_setup(hass, config):
     #     f.write(jsonstr)
     #     f.close()
 
-    # def handle_half_hour_timer(call):
-    #     """Handle the service call."""
-    #     # Update the next days rates
-    #     new_rates = myrates.get_new_rates()["date_rates"]
-    #     hass.states.set("octopusagile.rates", "", new_rates)
-
-    #     # Get next best time to run devices
-    #     devices = config["octopusagile"]["run_devices"]
-    #     device_times = {}
-    #     for device in devices:
-    #         run_before = device["run_before"]
-    #         energy_time = device["energy_time"]
-    #         run_time = device["run_time"]
-    #         entity_id = device["entity_id"]
-    #         rounded_time = round_time(datetime.utcnow())
-    #         date_from = datetime.strftime(rounded_time, '%Y-%m-%dT%H:%M:%SZ')
-    #         date_to = datetime.strftime((rounded_time + timedelta(days=1)), f"%Y-%m-%dT{run_before}Z")
-    #         rates = myrates.get_rates(date_from, date_to)["date_rates"]
-    #         best_time = myrates.get_min_time_run(energy_time, rates)
-    #         start_time = next(iter(best_time))
-    #         start_time_obj = datetime.strptime(start_time, '%Y-%m-%dT%H:%M:%SZ')
-    #         rate = round(best_time[start_time], 2)
-    #         start_in = (start_time_obj - rounded_time).total_seconds()/3600
-    #         end_in = start_in + run_time
-    #         attribs = {"start_time": start_time, "start_in": start_in, "end_in": end_in, "rate": rate}
-    #         hass.states.set(f"octopusagile.{entity_id}", start_time, attribs)
-    #         device_times[entity_id] = {"start_time": start_time, "attribs": attribs}
-
-    #     timers = hass.states.get("octopusagile.timers").attributes["timers"]
-
-        
-    #     now = datetime.utcnow()
-    #     rounded_time = round_time(now)
-    #     rounded_time_str = rounded_time.strftime(f"%Y-%m-%dT%H:%M:%SZ")
-    #     for timer in timers:
-    #         entity_id = timer["entity_id"]
-    #         times = timer["times"]
-    #         if rounded_time_str in times.keys():
-    #             _LOGGER.warning(f"It's time to turn {entity_id} on!")
-    #             if entity_id.startswith("climate"):
-    #                 if times[rounded_time_str]["params"] is not None:
-    #                     params = times[rounded_time_str]["params"]
-    #                     temp = params["temp"]
-    #                     _LOGGER.warning(temp)
-    #                     hass.services.call("climate", "set_temperature", {'entity_id': entity_id, "temperature": temp})
-    #                 else:
-    #                     _LOGGER.error(f"{entity_id} does not have any params set, don't know what to do")
-    #             else:
-    #                 if entity_id.startswith("input_boolean"):
-    #                     hass.services.call('input_boolean', 'turn_on', {'entity_id': entity_id})
-    #                 else:
-    #                     hass.services.call('switch', 'turn_on', {'entity_id': entity_id})
-    #         else:
-    #             if entity_id.startswith("climate"):
-    #                 hass.services.call("climate", "set_hvac_mode", {'entity_id': entity_id, "hvac_mode": "auto"})
-    #             else:
-    #                 if entity_id.startswith("input_boolean"):
-    #                     hass.services.call('input_boolean', 'turn_off', {'entity_id': entity_id})
-    #                 else:
-    #                     hass.services.call('switch', 'turn_off', {'entity_id': entity_id})
-
-    #     try:
-    #         with open(datatorefile) as f:
-    #             data = json.load(f)
-    #             f.close()
-    #     except IOError as e:
-    #         print(f"{datatorefile} does not exist here {e}")
-    #     data["device_times"] = device_times
-    #     jsonstr = json.dumps(data)
-    #     f = open(datatorefile,"w")
-    #     f.write(jsonstr)
-    #     f.close()
-
-    # def handle_update_consumption(call):
-    #             # self.useurl = kwargs.get('use')
-    #     # self.costurl = kwargs.get('cost')
-    #     startdate = hass.states.get("octopusagile.startdate").state
-    #     startdate = date.fromisoformat(
-    #         str(startdate))
-    #     gas = False #kwargs.get('gas', False)
-    #     today = date.today()
-    #     yesterday = today - timedelta(days=1)
-    #     startyear = date(today.year, 1, 1)
-    #     startmonth = date(today.year, today.month, 1)
-
-    #     if today == startmonth:
-    #         if today.month == 1:
-    #             startmonth = date(today.year-1, 12, 1)
-    #         else:
-    #             startmonth = date(today.year, today.month-1, 1)
-    #     if today == startyear:
-    #         startyear = date(today.year-1, 1, 1)
-
-    #     if startdate > startmonth:
-    #         startmonth = startdate
-
-    #     if startdate > startyear:
-    #         startyear = startdate
-
-    #     monthlyusage, monthlycost = myrates.calculcate_cost(
-    #         start=startmonth, end=today)
-    #     # self.log('Total monthly usage: {}'.format(monthlyusage), level='INFO')
-    #     # self.log('Total monthly cost: {} p'.format(monthlycost), level='INFO')
-
-    #     yearlyusage, yearlycost = myrates.calculcate_cost(
-    #         start=startyear, end=today)
-    #     # self.log('Total yearly usage: {}'.format(yearlyusage), level='INFO')
-    #     # self.log('Total yearly cost: {} p'.format(yearlycost), level='INFO')
-
-    #     if not gas:
-    #         hass.states.set('octopusagile.yearly_usage',
-    #                        round(yearlyusage, 2),
-    #                        attributes={'unit_of_measurement': 'kWh',
-    #                                    'icon': 'mdi:flash'})
-    #         hass.states.set('octopusagile.yearly_cost',
-    #                        round(yearlycost/100, 2),
-    #                        attributes={'unit_of_measurement': '£',
-    #                                    'icon': 'mdi:cash'})
-    #         hass.states.set('octopusagile.monthly_usage',
-    #                        round(monthlyusage, 2),
-    #                        attributes={'unit_of_measurement': 'kWh',
-    #                                    'icon': 'mdi:flash'})
-    #         hass.states.set('octopusagile.monthly_cost',
-    #                        round(monthlycost/100, 2),
-    #                        attributes={'unit_of_measurement': '£',
-    #                                    'icon': 'mdi:cash'})
-
-    # def half_hour_timer(nowtime):
-    #     roundedtime = myrates.round_time(nowtime)
-    #     nexttime = roundedtime + timedelta(minutes=30)
-    #     hass.states.set("octopusagile.half_hour_timer_nextupdate", nexttime.strftime("%Y-%m-%dT%H:%M:%SZ"))
-        
-    #     try:
-    #         if first_run is False:
-    #             handle_half_hour_timer(None)
-    #             hass.states.set("octopusagile.half_hour_timer_lastupdate", nowtime.strftime("%Y-%m-%dT%H:%M:%SZ"))
-    #     except Exception as e:
-    #         _LOGGER.error(e)
-
-    #     # Setup timer to run again in 30
-    #     track_point_in_time(hass, half_hour_timer, nexttime)
 
     # def update_timers(nowtime):
     #     nexttime = nowtime
@@ -336,37 +294,6 @@ async def async_setup(hass, config):
     #     hass.states.set("octopusagile.update_timers_nextupdate", nexttime.strftime("%Y-%m-%dT%H:%M:%SZ"))
     #     track_point_in_time(hass, update_timers, nexttime)
 
-    # def update_consumption(nowtime):
-    #     # nexttime = nowtime
-    #     # nexttime = nexttime.replace(hour=19, minute = 00, second = 00)
-    #     roundedtime = myrates.round_time(nowtime)
-    #     nexttime = roundedtime + timedelta(minutes=30)
-    #     # if nexttime <= nowtime:
-    #     #     nexttime = nexttime + timedelta(days=1)
-
-    #     try:
-    #         if first_run is False:
-    #             handle_update_consumption(None)
-    #             hass.states.set("octopusagile.update_consumption_lastupdate", nowtime.strftime("%Y-%m-%dT%H:%M:%SZ"))
-
-    #     except Exception as e:
-    #         _LOGGER.error(e)
-    #         nexttime = nowtime + timedelta(minutes=30)
-
-    #     hass.states.set("octopusagile.update_consumption_nextupdate", nexttime.strftime("%Y-%m-%dT%H:%M:%SZ"))
-    #     track_point_in_time(hass, update_consumption, nexttime)
-
-
-    # hass.services.register(DOMAIN, "update_timers", handle_update_timers)
-    # hass.services.register(DOMAIN, "half_hour", handle_half_hour_timer)
-    # hass.services.register(DOMAIN, "update_consumption", handle_update_consumption)
-    # update_timers(dt_util.utcnow())
-    # half_hour_timer(dt_util.utcnow())
-    # update_consumption(dt_util.utcnow())
-    first_run = False
-
-    # Return boolean to indicate that initialization was successfully.
-    return True
 
 async def async_setup_entry(hass: HomeAssistantType, entry: ConfigEntry) -> bool:
     """Setup UK carbon intensity integration from a config flow entry"""
