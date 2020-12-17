@@ -1,40 +1,7 @@
-class AgileRatesCardEditor extends HTMLElement {
-    set hass(hass) {
-    }
-
-    setConfig(config) {
-        console.debug('in AgileRatesCardEditor setConfig', config)
-        if (!config.entity) {
-            throw new Error('You need to define an entity');
-        }
-
-
-        this.config = config;
-    }
-
-    lovelace = {};
-
-    render() {
-        console.debug('Rendering card editor')
-        return `
-        <div class="card-config">
-            <input type="number" name="cols" value="${this?.config?.cols}" change="alert('lol')"/>
-
-        </div>
-        `;
-    }
-}
-
 class AgileRatesCard extends HTMLElement {
     constructor() {
-        console.debug('in agile rates card constructor')
         super();
         this.config = {};
-    }
-
-    static async getConfigElement() {
-        console.debug('in AgileRatesCard getConfigElement')
-        return document.createElement('agile-rates-card-editor');
     }
 
     set hass(hass) {
@@ -120,7 +87,7 @@ class AgileRatesCard extends HTMLElement {
 
         const entityId = this.config.entity;
         const state = hass.states[entityId];
-        const attributes = this.reverseObject(state.attributes);
+        const attributes = this._reverseObject(state.attributes);
         var tables = "";
         const rates_list_length = Object.keys(attributes).length;
         const rows_per_col = Math.ceil(rates_list_length / this.cols);
@@ -167,22 +134,6 @@ class AgileRatesCard extends HTMLElement {
     }
 
 
-    reverseObject(object) {
-        var newObject = {};
-        var keys = [];
-
-        for (var key in object) {
-            keys.push(key);
-        }
-
-        for (var i = keys.length - 1; i >= 0; i--) {
-            var value = object[keys[i]];
-            newObject[keys[i]] = value;
-        }
-
-        return newObject;
-    }
-
     setConfig(config) {
         if (!config.entity) {
             throw new Error('You need to define an entity');
@@ -227,20 +178,81 @@ class AgileRatesCard extends HTMLElement {
         }
     }
 
-    static getStubConfig() {
-        return { entity: "octopusagile.rates", cols: 3 }
-      }
 
-    // The height of your card. Home Assistant uses this to automatically
-    // distribute all cards over the available columns.
+    /**
+     * The height of your card. Home Assistant uses this to automatically
+     * distribute all cards over the available columns.
+     */
     getCardSize() {
+        // TODO: Check if this should be hardcoded or do something more specific
         return 3;
+    }
+
+
+    static async getConfigElement() {
+        return document.createElement('agile-rates-card-editor');
+    }
+
+    /**
+     * Returns the default settings Lovelace will use.
+     */
+    static getStubConfig() {
+        return {
+            entity: "octopusagile.rates",
+            cols: 3
+        };
+    }
+
+    _reverseObject(object) {
+        var newObject = {};
+        var keys = [];
+
+        for (var key in object) {
+            keys.push(key);
+        }
+
+        for (var i = keys.length - 1; i >= 0; i--) {
+            var value = object[keys[i]];
+            newObject[keys[i]] = value;
+        }
+
+        return newObject;
+    }
+}
+
+/**
+ * A placeholder HTML element for our card's configuration settings- currently blank.
+ */
+class AgileRatesCardEditor extends HTMLElement {
+    set hass(hass) {
+    }
+
+    setConfig(config) {
+        console.debug('in AgileRatesCardEditor setConfig', config)
+        if (!config.entity) {
+            throw new Error('You need to define an entity');
+        }
+
+
+        this.config = config;
+    }
+
+    lovelace = {};
+
+    render() {
+        console.debug('Rendering card editor')
+        return `
+        <div class="card-config">
+
+        </div>
+        `;
     }
 }
 
 customElements.define('agile-rates-card', AgileRatesCard);
 customElements.define('agile-rates-card-editor', AgileRatesCardEditor);
 
+// Add the card to Lovelace's card list so it shows up as an option.
 window.customCards = (window).customCards || [];
 window.customCards.push({
   type: 'agile-rates-card',

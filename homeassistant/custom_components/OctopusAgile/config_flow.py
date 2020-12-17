@@ -13,53 +13,53 @@ from .const import DOMAIN, REGION_CODE
 _LOGGER = logging.getLogger(__name__)
 
 # TODO adjust the data schema to the data that you need
-DATA_SCHEMA = vol.Schema({"host": str, "username": str, "password": str})
+# DATA_SCHEMA = vol.Schema({"host": str, "username": str, "password": str})
 
 # TODO: Work out if this class is used
-class PlaceholderHub:
-    """Placeholder class to make tests pass.
+# class PlaceholderHub:
+#     """Placeholder class to make tests pass.
 
-    TODO Remove this placeholder class and replace with things from your PyPI package.
-    """
+#     TODO Remove this placeholder class and replace with things from your PyPI package.
+#     """
 
-    def __init__(self, host):
-        """Initialize."""
-        self.host = host
+#     def __init__(self, host):
+#         """Initialize."""
+#         self.host = host
 
-    async def authenticate(self, username, password) -> bool:
-        """Test if we can authenticate with the host."""
-        return True
+#     async def authenticate(self, username, password) -> bool:
+#         """Test if we can authenticate with the host."""
+#         return True
 
 
-async def validate_input(hass: core.HomeAssistant, data):
-    """Validate the user input allows us to connect.
+# async def validate_input(hass: core.HomeAssistant, data):
+#     """Validate the user input allows us to connect.
 
-    Data has the keys from DATA_SCHEMA with values provided by the user.
-    """
-    # TODO validate the data can be used to set up a connection.
+#     Data has the keys from DATA_SCHEMA with values provided by the user.
+#     """
+#     # TODO validate the data can be used to set up a connection.
 
-    # If your PyPI package is not built with async, pass your methods
-    # to the executor:
-    # await hass.async_add_executor_job(
-    #     your_validate_func, data["username"], data["password"]
-    # )
+#     # If your PyPI package is not built with async, pass your methods
+#     # to the executor:
+#     # await hass.async_add_executor_job(
+#     #     your_validate_func, data["username"], data["password"]
+#     # )
 
-    hub = PlaceholderHub(data["host"])
+#     hub = PlaceholderHub(data["host"])
 
-    if not await hub.authenticate(data["username"], data["password"]):
-        raise InvalidAuth
+#     if not await hub.authenticate(data["username"], data["password"]):
+#         raise InvalidAuth
 
-    # If you cannot connect:
-    # throw CannotConnect
-    # If the authentication is wrong:
-    # InvalidAuth
+#     # If you cannot connect:
+#     # throw CannotConnect
+#     # If the authentication is wrong:
+#     # InvalidAuth
 
-    # Return info that you want to store in the config entry.
-    return {"title": "Name of the device"}
+#     # Return info that you want to store in the config entry.
+#     return {"title": "Name of the device"}
 
 @config_entries.HANDLERS.register(DOMAIN)
 class OctopusAgileConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    """Handle a config flow for mark."""
+    """Handle a config flow for installing the add-on through the GUI"""
 
     VERSION = 1
     # TODO pick one of the available connection classes in homeassistant/config_entries.py
