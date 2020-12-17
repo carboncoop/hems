@@ -1,4 +1,4 @@
-class AgileRatesCard extends HTMLElement {
+class DynamicElectrictyRatesCard extends HTMLElement {
     constructor() {
         super();
         this.config = {};
@@ -7,7 +7,7 @@ class AgileRatesCard extends HTMLElement {
     set hass(hass) {
         if (!this.content) {
             const card = document.createElement('ha-card');
-            card.header = 'Agile Rates';
+            card.header = 'Electricity Rates';
             this.content = document.createElement('div');
             this.content.style.padding = '0 16px 16px';
 
@@ -94,10 +94,9 @@ class AgileRatesCard extends HTMLElement {
         tables = tables.concat("<td><table class='sub_table'><tbody>");
         var table = ""
         var x = 1;
-        const mediumlimit = this.mediumlimit;
-        const highlimit = this.highlimit;
         const unitstr = this.unitstr;
         const roundUnits = this.roundUnits
+        const card = this;
         
         Object.keys(attributes).forEach(function (key) {
             const date_milli = Date.parse(key);
@@ -105,11 +104,12 @@ class AgileRatesCard extends HTMLElement {
             const lang = navigator.language || navigator.languages[0];
             var options = { hour12: false, hour: '2-digit', minute:'2-digit'};
             var time_locale = date.toLocaleTimeString(lang, options);
-            var colour = "green";
-            if(attributes[key] > highlimit) colour = "red";
-            else if(attributes[key] > mediumlimit) colour = "orange";
-            else if(attributes[key] <= 0 ) colour = "blue";
-            table = table.concat("<tr class='rate_row'><td class='time time_"+colour+"'>" + time_locale + "</td><td class='rate "+colour+"'>" + attributes[key].toFixed(roundUnits) + unitstr + "</td></tr>");
+            var colour = card._getColourForValue(attributes[key]);
+            table = table.concat(`<tr class='rate_row'>
+            <td class='time time_${colour}'>${time_locale}</td>
+            <td class='rate ${colour}'>${attributes[key].toFixed(roundUnits)}${unitstr}</td>
+            </tr>`
+            );
             if (x % rows_per_col == 0) {
                 tables = tables.concat(table);
                 table = "";
@@ -132,6 +132,8 @@ class AgileRatesCard extends HTMLElement {
         </table>
         `;
     }
+
+
 
 
     setConfig(config) {
@@ -190,7 +192,7 @@ class AgileRatesCard extends HTMLElement {
 
 
     static async getConfigElement() {
-        return document.createElement('agile-rates-card-editor');
+        return document.createElement('dynamic-electricity-rates-card-editor');
     }
 
     /**
@@ -201,6 +203,17 @@ class AgileRatesCard extends HTMLElement {
             entity: "octopusagile.rates",
             cols: 3
         };
+    }
+
+    _getColourForValue(value) {
+        var colour = "green";
+        if (value > this.highlimit)
+            colour = "red";
+        else if (value > this.mediumlimit)
+            colour = "orange";
+        else if (value <= 0)
+            colour = "blue";
+        return colour;
     }
 
     _reverseObject(object) {
@@ -223,12 +236,11 @@ class AgileRatesCard extends HTMLElement {
 /**
  * A placeholder HTML element for our card's configuration settings- currently blank.
  */
-class AgileRatesCardEditor extends HTMLElement {
+class DynamicElectrictyRatesCardEditor extends HTMLElement {
     set hass(hass) {
     }
 
     setConfig(config) {
-        console.debug('in AgileRatesCardEditor setConfig', config)
         if (!config.entity) {
             throw new Error('You need to define an entity');
         }
@@ -240,7 +252,6 @@ class AgileRatesCardEditor extends HTMLElement {
     lovelace = {};
 
     render() {
-        console.debug('Rendering card editor')
         return `
         <div class="card-config">
 
@@ -249,13 +260,13 @@ class AgileRatesCardEditor extends HTMLElement {
     }
 }
 
-customElements.define('agile-rates-card', AgileRatesCard);
-customElements.define('agile-rates-card-editor', AgileRatesCardEditor);
+customElements.define('dynamic-electricity-rates-card', DynamicElectrictyRatesCard);
+customElements.define('dynamic-electricity-rates-card-editor', DynamicElectrictyRatesCardEditor);
 
 // Add the card to Lovelace's card list so it shows up as an option.
 window.customCards = (window).customCards || [];
 window.customCards.push({
-  type: 'agile-rates-card',
+  type: 'dynamic-electricity-rates-card',
   name: 'Octopus Agile Rates Card',
   description: 'Octopus Agile custom card to display future rates in Home Assistant.',
   entity: "octopusagile.rates"

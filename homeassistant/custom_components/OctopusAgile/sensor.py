@@ -20,26 +20,14 @@ async def async_setup_entry(
     async_add_devices([PreviousRate(hass), CurrentRate(hass), NextRate(hass)])
     return True
 
-
-# def setup_platform(hass, config, add_entities, discovery_info=None):
-#     """Set up the sensor platform."""
-#     add_entities([PreviousRate(hass)])
-#     add_entities([CurrentRate(hass)])
-#     add_entities([NextRate(hass)])
-
 class PreviousRate(Entity):
     """Representation of a Sensor."""
 
     def __init__(self, hass):
         """Initialize the sensor."""
         self._state = None
-        # self._hass = hass
+        self._hass = hass
         self._attributes = {}
-        # if "region_code" not in self.config["OctopusAgile"]:
-        #     _LOGGER.error("region_code must be set for OctopusAgile")
-        # else:
-
-        # region_code = hass.states.get("octopusagile.region_code").state
         region_code = get_region_code(hass)
         self.myrates = Agile(region_code)
 
@@ -68,11 +56,6 @@ class PreviousRate(Entity):
 
         This is the only method that should fetch new data for Home Assistant.
         """
-        # attributes = {}
-        # attributes['mac'] = 'some data'
-        # attributes['sn'] = 'some other data'
-        # # attributes['date_to']
-        # self._attributes = attributes
         rate = round(self.myrates.get_previous_rate(), 2)
         self._state = rate
 
@@ -82,13 +65,8 @@ class CurrentRate(Entity):
     def __init__(self, hass):
         """Initialize the sensor."""
         self._state = None
-        # self._hass = hass
+        self._hass = hass
         self._attributes = {}
-        # if "region_code" not in self.config["OctopusAgile"]:
-        #     _LOGGER.error("region_code must be set for OctopusAgile")
-        # else:
-
-        # region_code = hass.states.get("octopusagile.region_code").state
         region_code = get_region_code(hass)
         self.myrates = Agile(region_code)
 
@@ -117,11 +95,6 @@ class CurrentRate(Entity):
 
         This is the only method that should fetch new data for Home Assistant.
         """
-        # attributes = {}
-        # attributes['mac'] = 'some data'
-        # attributes['sn'] = 'some other data'
-        # # attributes['date_to']
-        # self._attributes = attributes
         rate = round(self.myrates.get_current_rate(), 2)
         self._state = rate
 
@@ -131,13 +104,8 @@ class NextRate(Entity):
     def __init__(self, hass):
         """Initialize the sensor."""
         self._state = None
-        # self._hass = hass
+        self._hass = hass
         self._attributes = {}
-        # if "region_code" not in self.config["OctopusAgile"]:
-        #     _LOGGER.error("region_code must be set for OctopusAgile")
-        # else:
-        
-        # region_code = hass.states.get("octopusagile.region_code").state
         region_code = get_region_code(hass)
         self.myrates = Agile(region_code)
 
@@ -166,10 +134,5 @@ class NextRate(Entity):
 
         This is the only method that should fetch new data for Home Assistant.
         """
-        # attributes = {}
-        # attributes['mac'] = 'some data'
-        # attributes['sn'] = 'some other data'
-        # # attributes['date_to']
-        # self._attributes = attributes
         rate = round(self.myrates.get_next_rate(), 2)
         self._state = rate
