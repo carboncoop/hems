@@ -25,10 +25,10 @@ class OctopusAgileConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         region_code = None
 
-        value = self.hass.states.get("octopusagile.region_code")
+        state_object = self.hass.states.get("octopusagile.region_code")
 
-        if value:
-            region_code = value.state
+        if state_object:
+            region_code = state_object.state
 
         if not region_code:
             region_code = await self.hass.async_add_executor_job(
@@ -36,7 +36,7 @@ class OctopusAgileConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             )
 
         if not region_code:
-            return self.async_abort()
+            return self.async_abort(reason="location_error")
 
         self.hass.data[DOMAIN][REGION_CODE] = region_code
         return self.async_create_entry(title=DOMAIN, data={REGION_CODE: region_code})
@@ -61,7 +61,7 @@ class OctopusAgileConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         response.raise_for_status()
         try:
             return response.json()["results"][0]["group_id"][-1]
-        except:
+        except:  # noqa: E722
             _LOGGER.error(response.text)
             raise
 
