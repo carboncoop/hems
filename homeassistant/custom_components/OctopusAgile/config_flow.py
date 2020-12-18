@@ -3,9 +3,8 @@ import logging
 from typing import Any, Dict
 
 import requests
-import voluptuous as vol
 
-from homeassistant import config_entries, core, exceptions
+from homeassistant import config_entries, exceptions
 
 from .const import DOMAIN, REGION_CODE
 
@@ -14,7 +13,7 @@ _LOGGER = logging.getLogger(__name__)
 
 @config_entries.HANDLERS.register(DOMAIN)
 class OctopusAgileConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    """Handle a config flow for installing the add-on through the GUI"""
+    """Handle a config flow for installing the add-on through the GUI."""
 
     VERSION = 1
     # TODO pick one of the available connection classes in homeassistant/config_entries.py
@@ -50,7 +49,7 @@ class OctopusAgileConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         longitude = self.hass.config.longitude
         outcode = _get_outcode_for_coords(latitude, longitude)
         if not outcode:
-            _LOGGER.error("Could not fetch outcode from co-ordinates")
+            _LOGGER.error("Could not fetch outcode from coordinates")
             return None
 
         self.hass.data[DOMAIN] = {}
