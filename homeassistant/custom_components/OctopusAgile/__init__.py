@@ -34,18 +34,19 @@ async def async_setup(hass, config):
 
     _LOGGER.info("Region code loaded: " + region_code)
 
-    myrates = Agile(area_code=region_code)  # , auth=auth, mpan=mpan, serial=serial)
-    new_rates = myrates.get_new_rates()["date_rates"]
+    agile = Agile(area_code=region_code)
+    rates = await hass.async_add_executor_job(agile.get_new_rates)
+    new_rates = rates["date_rates"]
     hass.states.async_set("octopusagile.rates", "", new_rates)
 
     def handle_half_hour_timer(call):
-        """Handle the service call."""
-        # Update the next days rates
-        new_rates = myrates.get_new_rates()["date_rates"]
+        """Update the next days rates."""
+        new_rates = agile.get_new_rates()["date_rates"]
+
         hass.states.async_set("octopusagile.rates", "", new_rates)
 
     async def async_half_hour_timer(nowtime):
-        roundedtime = myrates.round_time(nowtime)
+        roundedtime = agile.round_time(nowtime)
         nexttime = roundedtime + timedelta(minutes=30)
         hass.states.async_set(
             "octopusagile.half_hour_timer_nextupdate",
