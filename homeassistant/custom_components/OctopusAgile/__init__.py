@@ -3,13 +3,14 @@
 import logging
 from datetime import timedelta
 
+from OctopusAgile import Agile
+
 import homeassistant.util.dt as dt_util
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers.event import async_track_point_in_time
 from homeassistant.helpers.typing import HomeAssistantType
 
 from .const import DOMAIN, REGION_CODE
-from .OctopusAgile.Agile import Agile
 
 _LOGGER = logging.getLogger(__name__)
 

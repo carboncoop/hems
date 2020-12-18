@@ -1,13 +1,12 @@
 """Platform for sensor integration."""
 import logging
 
+from OctopusAgile import Agile
+
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import TEMP_CELSIUS
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.typing import HomeAssistantType
 
-from .const import DOMAIN, REGION_CODE
-from .OctopusAgile.Agile import Agile
 from .utils import get_region_code
 
 _LOGGER = logging.getLogger(__name__)
@@ -19,6 +18,7 @@ async def async_setup_entry(
 
     async_add_devices([PreviousRate(hass), CurrentRate(hass), NextRate(hass)])
     return True
+
 
 class PreviousRate(Entity):
     """Representation of a Sensor."""
@@ -34,7 +34,7 @@ class PreviousRate(Entity):
     @property
     def name(self):
         """Return the name of the sensor."""
-        return 'Octopus Agile Previous Rate'
+        return "Octopus Agile Previous Rate"
 
     @property
     def state(self):
@@ -59,6 +59,7 @@ class PreviousRate(Entity):
         rate = round(self.myrates.get_previous_rate(), 2)
         self._state = rate
 
+
 class CurrentRate(Entity):
     """Representation of a Sensor."""
 
@@ -73,7 +74,7 @@ class CurrentRate(Entity):
     @property
     def name(self):
         """Return the name of the sensor."""
-        return 'Octopus Agile Current Rate'
+        return "Octopus Agile Current Rate"
 
     @property
     def state(self):
@@ -98,6 +99,7 @@ class CurrentRate(Entity):
         rate = round(self.myrates.get_current_rate(), 2)
         self._state = rate
 
+
 class NextRate(Entity):
     """Representation of a Sensor."""
 
@@ -112,7 +114,7 @@ class NextRate(Entity):
     @property
     def name(self):
         """Return the name of the sensor."""
-        return 'Octopus Agile Next Rate'
+        return "Octopus Agile Next Rate"
 
     @property
     def state(self):
