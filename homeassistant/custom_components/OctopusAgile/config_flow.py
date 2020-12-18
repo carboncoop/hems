@@ -1,8 +1,8 @@
 """Config flow for mark integration."""
 import logging
 from typing import Any, Dict
-
 import requests
+import voluptuous as vol
 
 from homeassistant import config_entries, exceptions
 
@@ -23,6 +23,14 @@ class OctopusAgileConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """Handle the initial step."""
         _LOGGER.info("Setting up Octopus Agile integration")
 
+        if user_input:
+            return self.async_create_entry(
+                title=DOMAIN,
+                data={
+                    REGION_CODE: user_input['region_code'].upper()
+                }
+            )
+
         region_code = None
 
         state_object = self.hass.states.get("octopusagile.region_code")
@@ -36,14 +44,21 @@ class OctopusAgileConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             )
 
         if not region_code:
-            return self.async_abort(reason="location_error")
+            # return self.async_abort(reason="location_error")
+            return self.async_show_form(
+                step_id="user",
+                data_schema=vol.Schema(
+                    {
+                        vol.Required(
+                            "region_code",
+                        ): vol.All(str, vol.Length(min=1, max=1))
+                    }
+            ))
 
         self.hass.data[DOMAIN][REGION_CODE] = region_code
         return self.async_create_entry(title=DOMAIN, data={REGION_CODE: region_code})
 
     def _get_region_code_from_coords(self) -> str:
-        _LOGGER.info(self.hass.config.latitude)
-        _LOGGER.info(self.hass.config.longitude)
 
         latitude = self.hass.config.latitude
         longitude = self.hass.config.longitude
