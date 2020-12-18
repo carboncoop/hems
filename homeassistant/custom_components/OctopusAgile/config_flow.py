@@ -1,9 +1,8 @@
 """Config flow for mark integration."""
 import logging
-import requests
-
 from typing import Any, Dict
 
+import requests
 import voluptuous as vol
 
 from homeassistant import config_entries, core, exceptions
@@ -11,6 +10,7 @@ from homeassistant import config_entries, core, exceptions
 from .const import DOMAIN, REGION_CODE
 
 _LOGGER = logging.getLogger(__name__)
+
 
 @config_entries.HANDLERS.register(DOMAIN)
 class OctopusAgileConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -32,7 +32,9 @@ class OctopusAgileConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             region_code = value.state
 
         if not region_code:
-            region_code = self._get_region_code_from_coords()
+            region_code = await self.hass.async_add_executor_job(
+                self._get_region_code_from_coords
+            )
 
         if not region_code:
             return self.async_abort()
@@ -71,8 +73,6 @@ class CannotConnect(exceptions.HomeAssistantError):
 
 class InvalidAuth(exceptions.HomeAssistantError):
     """Error to indicate there is invalid auth."""
-
-
 
 
 def _get_outcode_for_coords(lat, lon) -> str:
