@@ -1,0 +1,19 @@
+{
+    "env": {
+        "browser": true,
+        "es6": true
+    },
+    "parserOptions": {
+        "ecmaVersion": 10
+    },
+    "extends": ["eslint:recommended"],
+    "globals": {
+    },
+    "rules": {
+        "linebreak-style": ["error", "unix"],
+        "semi": ["warn", "always"],
+        "no-console": "off",
+        "no-var": "warn",
+        "camelcase": "warn"
+    }
+}

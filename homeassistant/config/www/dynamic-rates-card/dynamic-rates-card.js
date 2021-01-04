@@ -1,7 +1,9 @@
 class DynamicElectrictyRatesCard extends HTMLElement {
     constructor() {
         super();
-        this.config = {};
+        this.config = {
+            unitstr: "p/kWh"
+        };
     }
 
     set hass(hass) {
@@ -19,7 +21,7 @@ class DynamicElectrictyRatesCard extends HTMLElement {
                 spacing: 0px;
             }
             table.sub_table {
-                border-collapse: seperate;
+                border-collapse: separate;
                 border-spacing: 0px 2px;
             }
             table.main {
@@ -88,39 +90,38 @@ class DynamicElectrictyRatesCard extends HTMLElement {
         const entityId = this.config.entity;
         const state = hass.states[entityId];
         const attributes = this._reverseObject(state.attributes);
-        var tables = "";
-        const rates_list_length = Object.keys(attributes).length;
-        const rows_per_col = Math.ceil(rates_list_length / this.cols);
-        tables = tables.concat("<td><table class='sub_table'><tbody>");
-        var table = ""
-        var x = 1;
-        const unitstr = this.unitstr;
-        const roundUnits = this.roundUnits
-        const card = this;
-        
-        Object.keys(attributes).forEach(function (key) {
-            const date_milli = Date.parse(key);
-            var date = new Date(date_milli);
-            const lang = navigator.language || navigator.languages[0];
-            var options = { hour12: false, hour: '2-digit', minute:'2-digit'};
-            var time_locale = date.toLocaleTimeString(lang, options);
-            var colour = card._getColourForValue(attributes[key]);
+        let tables = "<td><table class='sub_table'><tbody>";
+        const ratesListLength = Object.keys(attributes).length;
+        const rowsPerCol = Math.ceil(ratesListLength / this.cols);
+        let table = "";
+        let x = 1;
+        const unitStr = this.config.unitstr;
+        const roundUnits = this.config.roundUnits;
+
+        const lang = navigator.language || navigator.languages[0];
+
+        for (let key of Object.keys(attributes)) {
+            const dateMilli = Date.parse(key);
+            let date = new Date(dateMilli);
+            let options = { hour12: false, hour: '2-digit', minute:'2-digit'};
+            let timeLocale = date.toLocaleTimeString(lang, options);
+            let colour = this._getColourForValue(attributes[key]);
             table = table.concat(`<tr class='rate_row'>
-            <td class='time time_${colour}'>${time_locale}</td>
-            <td class='rate ${colour}'>${attributes[key].toFixed(roundUnits)}${unitstr}</td>
+            <td class='time time_${colour}'>${timeLocale}</td>
+            <td class='rate ${colour}'>${attributes[key].toFixed(roundUnits)}${unitStr}</td>
             </tr>`
             );
-            if (x % rows_per_col == 0) {
+            if (x % rowsPerCol == 0) {
                 tables = tables.concat(table);
                 table = "";
-                if (rates_list_length != x) {
+                if (ratesListLength != x) {
                     tables = tables.concat("</tbody></table></td>");
                     tables = tables.concat("<td><table class='sub_table'><tbody>");
                 }
-            };
+            }
             x++;
+        }
 
-        });
         tables = tables.concat(table);
         tables = tables.concat("</tbody></table></td>");
 
@@ -133,53 +134,22 @@ class DynamicElectrictyRatesCard extends HTMLElement {
         `;
     }
 
-
-
-
-    setConfig(config) {
-        if (!config.entity) {
+    setConfig(inputConfig) {
+        if (!inputConfig.entity) {
             throw new Error('You need to define an entity');
         }
 
+        const defaultConfig = DynamicElectrictyRatesCard.getStubConfig();
 
-        this.config = config;
-        if (!config.cols) {
-            this.cols = 1;
-        }
-        else {
-            this.cols = config.cols;
-        }
-
-        if (!config.mediumlimit) {
-            this.mediumlimit = 10;
-        }
-        else {
-            this.mediumlimit = config.mediumlimit;
-        }
-
-        if (!config.highlimit) {
-            this.highlimit = 15;
-        }
-        else {
-            this.highlimit = config.highlimit;
-        }
-
-        if (!config.roundUnits) {
-            this.roundUnits = 2;
-        }
-        else {
-            this.roundUnits = config.roundUnits;
-        }
-
-        if(!config.showunits) {
-            this.unitstr = "p/kWh";
-        }
-        else {
-            if(config.showunits == "true") this.unitstr = "p/kWh";
-            else this.unitstr = "";
+        this.config = Object.assign(defaultConfig, inputConfig);
+        if (!inputConfig.showunits) {
+            this.config.unitstr = "p/kWh";
+        } else if (inputConfig.showunits === "true") {
+            this.config.unitstr = "p/kWh";
+        } else {
+            this.config.unitstr = "";
         }
     }
-
 
     /**
      * The height of your card. Home Assistant uses this to automatically
@@ -201,31 +171,37 @@ class DynamicElectrictyRatesCard extends HTMLElement {
     static getStubConfig() {
         return {
             entity: "octopusagile.rates",
-            cols: 3
+            cols: 3,
+            mediumlimit: 10,
+            highlimit: 15,
+            roundUnits: 2,
+            showunits: "true"
         };
     }
 
     _getColourForValue(value) {
-        var colour = "green";
-        if (value > this.highlimit)
+        let colour = "green";
+        if (value > this.config.highlimit) {
             colour = "red";
-        else if (value > this.mediumlimit)
+        }
+        else if (value > this.config.mediumlimit) {
             colour = "orange";
+        }
         else if (value <= 0)
             colour = "blue";
         return colour;
     }
 
     _reverseObject(object) {
-        var newObject = {};
-        var keys = [];
+        let newObject = {};
+        let keys = [];
 
-        for (var key in object) {
+        for (let key in object) {
             keys.push(key);
         }
 
-        for (var i = keys.length - 1; i >= 0; i--) {
-            var value = object[keys[i]];
+        for (let i = keys.length - 1; i >= 0; i--) {
+            let value = object[keys[i]];
             newObject[keys[i]] = value;
         }
 
@@ -247,9 +223,8 @@ class DynamicElectrictyRatesCardEditor extends HTMLElement {
 
 
         this.config = config;
+        this.lovelace = {};
     }
-
-    lovelace = {};
 
     render() {
         return `
