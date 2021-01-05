@@ -1,6 +1,7 @@
 """Config flow for mark integration."""
 import logging
 from typing import Any, Dict
+
 import requests
 import voluptuous as vol
 
@@ -25,10 +26,7 @@ class OctopusAgileConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         if user_input:
             return self.async_create_entry(
-                title=DOMAIN,
-                data={
-                    REGION_CODE: user_input['region_code'].upper()
-                }
+                title=DOMAIN, data={REGION_CODE: user_input["region_code"].upper()}
             )
 
         region_code = None
@@ -53,7 +51,8 @@ class OctopusAgileConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                             "region_code",
                         ): vol.All(str, vol.Length(min=1, max=1))
                     }
-            ))
+                ),
+            )
 
         self.hass.data[DOMAIN][REGION_CODE] = region_code
         return self.async_create_entry(title=DOMAIN, data={REGION_CODE: region_code})

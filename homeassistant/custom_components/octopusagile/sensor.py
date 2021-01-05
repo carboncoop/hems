@@ -21,7 +21,7 @@ async def async_setup_entry(
 
 
 class PreviousRate(Entity):
-    """Representation of a Sensor."""
+    """Previous Rate Sensor."""
 
     def __init__(self, hass):
         """Initialize the sensor."""

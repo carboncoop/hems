@@ -16,7 +16,7 @@ _LOGGER = logging.getLogger(__name__)
 
 
 def round_time(t):
-    """Rounds to nearest half hour."""
+    """Round time to nearest half hour."""
     minute = 00
     if t.minute // 30 == 1:
         minute = 30
