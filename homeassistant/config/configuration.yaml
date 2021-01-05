@@ -61,8 +61,7 @@ logger:
   default: warn
   logs:
     custom_components.powershaper: info
-    custom_components.OctopusAgile: debug
-    custom_components.OctopusAgile.OctopusAgile.Agile: debug
+    custom_components.octopusagile: debug
     components.automation: info
     helpers.script: info
 
