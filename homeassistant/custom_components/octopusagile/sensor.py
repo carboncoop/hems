@@ -1,5 +1,6 @@
 """Platform for sensor integration."""
 import logging
+from datetime import timedelta
 
 from OctopusAgile import Agile
 
@@ -11,11 +12,13 @@ from .utils import get_region_code
 
 _LOGGER = logging.getLogger(__name__)
 
+SCAN_INTERVAL = timedelta(minutes=5)
+
 
 async def async_setup_entry(
     hass: HomeAssistantType, entry: ConfigEntry, async_add_devices
 ) -> bool:
-
+    """Setup the three sensors."""
     async_add_devices([PreviousRate(hass), CurrentRate(hass), NextRate(hass)])
     return True
 
