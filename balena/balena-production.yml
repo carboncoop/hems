@@ -12,7 +12,7 @@ services:
             context: ./homeassistant
             args:
                 ha_machine_name: raspberrypi3
-                ha_version: 0.117.6
+                ha_version: 2020.12.0
                 ven_version: 0.4.5
         ports:
             - "80:8123"
