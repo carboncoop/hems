@@ -61,6 +61,7 @@ logger:
   default: warn
   logs:
     custom_components.powershaper: info
+    custom_components.octopusagile: debug
     components.automation: info
     helpers.script: info
 
@@ -89,7 +90,9 @@ lovelace:
   resources:
     - url: /local/scheduler-card/scheduler-card.js
       type: module
-      
+    - url: /local/dynamic-rates-card/dynamic-rates-card.js
+      type: module
+
 
 powershaper:
   vtn_id: "ccoopvtn01"
@@ -106,3 +109,7 @@ powershaper:
   ca_cert_url: !env_var CCOOP_HEMS_CA_CERT_URL
   hub_hems_registration_url: !env_var CCOOP_HEMS_HUB_REG_URL
   db_filepath: "/carboncoop-hems-shared-data/pyoadr_ven.db"
+
+rest_command:
+  update_shelly:
+    url: 'http://{{ shelly_ip }}/ota?update=true'

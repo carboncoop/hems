@@ -1,0 +1,22 @@
+blueprint:
+  name: PowerShaper Event End
+  description: Turn on a load when a PowerShaper demand response event ends.
+  domain: automation
+  input:
+    dr_switch:
+      name: Demand Response Switch
+      description: This is the switch controlling a demand response load.
+      selector:
+        entity:
+          domain: switch
+
+
+trigger:
+  - platform: state
+    entity_id: binary_sensor.dr_event_in_progress
+    from: 'on'
+    to: 'off'
+
+action:
+  - service: switch.turn_on
+    entity_id: !input dr_switch

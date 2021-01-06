@@ -1,0 +1,22 @@
+blueprint:
+  name: PowerShaper Event Start
+  description: Turn off a load when a PowerShaper demand response event starts
+  domain: automation
+  input:
+    dr_switch:
+      name: Demand Response Switch
+      description: This is the switch controlling a demand response load.
+      selector:
+        entity:
+          domain: switch
+
+
+trigger:
+  - platform: state
+    entity_id: binary_sensor.dr_event_in_progress
+    from: 'off'
+    to: 'on'
+
+action:
+  - service: switch.turn_off
+    entity_id: !input dr_switch
