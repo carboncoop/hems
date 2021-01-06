@@ -61,6 +61,7 @@ logger:
   default: warn
   logs:
     custom_components.powershaper: info
+    custom_components.octopusagile: debug
     components.automation: info
     helpers.script: info
 
@@ -89,7 +90,9 @@ lovelace:
   resources:
     - url: /local/scheduler-card/scheduler-card.js
       type: module
-      
+    - url: /local/dynamic-rates-card/dynamic-rates-card.js
+      type: module
+
 
 powershaper:
   vtn_id: "ccoopvtn01"
