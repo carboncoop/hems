@@ -109,3 +109,7 @@ powershaper:
   ca_cert_url: !env_var CCOOP_HEMS_CA_CERT_URL
   hub_hems_registration_url: !env_var CCOOP_HEMS_HUB_REG_URL
   db_filepath: "/carboncoop-hems-shared-data/pyoadr_ven.db"
+
+rest_command:
+  update_shelly:
+    url: 'http://{{ shelly_ip }}/ota?update=true'
