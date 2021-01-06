@@ -1,4 +1,5 @@
 stages:
+    - test
     - deploy
     - buildimg
 variables:
@@ -6,6 +7,22 @@ variables:
 #
 # The tasks.
 #
+
+test:
+    stage: test
+    # image: ubuntu-latest
+    build:
+        dockerfile: ./docker/Dockerfile
+        context: ./homeassistant
+        args:
+            ha_machine_name: amd64
+            ha_version: 2020.12.0
+            ven_version: 0.4.5
+    image: carboncoop/amd64-hems-ha:latest
+    script:
+        - python --version
+        - ls
+
 
 deploy to balena:
     stage: deploy
