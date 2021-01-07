@@ -25,6 +25,7 @@ services:
             CCOOP_HEMS_CA_CERT_URL: "http://openadr-ca.carbon.coop/certificate"
             CCOOP_HEMS_HUB_REG_URL: "https://hub.carbon.coop/api/dsr/register-hems"
             CCOOP_HEMS_VTN_ADDRESS: "https://openadr.carbon.coop"
+        privileged: true
     mosquitto:
         image: arm32v6/eclipse-mosquitto:latest
         ports:
