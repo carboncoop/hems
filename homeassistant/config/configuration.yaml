@@ -2,14 +2,6 @@ homeassistant:
   name: Home Energy Management System
   unit_system: metric
   time_zone: Europe/London
-  #auth_providers:
-    #- type: trusted_networks
-      #trusted_networks:
-        #- 10.42.0.0/24
-        #- 127.0.0.1
-        #- ::1
-      #allow_bypass_login: true
-    #- type: homeassistant
 
 default_config:
 
@@ -93,14 +85,13 @@ lovelace:
     - url: /local/dynamic-rates-card/dynamic-rates-card.js
       type: module
 
-
 powershaper:
   vtn_id: "ccoopvtn01"
   vtn_address: !env_var CCOOP_HEMS_VTN_ADDRESS
   security_level: "standard"
   poll_interval_secs: 15
   log_xml: False
-  opt_timeout_secs: 0 # everything will be opted in straight away
+  opt_timeout_secs: 0  # everything will be opted in straight away
   opt_default_decision: "optIn"
   request_events_on_startup: False
   report_parameters: {}

@@ -16,4 +16,3 @@ get_openadr_telemetry_json_from_endpoint:
     url:
       description: This is the URL or preferably an IPv4 or IPv6 address of the status endpoint.
       example: "http://10.42.0.80"
-    
