@@ -6,7 +6,6 @@ from typing import Dict, Union
 import sentry_sdk
 import voluptuous as vol
 from sentry_sdk.integrations.aiohttp import AioHttpIntegration
-from sentry_sdk.integrations.logging import LoggingIntegration
 from sentry_sdk.integrations.sqlalchemy import SqlalchemyIntegration
 
 from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
@@ -34,7 +33,6 @@ LOGGER_INFO_REGEX = re.compile(r"^(\w+)\.?(\w+)?\.?(\w+)?\.?(\w+)?(?:\..*)?$")
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     """Set up the Sentry component."""
-
     # Additional/extra data collection
     huuid = await hass.helpers.instance_id.async_get()
     system_info = await hass.helpers.system_info.async_get_system_info()
@@ -44,7 +42,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
         dsn=config.get(const.CONF_DSN),
         environment=os.environ["BALENA_DEVICE_NAME_AT_INIT"],
         integrations=[AioHttpIntegration(), SqlalchemyIntegration()],
-        traces_sample_rate=1.0,
+        traces_sample_rate=0.2,
         release=current_version,
         before_send=lambda event, hint: process_before_send(
             hass,
@@ -76,7 +74,6 @@ def process_before_send(
     hint,
 ):
     """Process a Sentry event before sending it to Sentry."""
-
     # Additional tags to add to the event
     additional_tags = {
         "installation_type": system_info["installation_type"],

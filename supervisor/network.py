@@ -1,16 +1,23 @@
 #!/usr/bin/env python
-import uuid
-import os
-import typing
 import logging
+import os
 import time
+import typing
+import uuid
 
 import dbus
 import requests
+import sentry_sdk
 
 logging.basicConfig(level=logging.DEBUG)
 
 DEBUG = False
+
+sentry_sdk.init(
+    dsn="https://876ed3e6359843d59e02383c1f3b8a20@o214625.ingest.sentry.io/5560950",
+    environment=os.environ["BALENA_DEVICE_NAME_AT_INIT"],
+    traces_sample_rate=0.2,
+)
 
 
 def get_device_name_and_uuid() -> typing.Tuple[str, str]:
@@ -74,7 +81,7 @@ def setup_network(device_name: str, device_uuid: str):
     s_wsec = dbus.Dictionary(
         {
             "key-mgmt": "wpa-psk",
-            "proto": dbus.types.Array(["rsn".encode("utf8")], "s"),
+            "proto": dbus.types.Array([b"rsn"], "s"),
             "psk": device_name,
         }
     )
@@ -137,7 +144,7 @@ def restart_supervisor_service():
             response = requests.post(request_url, data=request_data, timeout=10)
         except:
             logging.error(
-                "Whilst attempting to connect to supervisor API to restart an exception occured! Retrying... "
+                "Whilst attempting to connect to supervisor API to restart an exception occurred! Retrying... "
             )
 
     # Should never get to here as the service should restart
@@ -151,7 +158,7 @@ if __name__ == "__main__":
     if DEBUG:
         device_name = ""
         device_uuid = ""
-    logging.debug("device_name={},device_uuid={}".format(device_name, device_uuid))
+    logging.debug(f"device_name={device_name},device_uuid={device_uuid}")
     # Check to see if device name and UUID initialised properly, if not restart container and hope for the best!
     if device_name == "" or device_uuid == "":
         time.sleep(3)  # delay restart
