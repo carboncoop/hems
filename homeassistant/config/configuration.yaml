@@ -113,3 +113,6 @@ powershaper:
 rest_command:
   update_shelly:
     url: 'http://{{ shelly_ip }}/ota?update=true'
+
+cc_sentry:
+  dsn: https://876ed3e6359843d59e02383c1f3b8a20@o214625.ingest.sentry.io/5560950
