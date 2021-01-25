@@ -15,14 +15,6 @@ from .const import DOMAIN, REGION_CODE
 _LOGGER = logging.getLogger(__name__)
 
 
-def round_time(t):
-    """Round time to nearest half hour."""
-    minute = 00
-    if t.minute // 30 == 1:
-        minute = 30
-    return t.replace(second=0, microsecond=0, minute=minute, hour=t.hour)
-
-
 async def async_setup(hass, config):
     """Set up is called when Home Assistant is loading our component."""
     first_run = True
