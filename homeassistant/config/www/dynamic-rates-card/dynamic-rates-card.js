@@ -92,7 +92,8 @@ class DynamicElectrictyRatesCard extends HTMLElement {
         const attributes = this._reverseObject(state.attributes);
         let tables = "<td><table class='sub_table'><tbody>";
         const ratesListLength = Object.keys(attributes).length;
-        const rowsPerCol = Math.ceil(ratesListLength / this.cols);
+        const rowsPerCol = Math.ceil(ratesListLength / this.config.cols);
+
         let table = "";
         let x = 1;
         const unitStr = this.config.unitstr;
@@ -111,6 +112,7 @@ class DynamicElectrictyRatesCard extends HTMLElement {
             <td class='rate ${colour}'>${attributes[key].toFixed(roundUnits)}${unitStr}</td>
             </tr>`
             );
+
             if (x % rowsPerCol == 0) {
                 tables = tables.concat(table);
                 table = "";
@@ -213,25 +215,122 @@ class DynamicElectrictyRatesCard extends HTMLElement {
  * A placeholder HTML element for our card's configuration settings- currently blank.
  */
 class DynamicElectrictyRatesCardEditor extends HTMLElement {
-    set hass(hass) {
+
+    constructor() {
+        super();
+        this.attachShadow({mode: 'open'});
+        this.config = {};
+        this.initialised = false;
     }
 
     setConfig(config) {
+        console.debug('setConfig called');
         if (!config.entity) {
             throw new Error('You need to define an entity');
         }
 
 
         this.config = config;
+
         this.lovelace = {};
+        if (!this.initialised){
+            const outerDiv = document.createElement('div');
+            outerDiv.classList.add("card-config");
+
+            const card = this;
+
+            const colInput = document.createElement('paper-input');
+            Object.assign(colInput, {
+                label: "Columns",
+                name: "cols",
+                type: 'number',
+                min: 1,
+                value: this.config.cols,
+                onchange: this.updateSetting.bind(card)
+            });
+            outerDiv.append(colInput);
+
+            const highLimitInput = document.createElement('paper-input');
+            Object.assign(highLimitInput, {
+                label: "High limit",
+                name: "highlimit",
+                type: 'number',
+                value: this.config.highlimit,
+                onchange: this.updateSetting.bind(card)
+            });
+            outerDiv.append(highLimitInput);
+
+            const medLimitInput = document.createElement('paper-input');
+            Object.assign(medLimitInput, {
+                label: "Medium limit",
+                name: "medlimit",
+                type: 'number',
+                value: this.config.highlimit,
+                onchange: this.updateSetting.bind(card)
+            });
+            outerDiv.append(medLimitInput);
+
+            this.shadowRoot.append(outerDiv);
+
+            const roundToInput = document.createElement('paper-input');
+            Object.assign(roundToInput, {
+                label: "Round units",
+                name: "roundUnits",
+                type: 'number',
+                min: 0,
+                value: this.config.roundUnits,
+                onchange: this.updateSetting.bind(card)
+            });
+            outerDiv.append(roundToInput);
+
+
+            const showUnitsWrapper = document.createElement('ha-formfield');
+            Object.assign(showUnitsWrapper, {
+                label: "Show Units?",
+            });
+            outerDiv.append(showUnitsWrapper);
+
+
+            const showUnitsInput = document.createElement('ha-switch');
+            Object.assign(showUnitsInput, {
+                label: "Show units",
+                name: "showunits",
+                type: 'checkbox',
+                checked: this.config.showunits === 'true',
+                onchange: this.updateSetting.bind(card)
+            });
+            showUnitsWrapper.append(showUnitsInput);
+
+
+            this.shadowRoot.append(outerDiv);
+            this.initialised = true;
+        }
     }
 
-    render() {
-        return `
-        <div class="card-config">
+    set hass(hassInput) {
 
-        </div>
-        `;
+    }
+
+
+    updateSetting(changeEvent) {
+
+        const name = changeEvent.target.name;
+
+        const configEvent = new Event("config-changed", {
+            bubbles: true,
+            composed: true
+        });
+
+        console.log(this)
+        let newConfig = Object.assign({}, this.config);
+        if (changeEvent.target.type === "checkbox") {
+            newConfig[name] = changeEvent.target.checked ? 'true' : 'false';
+        }
+        else {
+            newConfig[name] = changeEvent.target.value;
+        }
+        configEvent.detail = {config: newConfig};
+        this.dispatchEvent(configEvent);
     }
 }
 
