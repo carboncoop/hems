@@ -1,36 +1,35 @@
 version: "2"
 services:
-    homeassistant:
-        build:
-            dockerfile: ./docker/Dockerfile
-            context: ../homeassistant
-            args:
-                ha_machine_name: amd64
-                ha_version: beta
-                ven_version: 0.4.5
-        image: carboncoop/amd64-hems-ha:latest
-        ports:
-            - "80:8123"
-        restart: always
-        volumes:
-            - ../homeassistant/custom_components/:/config/custom_components/
-            - ./data/carboncoop-hems-shared-data:/carboncoop-hems-shared-data
-            - ./data/carboncoop-hems-homeassistant-data:/carboncoop-hems-homeassistant-data
-            - ./data/carboncoop-hems-homeassistant-config-storage:/config/.storage
-        environment:
-            - BALENA_DEVICE_UUID=b6364ec4-3a08-46a5-a0ef-9ef7a532f69f
-            - BALENA_DEVICE_NAME_AT_INIT=wiley-fox
-            - CCOOP_HEMS_CA_CERT_URL=http://openadr.carbon.coop/api/ca/certificate
-            - CCOOP_HEMS_HUB_REG_URL=https://hub.carbon.coop/api/dsr/register-hems
-            - CCOOP_HEMS_VTN_ADDRESS=https://openadr.carbon.coop
-        depends_on:
-            - mosquitto
-    mosquitto:
-        image: eclipse-mosquitto
-        ports:
-            - "1883:1883"
-        restart: always
-        volumes:
-            - ./data/carboncoop-hems-shared-data:/carboncoop-hems-shared-data
-            - ./data/carboncoop-hems-mosquitto-data:/carboncoop-hems-mosquitto-data
-
+  homeassistant:
+    build:
+      dockerfile: ./docker/Dockerfile
+      context: ../homeassistant
+      args:
+        ha_machine_name: amd64
+        ha_version: beta
+        ven_version: 0.4.5
+    image: carboncoop/amd64-hems-ha:latest
+    ports:
+      - "80:8123"
+    restart: always
+    volumes:
+      - ../homeassistant/custom_components/:/config/custom_components/
+      - ./data/carboncoop-hems-shared-data:/carboncoop-hems-shared-data
+      - ./data/carboncoop-hems-homeassistant-data:/carboncoop-hems-homeassistant-data
+      - ./data/carboncoop-hems-homeassistant-config-storage:/config/.storage
+    environment:
+      BALENA_DEVICE_UUID: b6364ec4-3a08-46a5-a0ef-9ef7a532f69f
+      BALENA_DEVICE_NAME_AT_INIT: wiley-fox
+      CCOOP_HEMS_CA_CERT_URL: "http://openadr-ca-staging.carbon.coop/certificate"
+      CCOOP_HEMS_HUB_REG_URL: "https://hub-staging.carbon.coop/api/dsr/register-hems"
+      CCOOP_HEMS_VTN_ADDRESS: "https://openadr-staging.carbon.coop"
+    depends_on:
+      - mosquitto
+  mosquitto:
+    image: eclipse-mosquitto
+    ports:
+      - "1883:1883"
+    restart: always
+    volumes:
+      - ./data/carboncoop-hems-shared-data:/carboncoop-hems-shared-data
+      - ./data/carboncoop-hems-mosquitto-data:/carboncoop-hems-mosquitto-data
