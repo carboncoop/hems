@@ -2,14 +2,13 @@ class DynamicElectrictyRatesCard extends HTMLElement {
     constructor() {
         super();
         this.config = {
-            unitstr: "p/kWh"
         };
     }
 
     set hass(hass) {
         if (!this.content) {
             const card = document.createElement('ha-card');
-            card.header = 'Electricity Rates';
+            card.header = this.config.title;
             this.content = document.createElement('div');
             this.content.style.padding = '0 16px 16px';
 
@@ -144,13 +143,6 @@ class DynamicElectrictyRatesCard extends HTMLElement {
         const defaultConfig = DynamicElectrictyRatesCard.getStubConfig();
 
         this.config = Object.assign(defaultConfig, inputConfig);
-        if (!inputConfig.showunits) {
-            this.config.unitstr = "p/kWh";
-        } else if (inputConfig.showunits === "true") {
-            this.config.unitstr = "p/kWh";
-        } else {
-            this.config.unitstr = "";
-        }
     }
 
     /**
@@ -171,26 +163,52 @@ class DynamicElectrictyRatesCard extends HTMLElement {
      * Returns the default settings Lovelace will use.
      */
     static getStubConfig() {
-        return {
+        const defaultConfig = {
+            title: "Electricity Rates",
             entity: "octopusagile.rates",
             cols: 3,
             mediumlimit: 10,
             highlimit: 15,
             roundUnits: 2,
-            showunits: "true"
+            showunits: "true",
+            outgoing: false,
+
+            get unitstr() {
+                return this.showunits === 'true' ? 'p/kWh' : '';
+            },
+            set unitstr(input) {} // HA will try to set this.
+
         };
+        return defaultConfig;
     }
 
     _getColourForValue(value) {
-        let colour = "green";
+        let colourMap;
+        if (this.config.outgoing === "true") {
+            colourMap = {
+                high: "blue",
+                medium: "green",
+                low: "orange",
+                negative: "red"
+            };
+        } else {
+            colourMap = {
+                high: "red",
+                medium: "orange",
+                low: "green",
+                negative: "blue"
+            };
+        }
+
+        let colour = colourMap["low"];
         if (value > this.config.highlimit) {
-            colour = "red";
+            colour = colourMap["high"];
         }
         else if (value > this.config.mediumlimit) {
-            colour = "orange";
+            colour = colourMap["medium"];
         }
         else if (value <= 0)
-            colour = "blue";
+            colour = colourMap["negative"];
         return colour;
     }
 
@@ -224,7 +242,6 @@ class DynamicElectrictyRatesCardEditor extends HTMLElement {
     }
 
     setConfig(config) {
-        console.debug('setConfig called');
         if (!config.entity) {
             throw new Error('You need to define an entity');
         }
@@ -236,8 +253,33 @@ class DynamicElectrictyRatesCardEditor extends HTMLElement {
         if (!this.initialised){
             const outerDiv = document.createElement('div');
             outerDiv.classList.add("card-config");
+            outerDiv.innerHTML = `<style>ha-formfield {
+                margin-top: 1em;
+                display: flex;
+            }</style>`;
 
             const card = this;
+
+            // TODO: fix the entity picker.
+            // const entityPicker = document.createElement('ha-entity-picker');
+            // Object.assign(entityPicker, {
+            //     label: "Entity",
+            //     name: "entity",
+            //     required: true,
+            //     value: this.config.entity,
+            //     onchange: this.updateSetting.bind(card)
+            // });
+            // outerDiv.append(entityPicker);
+
+            const titleInput = document.createElement('paper-input');
+            Object.assign(titleInput, {
+                label: "Card Title",
+                name: "title",
+                required: true,
+                value: this.config.title,
+                onchange: this.updateSetting.bind(card)
+            });
+            outerDiv.append(titleInput);
 
             const colInput = document.createElement('paper-input');
             Object.assign(colInput, {
@@ -263,7 +305,7 @@ class DynamicElectrictyRatesCardEditor extends HTMLElement {
             const medLimitInput = document.createElement('paper-input');
             Object.assign(medLimitInput, {
                 label: "Medium limit",
-                name: "medlimit",
+                name: "mediumlimit",
                 type: 'number',
                 value: this.config.highlimit,
                 onchange: this.updateSetting.bind(card)
@@ -302,6 +344,24 @@ class DynamicElectrictyRatesCardEditor extends HTMLElement {
             showUnitsWrapper.append(showUnitsInput);
 
 
+            const outgoingWrapper = document.createElement('ha-formfield');
+            Object.assign(outgoingWrapper, {
+                label: "Outgoing power (high prices are better)",
+            });
+            outerDiv.append(outgoingWrapper);
+
+
+            const outgoingInput = document.createElement('ha-switch');
+            Object.assign(outgoingInput, {
+                label: "Outgoing power (high prices are better)",
+                name: "outgoing",
+                type: 'checkbox',
+                checked: this.config.outgoing === 'true',
+                onchange: this.updateSetting.bind(card)
+            });
+            outgoingWrapper.append(outgoingInput);
+
+
             this.shadowRoot.append(outerDiv);
             this.initialised = true;
         }
@@ -311,7 +371,9 @@ class DynamicElectrictyRatesCardEditor extends HTMLElement {
 
     }
 
-
+    /**
+     * Process and submit settings changes to HASS.
+     */
     updateSetting(changeEvent) {
 
         const name = changeEvent.target.name;
@@ -321,7 +383,6 @@ class DynamicElectrictyRatesCardEditor extends HTMLElement {
             composed: true
         });
 
-        console.log(this)
         let newConfig = Object.assign({}, this.config);
         if (changeEvent.target.type === "checkbox") {
             newConfig[name] = changeEvent.target.checked ? 'true' : 'false';
