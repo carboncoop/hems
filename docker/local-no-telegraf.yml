@@ -6,7 +6,7 @@ services:
       context: ../homeassistant
       args:
         ha_machine_name: amd64
-        ha_version: beta
+        ha_version: 2021.2.0
         ven_version: 0.4.5
     image: carboncoop/amd64-hems-ha:latest
     ports:
