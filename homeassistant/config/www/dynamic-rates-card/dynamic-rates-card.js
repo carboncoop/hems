@@ -88,6 +88,14 @@ class DynamicElectrictyRatesCard extends HTMLElement {
 
         const entityId = this.config.entity;
         const state = hass.states[entityId];
+
+        if (!state) {
+            console.error("Entity " + entityId + " is not defined; is the integration installed?");
+
+            // If we throw an error here the card won't render and we can never change the entity or even delete the card!
+            return;
+        }
+
         const attributes = this._reverseObject(state.attributes);
         let tables = "<td><table class='sub_table'><tbody>";
         const ratesListLength = Object.keys(attributes).length;
@@ -165,7 +173,7 @@ class DynamicElectrictyRatesCard extends HTMLElement {
     static getStubConfig() {
         const defaultConfig = {
             title: "Electricity Rates",
-            entity: "octopusagile.rates",
+            // entity: "octopusagile.rates",
             cols: 3,
             mediumlimit: 10,
             highlimit: 15,
@@ -176,7 +184,25 @@ class DynamicElectrictyRatesCard extends HTMLElement {
             get unitstr() {
                 return this.showunits === 'true' ? 'p/kWh' : '';
             },
-            set unitstr(input) {} // HA will try to set this.
+            set unitstr(input) {}, // HA will try to set this.
+
+            get entity() {
+                if(this.outgoing && this.outgoing !== "false") {
+                    return "octopus_outgoing.rates";
+                } else {
+                    return "octopusagile.rates";
+                }
+            },
+            set entity(input) {
+                switch(input) {
+                    case "octopus_outgoing.rates":
+                        this.outgoing = "true";
+                        break;
+                    case "octopusagile.rates":
+                        this.outgoing = "false";
+                        break;
+                }
+            }
 
         };
         return defaultConfig;
@@ -186,10 +212,10 @@ class DynamicElectrictyRatesCard extends HTMLElement {
         let colourMap;
         if (this.config.outgoing === "true") {
             colourMap = {
-                high: "blue",
-                medium: "green",
-                low: "orange",
-                negative: "red"
+                high: "green",
+                medium: "orange",
+                low: "red",
+                negative: "darkred"
             };
         } else {
             colourMap = {
@@ -245,7 +271,6 @@ class DynamicElectrictyRatesCardEditor extends HTMLElement {
         if (!config.entity) {
             throw new Error('You need to define an entity');
         }
-
 
         this.config = config;
 
@@ -307,7 +332,7 @@ class DynamicElectrictyRatesCardEditor extends HTMLElement {
                 label: "Medium limit",
                 name: "mediumlimit",
                 type: 'number',
-                value: this.config.highlimit,
+                value: this.config.mediumlimit,
                 onchange: this.updateSetting.bind(card)
             });
             outerDiv.append(medLimitInput);
@@ -349,9 +374,8 @@ class DynamicElectrictyRatesCardEditor extends HTMLElement {
                 label: "Outgoing power (high prices are better)",
             });
             outerDiv.append(outgoingWrapper);
-
-
             const outgoingInput = document.createElement('ha-switch');
+
             Object.assign(outgoingInput, {
                 label: "Outgoing power (high prices are better)",
                 name: "outgoing",
@@ -362,13 +386,18 @@ class DynamicElectrictyRatesCardEditor extends HTMLElement {
             outgoingWrapper.append(outgoingInput);
 
 
+
             this.shadowRoot.append(outerDiv);
             this.initialised = true;
         }
     }
 
     set hass(hassInput) {
-
+        if ('octopus_outgoing' in hassInput.services) {
+            this.outgoingInstalled = true;
+        } else {
+            this.outgoingInstalled = false;
+        }
     }
 
     /**
