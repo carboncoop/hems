@@ -87,11 +87,13 @@ class DynamicElectrictyRatesCard extends HTMLElement {
 
     const entityId = this.config.entity;
     const state = hass.states[entityId];
-
+    console.debug("Printing rates for " + entityId);
     if (!state) {
       console.error(
-        "Entity " + entityId + " is not defined; is the integration installed?"
+        "Error whie setting up rates card, entity " + entityId + " is not defined; is the integration installed?"
       );
+
+      this.content.innerHTML = "<hui-warning>Entity <em>" + entityId + "</em> is not defined; is the integration installed?</hui-warning>";
 
       // If we throw an error here the card won't render and we can never change the entity or even delete the card!
       return;
@@ -174,7 +176,7 @@ class DynamicElectrictyRatesCard extends HTMLElement {
   static getStubConfig() {
     const defaultConfig = {
       title: "Electricity Rates",
-      // entity: "octopusagile.rates",
+      entity: "octopusagile.rates",
       cols: 3,
       mediumlimit: 10,
       highlimit: 15,
@@ -187,23 +189,6 @@ class DynamicElectrictyRatesCard extends HTMLElement {
       },
       set unitstr(input) {}, // HA will try to set this.
 
-      get entity() {
-        if (this.outgoing && this.outgoing !== "false") {
-          return "outgoing_octopus.rates";
-        } else {
-          return "octopusagile.rates";
-        }
-      },
-      set entity(input) {
-        switch (input) {
-          case "outgoing_octopus.rates":
-            this.outgoing = "true";
-            break;
-          case "octopusagile.rates":
-            this.outgoing = "false";
-            break;
-        }
-      },
     };
     return defaultConfig;
   }
@@ -405,6 +390,10 @@ class DynamicElectrictyRatesCardEditor extends HTMLElement {
     let newConfig = Object.assign({}, this.config);
     if (changeEvent.target.type === "checkbox") {
       newConfig[name] = changeEvent.target.checked ? "true" : "false";
+
+      if (name === "outgoing") {
+        newConfig.entity = changeEvent.target.checked ? "outgoing_octopus.rates" : "octopusagile.rates";
+    }
     } else {
       newConfig[name] = changeEvent.target.value;
     }
