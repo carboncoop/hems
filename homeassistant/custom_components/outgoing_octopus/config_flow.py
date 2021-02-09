@@ -22,7 +22,7 @@ class OctopusOutgoingConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_user(self, user_input=None) -> Dict[str, Any]:
         """Handle the initial step."""
-        _LOGGER.info("Setting up Octopus Outgoing integration")
+        _LOGGER.info("Setting up Outgoing Octopus integration")
 
         if user_input:
             return self.async_create_entry(

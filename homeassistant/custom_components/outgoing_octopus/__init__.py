@@ -1,4 +1,4 @@
-"""The octopus outgoing integration."""
+"""The  outgoingOctopus integration."""
 
 import logging
 from datetime import timedelta
@@ -29,19 +29,19 @@ async def async_setup(hass, config):
     outgoing = Outgoing(area_code=region_code)
     rates = await hass.async_add_executor_job(outgoing.get_new_rates)
     new_rates = rates["date_rates"]
-    hass.states.async_set("octopus_outgoing.rates", "", new_rates)
+    hass.states.async_set("outgoing_octopus.rates", "", new_rates)
 
     def handle_half_hour_timer(call):
         """Update the next days rates."""
         new_rates = outgoing.get_new_rates()["date_rates"]
 
-        hass.states.async_set("octopus_outgoing.rates", "", new_rates)
+        hass.states.async_set("outgoing_octopus.rates", "", new_rates)
 
     async def async_half_hour_timer(nowtime):
         roundedtime = outgoing.round_time(nowtime)
         nexttime = roundedtime + timedelta(minutes=30)
         hass.states.async_set(
-            "octopus_outgoing.half_hour_timer_nextupdate",
+            "outgoing_octopus.half_hour_timer_nextupdate",
             nexttime.strftime("%Y-%m-%dT%H:%M:%SZ"),
         )
 
@@ -49,7 +49,7 @@ async def async_setup(hass, config):
             if first_run is False:
                 handle_half_hour_timer(None)
                 hass.states.async_set(
-                    "octopus_outgoing.half_hour_timer_lastupdate",
+                    "outgoing_octopus.half_hour_timer_lastupdate",
                     nowtime.strftime("%Y-%m-%dT%H:%M:%SZ"),
                 )
         except Exception as e:
@@ -70,5 +70,5 @@ async def async_setup_entry(hass: HomeAssistantType, entry: ConfigEntry) -> bool
     """Setup entry and return boolean to indicate that initialization was successful."""
     hass.async_add_job(hass.config_entries.async_forward_entry_setup(entry, "sensor"))
 
-    _LOGGER.debug("Octopus Outgoing integration entry setup complete")
+    _LOGGER.debug("Outgoing Octopus integration entry setup complete")
     return True

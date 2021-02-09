@@ -1,6 +1,6 @@
 {
-  "domain": "octopus_outgoing",
-  "name": "Octopus Outgoing",
+  "domain": "outgoing_octopus",
+  "name": "Outgoing Octopus",
   "config_flow": true,
   "documentation": "https://www.home-assistant.io/integrations/OctopusAgile",
   "requirements": [
@@ -10,8 +10,5 @@
   "zeroconf": [],
   "homekit": {},
   "dependencies": [],
-  "codeowners": [
-    "@markgdev", 
-    "@carboncoop"
-  ]
+  "codeowners": ["@markgdev", "@carboncoop"]
 }

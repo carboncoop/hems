@@ -37,7 +37,7 @@ class PreviousRate(Entity):
     @property
     def name(self):
         """Return the name of the sensor."""
-        return "Octopus Outgoing Previous Rate"
+        return "Outgoing Octopus Previous Rate"
 
     @property
     def state(self):
@@ -77,7 +77,7 @@ class CurrentRate(Entity):
     @property
     def name(self):
         """Return the name of the sensor."""
-        return "Octopus Outgoing Current Rate"
+        return "Outgoing Octopus Current Rate"
 
     @property
     def state(self):
@@ -117,7 +117,7 @@ class NextRate(Entity):
     @property
     def name(self):
         """Return the name of the sensor."""
-        return "Octopus Outgoing Next Rate"
+        return "Outgoing Octopus Next Rate"
 
     @property
     def state(self):

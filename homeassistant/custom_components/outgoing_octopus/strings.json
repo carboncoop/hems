@@ -1,10 +1,10 @@
 {
     "config": {
-        "title": "Octopus Outgoing",
+        "title": "Outgoing Octopus",
         "step": {
             "user": {
                 "title": "Please enter Region Code",
-                "description": "Could not automatically determine your Octopus Outgoing region code, please enter manually",
+                "description": "Could not automatically determine your Outgoing Octopus region code, please enter manually",
                 "data": {
                     "region_code": "Octopus Region Code"
                 }
