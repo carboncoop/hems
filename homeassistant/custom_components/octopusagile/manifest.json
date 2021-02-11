@@ -4,7 +4,7 @@
   "config_flow": true,
   "documentation": "https://www.home-assistant.io/integrations/OctopusAgile",
   "requirements": [
-    "OctopusAgile==0.0.6"
+    "git+https://github.com/markgdev/OctopusAgile.git@master#OctopusAgile"
   ],
   "ssdp": [],
   "zeroconf": [],

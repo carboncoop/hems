@@ -10,7 +10,6 @@ blueprint:
         entity:
           domain: switch
 
-
 trigger:
   - platform: state
     entity_id: binary_sensor.dr_event_in_progress

@@ -10,7 +10,7 @@
       - service: persistent_notification.create
         data_template:
           title: "New Shelly Firmware Update Released. Update will be attempted."
-          message:  Update will be attempted"
+          message: Update will be attempted"
           notification_id: "{{ trigger.payload_json['id'] }}"
       - service: rest_command.update_shelly
         data:

@@ -1,0 +1,8 @@
+{
+  "domain": "cc_sentry",
+  "name": "cc Sentry",
+  "config_flow": false,
+  "documentation": "",
+  "requirements": ["sentry-sdk==0.19.5"],
+  "codeowners": ["@dcramer", "@frenck", "@carboncoop"]
+}
