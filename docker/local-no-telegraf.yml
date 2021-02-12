@@ -7,7 +7,7 @@ services:
       args:
         ha_machine_name: amd64
         ha_version: 2021.2.3
-        ven_version: 0.4.5
+        ven_version: 0.4.8
     image: carboncoop/amd64-hems-ha:latest
     ports:
       - "80:8123"
