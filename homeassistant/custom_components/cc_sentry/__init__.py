@@ -40,7 +40,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     config = config.get(const.DOMAIN)
     sentry_sdk.init(
         dsn=config.get(const.CONF_DSN),
-        environment=os.environ["BALENA_DEVICE_NAME_AT_INIT"],
+        environment=os.environ.get("BALENA_APP_NAME"),
         integrations=[AioHttpIntegration(), SqlalchemyIntegration()],
         traces_sample_rate=0.2,
         release=current_version,
@@ -76,6 +76,7 @@ def process_before_send(
     """Process a Sentry event before sending it to Sentry."""
     # Additional tags to add to the event
     additional_tags = {
+        "device_name": os.environ.get("BALENA_DEVICE_NAME_AT_INIT"),
         "installation_type": system_info["installation_type"],
         "uuid": huuid,
     }
