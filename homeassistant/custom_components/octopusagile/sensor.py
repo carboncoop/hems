@@ -1,9 +1,10 @@
 """Platform for sensor integration."""
 import logging
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from OctopusAgile import Agile
 
+from homeassistant.components.binary_sensor import BinarySensorEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.typing import HomeAssistantType
@@ -18,8 +19,10 @@ SCAN_INTERVAL = timedelta(minutes=5)
 async def async_setup_entry(
     hass: HomeAssistantType, entry: ConfigEntry, async_add_devices
 ) -> bool:
-    """Setup the three sensors."""
-    async_add_devices([PreviousRate(hass), CurrentRate(hass), NextRate(hass)])
+    """Set up the three sensors."""
+    async_add_devices(
+        [PreviousRate(hass), CurrentRate(hass), NextRate(hass), CheapestHour(hass)]
+    )
     return True
 
 
@@ -141,3 +144,47 @@ class NextRate(Entity):
         """
         rate = round(self.myrates.get_next_rate(), 2)
         self._state = rate
+
+
+class CheapestHour(BinarySensorEntity):
+    """Is on when it's currently the cheapest hour."""
+
+    def __init__(self, hass):
+        """Initialize the sensor."""
+        self._state = None
+        self._hass = hass
+        self._attributes = {}
+
+    @property
+    def name(self):
+        """Return the name of the sensor."""
+        return "True when it's the cheapest hour of Octopus energy"
+
+    @property
+    def state(self):
+        """Return the state of the sensor."""
+        return self._state
+
+    @property
+    def is_on(self):
+        """Return true if an event is in progress."""
+        return self._state
+
+    # @property
+    # def device_state_attributes(self):
+    #     """Return the state attributes of the sensor."""
+    #     return self._attributes
+
+    def update(self):
+        """Fetch new state data for the sensor.
+
+        This is the only method that should fetch new data for Home Assistant.
+        """
+        rates = self._hass.states.get("octopusagile.rates").attributes
+        index = list(rates.values()).index(min(*rates.values()))
+
+        shortest_time = datetime.isoparse(list(rates.keys())[index])
+        self._state = (
+            datetime.now >= shortest_time
+            and datetime.now < shortest_time + timedelta(hours=1)
+        )
