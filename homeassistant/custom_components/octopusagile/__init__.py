@@ -37,6 +37,12 @@ async def async_setup(hass, config):
 
         hass.states.async_set("octopusagile.rates", "", new_rates)
 
+        sort_run_devices()
+
+    def sort_run_devices():
+        devices = config["octopusagile"].get("run_devices", [])
+        _LOGGER.info(f"DEVICES: {devices}")
+
     async def async_half_hour_timer(nowtime):
         roundedtime = agile.round_time(nowtime)
         nexttime = roundedtime + timedelta(minutes=30)

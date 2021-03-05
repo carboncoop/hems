@@ -55,7 +55,30 @@ class OctopusAgileConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             )
 
         self.hass.data[DOMAIN][REGION_CODE] = region_code
-        return self.async_create_entry(title=DOMAIN, data={REGION_CODE: region_code})
+        return await self.async_step_run_devices()
+
+    async def async_step_run_devices(self, user_input=None):
+        _LOGGER.info("step run devices")
+        data_schema = {
+            vol.Required("entity_id"): str,
+            vol.Required("energy_time"): str,
+            vol.Required("run_before"): str,
+            vol.Required("run_time"): str,
+        }
+
+        if user_input:
+            _LOGGER.info(f"user input {user_input}")
+            return await self.async_step_finish()
+
+        return self.async_show_form(
+            step_id="run_devices", data_schema=vol.Schema(data_schema)
+        )
+
+    async def async_step_finish(self, user_input=None):
+        _LOGGER.info("step finish")
+        return self.async_create_entry(
+            title=DOMAIN, data={REGION_CODE: self.hass.data[DOMAIN][REGION_CODE]}
+        )
 
     def _get_region_code_from_coords(self) -> str:
 
