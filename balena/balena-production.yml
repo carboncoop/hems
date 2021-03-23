@@ -14,6 +14,7 @@ services:
         ha_machine_name: raspberrypi3
         ha_version: 2021.3.3
         ven_version: 0.4.8
+    privileged: true
     ports:
       - "80:8123"
     restart: always
