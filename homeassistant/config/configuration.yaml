@@ -91,7 +91,7 @@ powershaper:
   security_level: "standard"
   poll_interval_secs: 15
   log_xml: False
-  opt_timeout_secs: 0 # everything will be opted in straight away
+  opt_timeout_secs: 0  # everything will be opted in straight away
   opt_default_decision: "optIn"
   request_events_on_startup: False
   report_parameters: {}
@@ -107,3 +107,6 @@ rest_command:
 
 cc_sentry:
   dsn: https://876ed3e6359843d59e02383c1f3b8a20@o214625.ingest.sentry.io/5560950
+
+octopusagile: !include .storage/octopus/octopus.yaml
+

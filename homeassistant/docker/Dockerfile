@@ -16,6 +16,8 @@ RUN apk del build-dependencies && rm -rf /tmp/* /var/tmp/* /var/cache/apk/*
 
 RUN pip3 install pyoadr_ven==${ven_version} pem
 
+RUN pip3 install hass-configurator
+
 # Copy the config files that configuration.yaml includesz
 COPY config /config
 COPY custom_components /config/custom_components
