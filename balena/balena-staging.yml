@@ -57,4 +57,6 @@ services:
     volumes:
       - carboncoop-hems-shared-data:/carboncoop-hems-shared-data
     environment:
-      TELEMETRY_SERVER_URL: "https://telemetry-staging.carbon.coop/api"
+      INFLUX_BUCKET: ccoop-hems-staging
+      INFLUX_URL: "https://eu-central-1-1.aws.cloud2.influxdata.com"
+      INFLUX_ORG: "CarbonCoop"
