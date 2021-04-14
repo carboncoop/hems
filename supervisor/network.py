@@ -7,17 +7,10 @@ import uuid
 
 import dbus
 import requests
-import sentry_sdk
 
 logging.basicConfig(level=logging.DEBUG)
 
 DEBUG = False
-
-sentry_sdk.init(
-    dsn="https://876ed3e6359843d59e02383c1f3b8a20@o214625.ingest.sentry.io/5560950",
-    environment=os.environ["BALENA_DEVICE_NAME_AT_INIT"],
-    traces_sample_rate=0.2,
-)
 
 
 def get_device_name_and_uuid() -> typing.Tuple[str, str]:
