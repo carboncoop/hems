@@ -31,6 +31,7 @@ services:
     image: arm32v6/eclipse-mosquitto:1.6
     ports:
       - "1883:1883"
+      - "3218:3218"
     restart: always
     volumes:
       - carboncoop-hems-shared-data:/carboncoop-hems-shared-data
