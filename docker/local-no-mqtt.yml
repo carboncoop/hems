@@ -11,6 +11,7 @@ services:
     image: carboncoop/amd64-hems-ha:latest
     ports:
       - "80:8123"
+      - "3218:3218"
     restart: always
     volumes:
       - ./data/carboncoop-hems-shared-data:/carboncoop-hems-shared-data
