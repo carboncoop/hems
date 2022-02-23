@@ -8,7 +8,7 @@ ARG ha_version
 ARG ven_version
 
 WORKDIR /wheels
-RUN apk add --no-cache --virtual=build-dependencies git ca-certificates libffi-dev openssl-dev nmap iputils build-base linux-headers tzdata gcc musl-dev libxml2-dev libxslt-dev mariadb-dev postgresql-dev
+RUN apk add --no-cache --virtual=build-dependencies git ca-certificates libffi-dev openssl-dev nmap iputils build-base linux-headers tzdata gcc musl-dev libxml2-dev libxslt-dev postgresql-dev
 
 # Install hass and ven custom component dependencies
 RUN pip3 install --no-cache-dir --upgrade pip-tools pip wheel
