@@ -27,7 +27,7 @@ deploy to balena:
     script:
         - balena login --token ${BALENA_DEPLOY_API_KEY}
         - cp -rf ./balena/balena-${RELEASE}.yml ./docker-compose.yml
-        - DEBUG=1 balena deploy carboncoop-hems-${RELEASE} --build --nocache --dockerfile
+        - DEBUG=1 balena deploy carboncoop-hems-${RELEASE} --build --nocache --dockerfile --pull
 
 preload sd card img for provisioning:
     stage: buildimg
