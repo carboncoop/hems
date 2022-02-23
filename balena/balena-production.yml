@@ -12,7 +12,7 @@ services:
       context: ./homeassistant
       args:
         ha_machine_name: raspberrypi3
-        ha_version: 2021.9.4
+        ha_version: 2021.8.8
         ven_version: 0.4.8
     cap_add:
       - NET_BIND_SERVICE
