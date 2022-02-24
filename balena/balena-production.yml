@@ -39,6 +39,8 @@ services:
     build:
       dockerfile: ./docker/Dockerfile
       context: ./supervisor
+      args:
+        ha_machine_name: raspberrypi3
     restart: always
     volumes:
       - carboncoop-hems-shared-data:/carboncoop-hems-shared-data

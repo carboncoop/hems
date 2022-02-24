@@ -10,5 +10,6 @@
   "requirements": [
     "pem",
     "pyoadr_ven==0.4.8"
-  ]
+  ],
+  "version": "1.0.0"
 }

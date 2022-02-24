@@ -8,5 +8,6 @@
     "@nielsfaber"
   ],
   "requirements": [],
-  "config_flow": true
+  "config_flow": true,
+  "version": "1.0.0"
 }

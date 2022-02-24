@@ -8,11 +8,12 @@ ARG ha_version
 ARG ven_version
 
 WORKDIR /wheels
-RUN apk add --no-cache --virtual=build-dependencies git ca-certificates libffi-dev openssl-dev nmap iputils build-base linux-headers tzdata gcc musl-dev libxml2-dev libxslt-dev postgresql-dev
 
+RUN apk -v add --no-cache --virtual=build-dependencies git ca-certificates libffi-dev openssl-dev nmap iputils build-base linux-headers tzdata gcc musl-dev libxml2-dev libxslt-dev mariadb-dev postgresql-dev
+RUN apk -v add --no-cache sqlite
 # Install hass and ven custom component dependencies
 RUN pip3 install --no-cache-dir --upgrade pip-tools pip wheel
-RUN apk del build-dependencies && rm -rf /tmp/* /var/tmp/* /var/cache/apk/*
+RUN apk -v del build-dependencies && rm -rf /tmp/* /var/tmp/* /var/cache/apk/*
 
 RUN pip3 install pyoadr_ven==${ven_version} pem
 

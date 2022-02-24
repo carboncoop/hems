@@ -3,6 +3,13 @@
   "name": "cc Sentry",
   "config_flow": false,
   "documentation": "",
-  "requirements": ["sentry-sdk==0.20.3"],
-  "codeowners": ["@dcramer", "@frenck", "@carboncoop"]
+  "requirements": [
+    "sentry-sdk==0.20.3"
+  ],
+  "codeowners": [
+    "@dcramer",
+    "@frenck",
+    "@carboncoop"
+  ],
+  "version": "1.0.0"
 }

@@ -10,5 +10,9 @@
   "zeroconf": [],
   "homekit": {},
   "dependencies": [],
-  "codeowners": ["@markgdev", "@carboncoop"]
+  "codeowners": [
+    "@markgdev",
+    "@carboncoop"
+  ],
+  "version": "1.0.0"
 }

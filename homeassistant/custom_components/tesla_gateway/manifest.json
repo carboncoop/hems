@@ -1,5 +1,7 @@
 {
-  "codeowners": ["@carboncoop"],
+  "codeowners": [
+    "@carboncoop"
+  ],
   "config_flow": true,
   "dependencies": [],
   "documentation": "https://github.com/carboncoop/tesla-gateway-ha-component",
@@ -7,6 +9,8 @@
   "domain": "tesla_gateway",
   "name": "Tesla Gateway",
   "version": "0.1.0",
-  "requirements": ["teslapy==1.1.0"],
+  "requirements": [
+    "teslapy==1.1.0"
+  ],
   "iot_class": "cloud_polling"
 }
